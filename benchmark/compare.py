@@ -15,6 +15,7 @@ import json
 import math
 import random
 from pathlib import Path
+from collections import Counter
 from typing import Any, Dict, List, Optional, Tuple
 
 # service_ms 两分支应几乎一致，它是配对比较的平衡性检查项：
@@ -74,6 +75,9 @@ def _paired_rows(base: List[Dict[str, str]], opt: List[Dict[str, str]]) -> List[
             "request_id": key[1],
             "step_index": int(base_row["step_index"]),
             "planned_service_ms": _num(base_row["planned_service_ms"]),
+            "prompt_class": base_row.get("prompt_class") or "",
+            "base_status": base_row.get("status_code") or "",
+            "opt_status": opt_row.get("status_code") or "",
         }
         for metric in METRICS:
             base_value = _num(base_row.get(metric))
@@ -92,10 +96,15 @@ def _paired_rows(base: List[Dict[str, str]], opt: List[Dict[str, str]]) -> List[
 def _groups(pairs: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     services = [pair["planned_service_ms"] for pair in pairs if pair["planned_service_ms"] is not None]
     cutoff = _percentile(services, 0.5) if services else None
+    has_classes = any(pair.get("prompt_class") for pair in pairs)
 
     groups: Dict[str, List[Dict[str, Any]]] = {"all": pairs}
     for pair in pairs:
-        if cutoff is not None and pair["planned_service_ms"] is not None:
+        # 真实 API 下计划服务时间无意义；有 prompt_class 时按类别分组，不再按计划值切长短。
+        if has_classes:
+            if pair.get("prompt_class"):
+                groups.setdefault(f"class:{pair['prompt_class']}", []).append(pair)
+        elif cutoff is not None and pair["planned_service_ms"] is not None:
             name = "short" if pair["planned_service_ms"] <= cutoff else "long"
             groups.setdefault(f"service:{name}", []).append(pair)
         step = "first_step" if pair["step_index"] == 0 else "later_step"
@@ -129,6 +138,10 @@ def _summarize(pairs: List[Dict[str, Any]]) -> Dict[str, Any]:
             # 每个指标独立用固定种子，结果只依赖本组样本，与遍历顺序无关。
             "delta_median_ci95": _bootstrap_median_ci([value for value in deltas if value is not None]),
         }
+    result["status_codes"] = {
+        side: dict(sorted(Counter(pair[f"{side}_status"] for pair in pairs).items()))
+        for side in ("base", "opt")
+    }
     return result
 
 
@@ -163,6 +176,8 @@ def compare(base_dir: str, opt_dir: str, out_dir: Optional[str] = None) -> Dict[
             )
             for group, metrics in summary["groups"].items():
                 for metric, payload in metrics.items():
+                    if metric not in METRICS:  # status_codes 等非指标项另存
+                        continue
                     writer.writerow(
                         [
                             group,
@@ -175,6 +190,13 @@ def compare(base_dir: str, opt_dir: str, out_dir: Optional[str] = None) -> Dict[
                             payload["delta"]["mean"],
                         ]
                     )
+        with open(out / "status_codes.csv", "w", encoding="utf-8", newline="") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(["group", "side", "status_code", "count"])
+            for group, metrics in summary["groups"].items():
+                for side, codes in (metrics.get("status_codes") or {}).items():
+                    for code, count in codes.items():
+                        writer.writerow([group, side, code, count])
 
     return summary
 

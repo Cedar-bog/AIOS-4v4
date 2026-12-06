@@ -148,9 +148,40 @@ def _pick_fault(rng: random.Random, config: Dict[str, Any]) -> str:
     return "ok"
 
 
+def _parse_classes(config: Dict[str, Any], seed: int):
+    """解析可选的 classes 配置块，返回 (类名列表, 归一化权重, 各类 max_tokens, 抽类 rng)。
+
+    配置形如 classes: {short: {ratio: 0.5, max_tokens: 16}, ...}。ratio 按权重
+    归一化，不要求之和为 1；类名可以是任意字符串。抽类用同一 seed 独立派生
+    的随机数发生器，不占用主 rng 的抽样序列，保证开启 classes 前后
+    prompt_tokens、service_ms、output_tokens 等字段逐位一致。没有 classes
+    配置时返回 None。
+    """
+    classes_cfg = config.get("classes")
+    if not classes_cfg:
+        return None
+
+    names = list(classes_cfg.keys())
+    weights: List[float] = []
+    max_tokens_map: Dict[str, int] = {}
+    default_max_tokens = int(config.get("max_tokens", 512))
+    for name in names:
+        entry = classes_cfg.get(name) or {}
+        weights.append(max(0.0, float(entry.get("ratio", 0.0))))
+        max_tokens_map[name] = int(entry.get("max_tokens", default_max_tokens))
+
+    total = sum(weights)
+    if total <= 0:
+        raise ValueError("classes 配置至少需要一个大于 0 的 ratio")
+    weights = [weight / total for weight in weights]
+
+    return names, weights, max_tokens_map, random.Random(f"classes:{seed}")
+
+
 def generate(config: Dict[str, Any], path: Optional[str] = None) -> List[Dict[str, Any]]:
     """生成场景并返回请求列表。给出 path 时同时写成 JSONL。"""
-    rng = random.Random(int(config.get("seed", 0)))
+    seed = int(config.get("seed", 0))
+    rng = random.Random(seed)
     num_tasks = int(config.get("num_tasks", 20))
     steps_cfg = config["steps"]
     step_min = max(1, int(steps_cfg.get("min", 1)))
@@ -165,11 +196,22 @@ def generate(config: Dict[str, Any], path: Optional[str] = None) -> List[Dict[st
     slow_extra_ms = float(config["faults"].get("slow_extra_ms", 3000.0))
     offsets = _arrival_offsets(rng, num_tasks, config)
 
+    class_plan = _parse_classes(config, seed)
+    if class_plan is not None:
+        class_names, class_weights, class_max_tokens_map, class_rng = class_plan
+    else:
+        class_names = None
+
     rows: List[Dict[str, Any]] = []
     for task_index in range(num_tasks):
         task_id = f"t{task_index:05d}"
         num_steps = rng.randint(step_min, step_max)
         prompt_tokens = rng.randint(prompt_min, prompt_max)
+
+        # 同一任务的所有步骤共用同一个请求类别。
+        prompt_class: Optional[str] = None
+        if class_names is not None:
+            prompt_class = class_rng.choices(class_names, weights=class_weights, k=1)[0]
 
         for step_index in range(num_steps):
             if step_index > 0:
@@ -182,21 +224,23 @@ def generate(config: Dict[str, Any], path: Optional[str] = None) -> List[Dict[st
             if fault == "slow":
                 service_ms += slow_extra_ms
 
-            rows.append(
-                {
-                    "request_id": f"{task_id}-s{step_index}",
-                    "task_id": task_id,
-                    "step_index": step_index,
-                    "num_steps": num_steps,
-                    "arrival_offset_ms": offsets[task_index] if step_index == 0 else None,
-                    "step_gap_ms": step_gap_ms if step_index > 0 else None,
-                    "prompt_tokens": prompt_tokens,
-                    "max_tokens": max_tokens,
-                    "output_tokens": output_tokens,
-                    "service_ms": round(service_ms, 3),
-                    "fault": fault,
-                }
-            )
+            row: Dict[str, Any] = {
+                "request_id": f"{task_id}-s{step_index}",
+                "task_id": task_id,
+                "step_index": step_index,
+                "num_steps": num_steps,
+                "arrival_offset_ms": offsets[task_index] if step_index == 0 else None,
+                "step_gap_ms": step_gap_ms if step_index > 0 else None,
+                "prompt_tokens": prompt_tokens,
+                "max_tokens": max_tokens,
+                "output_tokens": output_tokens,
+                "service_ms": round(service_ms, 3),
+                "fault": fault,
+            }
+            if prompt_class is not None:
+                row["max_tokens"] = class_max_tokens_map[prompt_class]
+                row["prompt_class"] = prompt_class
+            rows.append(row)
 
     if path:
         out = Path(path)

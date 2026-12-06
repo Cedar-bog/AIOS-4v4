@@ -13,10 +13,16 @@ import argparse
 import csv
 import json
 import math
+import random
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+# service_ms 两分支应几乎一致，它是配对比较的平衡性检查项：
+# 若它的差值中位数明显偏离 0，说明两边环境不可比，其余指标的差值不可信。
 METRICS = ["response_ms", "notify_lag_ms", "batch_wait_ms", "sched_wait_ms", "service_ms"]
+
+BOOTSTRAP_DRAWS = 2000
+BOOTSTRAP_MIN_SAMPLES = 20
 
 
 def _read_csv(path: Path) -> List[Dict[str, str]]:
@@ -97,6 +103,19 @@ def _groups(pairs: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
     return groups
 
 
+def _bootstrap_median_ci(deltas: List[float], draws: int = BOOTSTRAP_DRAWS, seed: int = 0) -> Optional[List[float]]:
+    """差值中位数的 bootstrap 95% 置信区间；样本太少时返回 None。"""
+    if len(deltas) < BOOTSTRAP_MIN_SAMPLES:
+        return None
+    rng = random.Random(seed)
+    n = len(deltas)
+    medians = []
+    for _ in range(draws):
+        sample = [deltas[rng.randrange(n)] for _ in range(n)]
+        medians.append(_percentile(sample, 0.5))
+    return [round(_percentile(medians, 0.025), 3), round(_percentile(medians, 0.975), 3)]
+
+
 def _summarize(pairs: List[Dict[str, Any]]) -> Dict[str, Any]:
     result: Dict[str, Any] = {}
     for metric in METRICS:
@@ -107,6 +126,8 @@ def _summarize(pairs: List[Dict[str, Any]]) -> Dict[str, Any]:
             "base": _stats(base_values),
             "opt": _stats(opt_values),
             "delta": _stats(deltas),
+            # 每个指标独立用固定种子，结果只依赖本组样本，与遍历顺序无关。
+            "delta_median_ci95": _bootstrap_median_ci([value for value in deltas if value is not None]),
         }
     return result
 
@@ -161,8 +182,8 @@ def compare(base_dir: str, opt_dir: str, out_dir: Optional[str] = None) -> Dict[
 def format_table(summary: Dict[str, Any], group: str = "all") -> str:
     metrics = summary["groups"].get(group, {})
     lines = [
-        "指标                 基线中位数   优化中位数   差值中位数   差值P90",
-        "--------------------  ----------  ----------  ----------  ----------",
+        "指标                 基线中位数   优化中位数   差值中位数   差值P90   CI95",
+        "--------------------  ----------  ----------  ----------  ----------  ------------------",
     ]
     for metric in METRICS:
         payload = metrics.get(metric)
@@ -172,11 +193,14 @@ def format_table(summary: Dict[str, Any], group: str = "all") -> str:
         opt = payload["opt"]["median"]
         delta = payload["delta"]["median"]
         p90 = payload["delta"]["p90"]
+        ci = payload.get("delta_median_ci95")
+        ci_text = f"[{ci[0]}, {ci[1]}]" if ci else "-"
         lines.append(
             f"{metric:<20}  {base if base is not None else '-':>10}  "
             f"{opt if opt is not None else '-':>10}  "
             f"{delta if delta is not None else '-':>10}  "
-            f"{p90 if p90 is not None else '-':>10}"
+            f"{p90 if p90 is not None else '-':>10}  "
+            f"{ci_text:>18}"
         )
     return "\n".join(lines)
 

@@ -11,9 +11,14 @@
 import argparse
 import json
 import logging
+import os
+import subprocess
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+# litellm 导入时会联网拉价格表，离线/慢网环境下会卡几秒；实验不需要它。
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 from aios.llm_core.adapter import LLMAdapter
 from aios.scheduler.bounded_scheduler import BoundedScheduler
@@ -23,6 +28,12 @@ from aios.syscall.syscall import create_syscall_executor
 from aios.utils import probe
 
 from .metrics import analyze
+from .real_backend import (
+    DEFAULT_API_BASE,
+    DEFAULT_BACKEND,
+    DEFAULT_MODEL,
+    RealLLMAdapter,
+)
 from .mock_backend import MockLLMAdapter
 from .scenario import generate, load_config, load_scenario
 from .tracer import JsonlSink
@@ -45,6 +56,59 @@ def _quiet_logging() -> None:
     logging.getLogger().setLevel(logging.WARNING)
     for name in ("aios", "litellm", "httpx", "urllib3"):
         logging.getLogger(name).setLevel(logging.WARNING)
+
+
+LLM_DEFAULTS: Dict[str, Any] = {
+    "backend": "mock",  # mock | real
+    "model": DEFAULT_MODEL,
+    "llm_backend": DEFAULT_BACKEND,
+    "api_base": DEFAULT_API_BASE,
+    "api_key_env": "ZHIPUAI_API_KEY",
+    "timeout": 120.0,
+    "temperature": None,  # None 表示不传，adapter 用默认值；mock 下等价于旧行为
+    "thinking": "disabled",
+}
+
+
+def resolve_llm_options(
+    config: Optional[Dict[str, Any]] = None, overrides: Optional[Dict[str, Any]] = None
+) -> Dict[str, Any]:
+    """合并三层：默认值 < 配置文件的 llm: 块 < 命令行。"""
+    merged = dict(LLM_DEFAULTS)
+    if config and isinstance(config.get("llm"), dict):
+        merged.update({k: v for k, v in config["llm"].items() if v is not None})
+    if overrides:
+        merged.update({k: v for k, v in overrides.items() if v is not None})
+    return merged
+
+
+def build_llm(options: Dict[str, Any], mock_model_name: str = "mock-model") -> LLMAdapter:
+    """按选项构造 adapter。backend=mock 时与改动前完全一致。"""
+    if options.get("backend", "mock") == "mock":
+        return MockLLMAdapter(model_name=mock_model_name)
+    return RealLLMAdapter(
+        model=options["model"],
+        backend=options["llm_backend"],
+        api_base=options["api_base"],
+        api_key_env=options["api_key_env"],
+        timeout=float(options["timeout"]),
+        temperature=0.0 if options.get("temperature") is None else float(options["temperature"]),
+        thinking=options["thinking"],
+    )
+
+
+def _git_head() -> Optional[str]:
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=True,
+        )
+        return out.stdout.strip()
+    except Exception:
+        return None
 
 
 def build_scheduler(
@@ -91,6 +155,8 @@ def run_once(
     cold_start_ms: float = 500.0,
     predictor_window: int = 32,
     request_timeout: Optional[float] = None,
+    llm: Optional[LLMAdapter] = None,
+    temperature: Optional[float] = None,
 ) -> Dict[str, Any]:
     """用给定场景跑一次，把事件写到 out_dir/events.jsonl。"""
     _quiet_logging()
@@ -107,7 +173,8 @@ def run_once(
     summary: Dict[str, Any] = {}
 
     try:
-        llm = MockLLMAdapter(model_name=model_name)
+        if llm is None:  # 默认仍是假后端，与改动前一致
+            llm = MockLLMAdapter(model_name=model_name)
         if predictor_mode == "constant":
             predictor = ConstantPredictor(cold_start_ms)
         elif predictor_mode == "oracle":
@@ -134,7 +201,10 @@ def run_once(
         scheduler.start()
         started_mono = time.monotonic()
         try:
-            summary = run_scenario(rows, execute_request, start_mono=started_mono)
+            scenario_kwargs: Dict[str, Any] = {}
+            if temperature is not None:
+                scenario_kwargs["temperature"] = temperature
+            summary = run_scenario(rows, execute_request, start_mono=started_mono, **scenario_kwargs)
         except BaseException as exc:  # 记录后继续收尾，保证调度器被停掉
             error = repr(exc)
             raise
@@ -156,6 +226,9 @@ def run_once(
         "predictor_window": predictor_window,
         "request_timeout": request_timeout,
         "model_name": model_name,
+        "llm": llm.describe() if hasattr(llm, "describe") else {"backend": "mock", "model": model_name},
+        "temperature": temperature,
+        "git_head": _git_head(),
         "started_wall": started_wall,
         "summary": {
             key: value
@@ -182,6 +255,7 @@ def run_experiment(
     predictor_window: Optional[int] = None,
     request_timeout: Optional[float] = None,
     do_analyze: bool = True,
+    llm_options: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """按配置跑整组实验，重复运行写到不同子目录。"""
     _quiet_logging()
@@ -189,6 +263,11 @@ def run_experiment(
     config = load_config(config_path)
     out_root_path = Path(out_root)
     out_root_path.mkdir(parents=True, exist_ok=True)
+
+    llm_opts = resolve_llm_options(config, llm_options)
+    temperature = llm_opts.get("temperature")
+    if llm_opts["backend"] == "mock" and temperature is None:
+        temperature = None  # mock 下不传，保持旧行为
 
     if batch_interval is None:
         batch_interval = float(config.get("batch_interval", 0.1))
@@ -227,6 +306,7 @@ def run_experiment(
         "cold_start_ms": cold_start_ms,
         "predictor_window": predictor_window,
         "request_timeout": request_timeout,
+        "llm": {k: v for k, v in llm_opts.items() if k != "api_key"},
         "scenario": str(scenario_path),
         "requests": len(rows),
         "tasks": config.get("num_tasks"),
@@ -246,6 +326,8 @@ def run_experiment(
             cold_start_ms=cold_start_ms,
             predictor_window=predictor_window,
             request_timeout=request_timeout,
+            llm=build_llm(llm_opts, model_name),
+            temperature=temperature,
         )
         overview["runs"].append(meta)
         print(
@@ -279,6 +361,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--repeats", type=int, default=1, help="重复次数")
     parser.add_argument("--model-name", default="mock-model", help="假后端模型名")
     parser.add_argument("--no-analyze", action="store_true", help="只跑实验，不做汇总")
+    parser.add_argument("--backend", choices=["mock", "real"], default=None, help="mock=假后端（默认），real=真实 API")
+    parser.add_argument("--llm-model", default=None, help="真实模型名，如 glm-5.3-flash")
+    parser.add_argument("--llm-backend", default=None, help="litellm 提供商前缀，默认 openai")
+    parser.add_argument("--api-base", default=None, help="OpenAI 兼容端点")
+    parser.add_argument("--api-key-env", default=None, help="存放 key 的环境变量名")
+    parser.add_argument("--llm-timeout", type=float, default=None, help="单次调用超时，秒")
+    parser.add_argument("--temperature", type=float, default=None, help="采样温度")
+    parser.add_argument("--thinking", choices=["disabled", "enabled"], default=None, help="GLM 思考模式")
     args = parser.parse_args(argv)
 
     run_experiment(
@@ -294,6 +384,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         predictor_window=args.predictor_window,
         request_timeout=args.request_timeout,
         do_analyze=not args.no_analyze,
+        llm_options={
+            "backend": args.backend,
+            "model": args.llm_model,
+            "llm_backend": args.llm_backend,
+            "api_base": args.api_base,
+            "api_key_env": args.api_key_env,
+            "timeout": args.llm_timeout,
+            "temperature": args.temperature,
+            "thinking": args.thinking,
+        },
     )
     return 0
 

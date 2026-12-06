@@ -1,0 +1,51 @@
+# 真实 API 冒烟：20 个单步短请求，匀速 1 req/s，C=4。
+# 目的：验证端点、密钥、事件链、token 用量记录；估计单请求服务时间。
+# 需要 ZHIPUAI_API_KEY 环境变量。不传 --backend 时默认 real。
+name: real_smoke
+seed: 11
+num_tasks: 20
+batch_interval: 0.1
+max_concurrency: 4
+
+steps:
+  min: 1
+  max: 1
+
+arrival:
+  pattern: uniform
+  rate_per_sec: 1.0
+  jitter: 0.2
+
+prompt:
+  tokens_min: 100
+  tokens_max: 200
+
+output:          # 仅 mock 用；真实服务时间由模型决定
+  median_tokens: 50
+  sigma: 0.3
+
+max_tokens: 256  # 会被 classes 覆盖
+
+classes:
+  short: {ratio: 1.0, max_tokens: 16}
+
+model:           # 仅 mock 用
+  base_ms: 20.0
+  prefill_ms_per_token: 0.02
+  decode_ms_per_token: 5.0
+  jitter_sigma: 0.1
+
+faults:
+  error_rate: 0.0
+  timeout_rate: 0.0
+  slow_rate: 0.0
+
+llm:
+  backend: real
+  model: glm-5.3-flash
+  llm_backend: openai
+  api_base: https://open.bigmodel.cn/api/coding/paas/v4
+  api_key_env: ZHIPUAI_API_KEY
+  timeout: 120
+  temperature: 0.0
+  thinking: disabled

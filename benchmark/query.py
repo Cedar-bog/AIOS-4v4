@@ -17,6 +17,8 @@ class BenchLLMQuery(LLMQuery):
     bench_step_index: 任务中的步骤序号，从 0 开始。
     bench_service_ms: 假后端应该消耗的服务时间，单位毫秒。
     bench_fault: 故障类型，取 ok、error、timeout、slow。
+    temperature: 采样温度；LLMQuery 本身已有该字段（默认 1.0），这里覆盖为
+        可选。None 表示不指定，adapter 侧读到 None 会回退到 1.0，行为不变。
     """
 
     bench_request_id: Optional[str] = None
@@ -25,3 +27,4 @@ class BenchLLMQuery(LLMQuery):
     bench_service_ms: Optional[float] = None
     bench_fault: Optional[str] = None
     bench_output_tokens: Optional[int] = None
+    temperature: Optional[float] = None

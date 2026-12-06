@@ -11,6 +11,11 @@
   backend_done  假后端结束睡眠
   notify        结果写回，调用方被唤醒
   return        调用方拿到结果
+
+真实 LLM adapter 会在 backend_done 事件上额外带 token 用量和结束原因
+（prompt_tokens/completion_tokens/total_tokens/finish_reason，出错时带 error），
+metrics 会把这些字段收进 requests.csv 的对应新列和 overview 的汇总字段；
+场景行若带 prompt_class（short/long 等类别），会额外输出 class:* 分组。
 """
 
 import csv
@@ -75,6 +80,21 @@ def _load_events(path: Path) -> Dict[str, Dict[str, Any]]:
                 }
             elif name == "predict":
                 entry["predicted_ms"] = record.get("predicted_ms")
+            elif name == "backend_done":
+                # 真实 adapter 才带 token 用量；假后端没有这些字段，不建 usage。
+                usage = {
+                    key: record[key]
+                    for key in (
+                        "prompt_tokens",
+                        "completion_tokens",
+                        "total_tokens",
+                        "finish_reason",
+                        "error",
+                    )
+                    if key in record
+                }
+                if usage:
+                    entry["usage"] = usage
     return events
 
 
@@ -100,7 +120,9 @@ def _peak_concurrency(entries: List[Dict[str, Any]]) -> int:
             points.append((start, 1))
             points.append((end, -1))
 
-    points.sort(key=lambda item: (item[0], -item[1]))
+    # 同一时刻先处理结束再处理开始：调度器只能先释放名额再接纳，
+    # Windows 上 monotonic 分辨率 15.6ms，释放与下一个 exec_start 常落在同一刻。
+    points.sort(key=lambda item: (item[0], item[1]))
     current = 0
     peak = 0
     for _, delta in points:
@@ -149,6 +171,15 @@ def _request_metrics(run: str, rows: List[Dict[str, Any]], events: Dict[str, Dic
             pred_error = predicted - planned
             pred_abs_error = abs(pred_error)
 
+        # 预测误差的实测版：对真实测到的服务时间，而非计划值。
+        pred_error_measured = None
+        pred_abs_error_measured = None
+        if predicted is not None and service is not None:
+            pred_error_measured = predicted - service
+            pred_abs_error_measured = abs(pred_error_measured)
+
+        usage = (entry or {}).get("usage") or {}
+
         records.append(
             {
                 "run": run,
@@ -174,6 +205,12 @@ def _request_metrics(run: str, rows: List[Dict[str, Any]], events: Dict[str, Dic
                 "notify_count": len((entry or {}).get("ts", {}).get("notify", [])),
                 "status_code": result.get("status_code"),
                 "error": result.get("error"),
+                "prompt_class": row.get("prompt_class") or "",
+                "completion_tokens": usage.get("completion_tokens", ""),
+                "finish_reason": usage.get("finish_reason", ""),
+                "backend_error": usage.get("error", ""),
+                "pred_error_measured_ms": pred_error_measured,
+                "pred_abs_error_measured_ms": pred_abs_error_measured,
                 "_arrive": arrive,
                 "_return": returned,
             }
@@ -225,6 +262,9 @@ def _group_summary(records: List[Dict[str, Any]], tasks: List[Dict[str, Any]]) -
         step = "first_step" if record["step_index"] == 0 else "later_step"
         groups.setdefault(f"step:{step}", []).append(record)
         groups.setdefault(f"fault:{record.get('fault') or 'ok'}", []).append(record)
+        prompt_class = record.get("prompt_class")
+        if prompt_class:
+            groups.setdefault(f"class:{prompt_class}", []).append(record)
 
     summary: Dict[str, Any] = {}
     for name, items in groups.items():
@@ -264,6 +304,25 @@ def _overview(records: List[Dict[str, Any]], entries: List[Dict[str, Any]], batc
         "max_size": max(batches) if batches else None,
     }
 
+    status_codes: Dict[str, int] = {}
+    for record in records:
+        code = record.get("status_code")
+        if code is None:
+            continue
+        key = str(code)
+        status_codes[key] = status_codes.get(key, 0) + 1
+
+    total_prompt_tokens = 0
+    total_completion_tokens = 0
+    for entry in entries:
+        usage = entry.get("usage") or {}
+        prompt_value = usage.get("prompt_tokens")
+        completion_value = usage.get("completion_tokens")
+        if isinstance(prompt_value, (int, float)):
+            total_prompt_tokens += prompt_value
+        if isinstance(completion_value, (int, float)):
+            total_completion_tokens += completion_value
+
     return {
         "requests": len(records),
         "delivered": delivered,
@@ -273,6 +332,9 @@ def _overview(records: List[Dict[str, Any]], entries: List[Dict[str, Any]], batc
         "throughput_rps": round(throughput, 3) if throughput is not None else None,
         "peak_concurrency": _peak_concurrency(entries),
         "batches": batch_stats,
+        "status_codes": dict(sorted(status_codes.items())),
+        "total_prompt_tokens": total_prompt_tokens,
+        "total_completion_tokens": total_completion_tokens,
     }
 
 
@@ -301,6 +363,12 @@ def _write_requests(path: Path, records: List[Dict[str, Any]]) -> None:
         "notify_count",
         "status_code",
         "error",
+        "prompt_class",
+        "completion_tokens",
+        "finish_reason",
+        "backend_error",
+        "pred_error_measured_ms",
+        "pred_abs_error_measured_ms",
     ]
     with open(path, "w", encoding="utf-8", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fieldnames, extrasaction="ignore")

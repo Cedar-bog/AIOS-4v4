@@ -336,6 +336,80 @@ def check_shutdown() -> None:
     print("PASS 关闭时处理在途请求")
 
 
+def check_real_adapter_offline(root: Path) -> None:
+    """真实后端的离线检查：把 litellm.completion 换成假函数，不联网。"""
+    import itertools
+    import os
+
+    import litellm
+
+    from . import real_backend
+    from .real_backend import RealLLMAdapter
+
+    saved_key = os.environ.get("ZHIPUAI_API_KEY")
+    os.environ["ZHIPUAI_API_KEY"] = "offline-test-key"
+    saved_completion = real_backend.litellm.completion
+    calls: List[Dict[str, Any]] = []
+    counter = itertools.count()  # 原子分配序号，避免并发线程在 sleep 后看到同样的列表长度
+
+    def fake_completion(**kwargs):
+        index = next(counter)
+        calls.append(kwargs)
+        time.sleep(0.02)
+        if index == 1:  # 第 2 个调用模拟限流
+            raise litellm.RateLimitError("simulated rate limit", "openai", kwargs["model"])
+        return SimpleNamespace(
+            usage=SimpleNamespace(prompt_tokens=12, completion_tokens=3, total_tokens=15),
+            choices=[SimpleNamespace(message=SimpleNamespace(content="OK"), finish_reason="stop")],
+        )
+
+    real_backend.litellm.completion = fake_completion
+    import logging
+    saved_disable = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)  # 预期中的 429 会打错误日志，自检时静音
+    try:
+        config = _config(
+            {
+                "seed": 5,
+                "num_tasks": 4,
+                "max_concurrency": 2,
+                "arrival": {"pattern": "all_at_once"},
+            }
+        )
+        root.mkdir(parents=True, exist_ok=True)
+        rows = generate(config, str(root / "scenario.jsonl"))
+        adapter = RealLLMAdapter(model="glm-test", timeout=120.0)
+        run_once(rows, root / "run_00", batch_interval=0.1, max_concurrency=2, llm=adapter)
+        summary = analyze(str(root))
+    finally:
+        logging.disable(saved_disable)
+        real_backend.litellm.completion = saved_completion
+        if saved_key is None:
+            os.environ.pop("ZHIPUAI_API_KEY", None)
+        else:
+            os.environ["ZHIPUAI_API_KEY"] = saved_key
+
+    assert len(calls) == 4, "假 completion 应被调用 4 次，不重试"
+    first = calls[0]
+    assert first["max_retries"] == 0 and first["num_retries"] == 0, "真实后端必须关闭重试"
+    assert first.get("extra_body", {}).get("thinking", {}).get("type") == "disabled", "默认关闭思考模式"
+    assert first["api_key"] == "offline-test-key", "key 应来自环境变量"
+    assert first["timeout"] == 120.0
+    assert first["api_base"].endswith("/coding/paas/v4"), "应使用 Coding Plan 专用端点"
+
+    events = _events_by_request(root / "run_00" / "events.jsonl")
+    for request_id, by_name in events.items():
+        assert len(by_name.get("backend_start", [])) == 1, f"{request_id} 应有一次 backend_start"
+        assert len(by_name.get("backend_done", [])) == 1, f"{request_id} 应有一次 backend_done"
+
+    overview = summary["combined"]["overview"]
+    assert overview["delivered"] == 4, "429 也是送达的结果，调用方应拿到响应"
+    status_codes = overview.get("status_codes") or {}
+    assert status_codes.get("200") == 3 and status_codes.get("429") == 1, f"状态码分布应含 3 个 200 和 1 个 429: {status_codes}"
+
+    print("PASS 真实后端离线检查")
+
+
 def main() -> int:
     base = Path(tempfile.mkdtemp(prefix="aios-bench-selftest-"))
     try:
@@ -349,6 +423,7 @@ def main() -> int:
         check_timeout(base / "timeout")
         check_metrics(base / "metrics")
         check_shutdown()
+        check_real_adapter_offline(base / "real_offline")
     finally:
         shutil.rmtree(base, ignore_errors=True)
     print("全部通过")

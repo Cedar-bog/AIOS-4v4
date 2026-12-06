@@ -83,7 +83,8 @@ def plot_short_long(results: Path, out: Path, experiments: List[str]) -> None:
 
     for ax, name in zip(axes, selected):
         data = items[name]["groups"]
-        groups = ["service:short", "service:long"]
+        # 真实 API 实验按 prompt_class 分组；模拟实验按计划服务时间分组。
+        groups = ["class:short", "class:long"] if "class:short" in data else ["service:short", "service:long"]
         labels = ["short", "long"]
         base = [data[g]["response_ms"]["base"]["median"] for g in groups]
         opt = [data[g]["response_ms"]["opt"]["median"] for g in groups]
@@ -149,6 +150,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--results", default="results/full")
     parser.add_argument("--sweep", default="results/c-sweep")
     parser.add_argument("--out", default="results/figures")
+    parser.add_argument("--experiments", default="refill-c8,refill-c32,refill-multi-c8,hrrn-mixed,hrrn-c20,bounded-multi",
+                        help="画长短对比图的实验目录名，逗号分隔")
     args = parser.parse_args(argv)
 
     results = Path(args.results)
@@ -156,18 +159,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
 
     plot_overall(results, out)
-    plot_short_long(
-        results,
-        out,
-        [
-            "refill-c8",
-            "refill-c32",
-            "refill-multi-c8",
-            "hrrn-mixed",
-            "hrrn-c20",
-            "bounded-multi",
-        ],
-    )
+    plot_short_long(results, out, [x.strip() for x in args.experiments.split(",") if x.strip()])
     plot_c_sweep(Path(args.sweep), out)
 
     print(f"图表已写入 {out}")

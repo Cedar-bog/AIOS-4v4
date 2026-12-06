@@ -230,4 +230,24 @@ service_ms = base_ms
 - 实验运行时会把日志级别降到 WARNING，并把调度器日志设为 silent，避免同步 I/O 污染时间戳。
 - 原版没有并发上限，`peak_concurrency` 会等于同时在跑的请求数。加并发上限之后，这个指标用来看上限是否生效。
 - `results/` 目录不建议提交到仓库。
-- 假后端用 `time.sleep` 模拟阻塞调用，适合比较调度行为，不代表真实模型的耗时分布。真实 API 验证另做。
+- 假后端用 `time.sleep` 模拟阻塞调用，适合比较调度行为，不代表真实模型的耗时分布。真实 API 验证见下一节和 `docs-4v4/真实API补充实验.md`。
+
+## 真实后端
+
+`--backend real` 把最底层的一次模型调用换成真实 API，其余路径不变。密钥只从环境变量读，不要写进配置文件。
+
+```bash
+export PYTHONUTF8=1 ZHIPUAI_API_KEY=<key>
+python -m benchmark.runner --config benchmark/configs/real_mixed.yaml --out results/real_mixed
+```
+
+配置文件的 `llm:` 块（或命令行 `--llm-model / --llm-backend / --api-base / --api-key-env / --llm-timeout / --temperature / --thinking`）指定模型和端点。命令行优先于配置，配置优先于默认值。不传 `--backend` 且配置里没有 `llm:` 时仍是假后端，行为与以前一致。
+
+与假后端的差别：
+
+- `backend_done` 事件附带 `prompt_tokens`、`completion_tokens`、`finish_reason`；出错时附带 `error`。`requests.csv` 末尾有对应的列。
+- 关闭重试（`max_retries=0`）。litellm 底层客户端默认重试 2 次，会把 429 藏起来；实验要观察限流本身。
+- 场景的 `service_ms` 不再有意义，只供假后端使用。`pred_error_measured_ms` 是对实测服务时间的预测误差，原来的 `pred_error_ms` 仍是对计划值的。
+- 长短请求用 `classes` 配置块声明（`prompt_class`），`compare.py` 据此分组；配对差值的置信区间见 `comparison.json` 的 `delta_median_ci95`。
+- 并发上限要先探测供应商的限制再定，给周边调用留一个余量。
+- Windows 上 `time.monotonic()` 分辨率 15.6 ms，毫秒级指标有量化噪声。

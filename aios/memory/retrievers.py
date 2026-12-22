@@ -1,5 +1,4 @@
 from typing import List, Dict, Any, Optional
-from sentence_transformers import SentenceTransformer
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 import chromadb
@@ -16,6 +15,7 @@ def simple_tokenize(text):
 class SimpleEmbeddingRetriever:
     """Simple retriever using sentence embeddings"""
     def __init__(self, model_name: str = 'all-MiniLM-L6-v2'):
+        from sentence_transformers import SentenceTransformer
         self.model = SentenceTransformer(model_name)
         self.documents = []
         self.embeddings = None

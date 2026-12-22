@@ -6,7 +6,8 @@ syscall 通知全部走原代码。区别在于服务时间由远端模型决定
 与上游 LLMAdapter._get_model_response 的差别：
 - 直接调用 litellm，以便在 backend_done 事件上附带 token 用量和 finish_reason；
 - 显式传 timeout 和 max_retries=0。litellm 底层的 OpenAI 客户端默认会重试 2 次，
-  会把 429 藏起来；实验要观察限流本身，所以关闭重试；
+  会把 429 藏起来；实验要观察限流本身，所以关闭重试。可选的 timeout_retries 只对
+  单次调用的超时异常生效，用于规避端点偶发挂起，429 仍原样上抛；
 - 异常原样上抛，复用上游 _handle_completion_error 的状态码映射（429/408/5xx）；
 - 默认关闭 GLM 的思考模式，否则短请求的 token 会全部被推理消耗、正文为空。
 
@@ -14,7 +15,11 @@ syscall 通知全部走原代码。区别在于服务时间由远端模型决定
 """
 
 import os
+import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
+
+os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 import litellm
 
@@ -24,6 +29,35 @@ from aios.utils import probe
 DEFAULT_API_BASE = "https://open.bigmodel.cn/api/coding/paas/v4"
 DEFAULT_MODEL = "glm-5.3-flash"
 DEFAULT_BACKEND = "openai"
+
+
+def load_env_file(explicit_path: Optional[Path] = None) -> None:
+    """从 .env 读取尚未设置的密钥变量；不打印也不覆盖已有环境变量。"""
+    candidates = [explicit_path] if explicit_path else [
+        Path.cwd() / ".env",
+        Path(__file__).resolve().parent.parent / ".env",
+    ]
+    for candidate in candidates:
+        if candidate is None or not candidate.exists():
+            continue
+        try:
+            lines = candidate.read_text(encoding="utf-8-sig").splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#") or "=" not in stripped:
+                continue
+            if stripped.startswith("export "):
+                stripped = stripped[len("export "):].strip()
+            key, value = stripped.split("=", 1)
+            key = key.strip()
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+                value = value[1:-1]
+            if key and value and not os.environ.get(key):
+                os.environ[key] = value
+        break
 
 
 class RealLLMAdapter(LLMAdapter):
@@ -38,13 +72,19 @@ class RealLLMAdapter(LLMAdapter):
         timeout: float = 120.0,
         temperature: float = 0.0,
         thinking: str = "disabled",
+        timeout_retries: int = 0,
         log_mode: str = "silent",
     ) -> None:
         if thinking not in ("disabled", "enabled"):
             raise ValueError("thinking 只能是 disabled 或 enabled")
+        if timeout_retries < 0:
+            raise ValueError("timeout_retries 不能为负")
+        load_env_file()
         key = os.environ.get(api_key_env)
         if not key:
-            raise RuntimeError(f"环境变量 {api_key_env} 未设置，真实后端需要它提供 API key")
+            raise RuntimeError(
+                f"环境变量 {api_key_env} 未设置：请在项目根目录 .env 填写或在 shell 中 export"
+            )
 
         self.model_name = model
         self.backend_name = backend
@@ -54,6 +94,7 @@ class RealLLMAdapter(LLMAdapter):
         self.timeout = timeout
         self.temperature = temperature
         self.thinking = thinking
+        self.timeout_retries = timeout_retries
         self.litellm_model = f"{backend}/{model}"
 
         super().__init__(
@@ -71,6 +112,7 @@ class RealLLMAdapter(LLMAdapter):
             "api_base": self.api_base,
             "api_key_env": self.api_key_env,
             "timeout_s": self.timeout,
+            "timeout_retries": self.timeout_retries,
             "temperature": self.temperature,
             "thinking": self.thinking,
             "max_retries": 0,
@@ -122,17 +164,34 @@ class RealLLMAdapter(LLMAdapter):
             kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
 
         probe.emit("backend_start", syscall=llm_syscall, real=True)
-        try:
-            response = litellm.completion(**kwargs)
-        except Exception as exc:  # 交给上游 _handle_completion_error 映射状态码
-            probe.emit(
-                "backend_done",
-                syscall=llm_syscall,
-                real=True,
-                error=type(exc).__name__,
-                error_text=str(exc)[:200],
-            )
-            raise
+        attempts = 0
+        while True:
+            attempts += 1
+            try:
+                response = litellm.completion(**kwargs)
+                break
+            except litellm.Timeout:
+                if attempts > self.timeout_retries:
+                    probe.emit(
+                        "backend_done",
+                        syscall=llm_syscall,
+                        real=True,
+                        error="Timeout",
+                        error_text="timeout retries exhausted",
+                        attempts=attempts,
+                    )
+                    raise
+                time.sleep(1.0)
+            except Exception as exc:  # 交给上游 _handle_completion_error 映射状态码
+                probe.emit(
+                    "backend_done",
+                    syscall=llm_syscall,
+                    real=True,
+                    error=type(exc).__name__,
+                    error_text=str(exc)[:200],
+                    attempts=attempts,
+                )
+                raise
 
         usage = getattr(response, "usage", None)
         choice = (getattr(response, "choices", None) or [None])[0]
@@ -148,5 +207,6 @@ class RealLLMAdapter(LLMAdapter):
             total_tokens=getattr(usage, "total_tokens", None),
             finish_reason=getattr(choice, "finish_reason", None),
             content_chars=len(content) if isinstance(content, str) else None,
+            attempts=attempts,
         )
         return content, True

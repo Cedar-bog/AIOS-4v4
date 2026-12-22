@@ -20,7 +20,7 @@ class DurationPredictor:
         model_name: str = "default",
         window: int = 32,
         cold_start_ms: float = 500.0,
-        token_bucket: int = 128,
+        token_bucket: int = 256,
     ) -> None:
         self.model_name = model_name
         self.window = max(1, int(window))
@@ -42,12 +42,19 @@ class DurationPredictor:
             chars += len(str(message.get("content", "")))
         return max(1, chars // 4)
 
+    @staticmethod
+    def _max_tokens_bucket(max_tokens: int) -> int:
+        """把连续的最大输出长度归入 2 的幂档位，避免每个取值单独成组。"""
+        if max_tokens <= 0:
+            return 0
+        return 1 << (max_tokens - 1).bit_length()
+
     def key(self, syscall: Any) -> Tuple[str, int, int]:
         query = getattr(syscall, "query", None)
         prompt_tokens = self._prompt_tokens(syscall)
         max_tokens = int(getattr(query, "max_new_tokens", 0) or 0)
         bucket = prompt_tokens // self.token_bucket
-        return self.model_name, bucket, max_tokens
+        return self.model_name, bucket, self._max_tokens_bucket(max_tokens)
 
     def predict(self, syscall: Any) -> float:
         key = self.key(syscall)

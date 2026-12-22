@@ -22,7 +22,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional
 
-from aios.scheduler.policies import fifo, make_hrrn, make_shortest_first
+from aios.scheduler.policies import (
+    fifo,
+    make_aging_shortest,
+    make_hrrn,
+    make_mlfq_shortest,
+    make_shortest_first,
+)
 
 from .metrics import analyze
 from .runner import run_once
@@ -85,6 +91,62 @@ def check_scenario() -> None:
         assert 0.5 <= ratio <= 2.0, f"服务时间和参数偏差过大: {row}"
 
     print("PASS 场景生成可复现")
+
+
+def check_scenario_v2() -> None:
+    config = _config(
+        {
+            "seed": 17,
+            "num_tasks": 120,
+            "max_concurrency": 8,
+            "arrival": {"pattern": "poisson", "utilization": 0.85},
+            "prompt": {
+                "distribution": "lognormal",
+                "median_tokens": 300,
+                "sigma": 0.8,
+                "tokens_min": 50,
+                "tokens_max": 4000,
+            },
+            "output": {
+                "median_tokens": 40,
+                "sigma": 0.9,
+                "min_tokens": 1,
+                "cap_mode": "resample",
+            },
+            "max_tokens": 512,
+            "max_tokens_tiers": [
+                {"max_tokens": 32, "ratio": 0.30},
+                {"max_tokens": 128, "ratio": 0.35},
+                {"max_tokens": 512, "ratio": 0.35},
+            ],
+        }
+    )
+    first = generate(config)
+    second = generate(config)
+    assert first == second, "v2 连续负载两次生成结果不一致"
+
+    tiers = {row["max_tokens"] for row in first}
+    assert tiers == {32, 128, 512}, f"档位取值异常: {tiers}"
+    assert all(50 <= row["prompt_tokens"] <= 4000 for row in first), "lognormal 输入长度超出边界"
+    assert all(1 <= row["output_tokens"] <= row["max_tokens"] for row in first), "输出长度应落在 [1, max_tokens]"
+    services = [row["service_ms"] for row in first]
+    assert len(set(services)) >= 100, "连续长尾服务时间不应堆在少数固定值"
+    assert len(set(services)) / len(services) > 0.8, "服务时间应接近连续分布"
+    mean_service = sum(services) / len(services)
+    variance = sum((value - mean_service) ** 2 for value in services) / len(services)
+    assert (variance ** 0.5) / mean_service > 0.4, "长尾负载的变异系数应明显大于零"
+    offsets = sorted(
+        row["arrival_offset_ms"] for row in first if row["step_index"] == 0
+    )
+    assert all(value is not None for value in offsets), "利用率模式应回填到达时间"
+    assert offsets[-1] > offsets[0], "到达时间应有跨度"
+    expected_gap_ms = mean_service / (0.85 * 8)
+    observed_gap_ms = (offsets[-1] - offsets[0]) / (len(offsets) - 1)
+    assert 0.6 * expected_gap_ms <= observed_gap_ms <= 1.4 * expected_gap_ms, (
+        f"目标利用率换算的到达率偏差过大: expected_gap={expected_gap_ms:.1f} observed={observed_gap_ms:.1f}"
+    )
+
+    print("PASS v2 连续长尾场景生成")
 
 
 def check_single_request(root: Path) -> None:
@@ -193,6 +255,14 @@ def check_metrics(root: Path) -> None:
     assert metrics["response_ms"]["median"] >= metrics["service_ms"]["median"], "响应时间不应小于服务时间"
     assert metrics["slowdown"]["max"] >= 1.0, "放大倍数应至少为 1"
     assert metrics["notify_lag_ms"]["max"] >= 0.0
+    assert metrics["queue_wait_ms"]["n"] == 20, "应输出排队时间统计"
+    overview = summary["combined"]["overview"]
+    for name in (
+        "goodput_rps", "success_rate", "jain_slowdown", "jain_response",
+        "long_p99_queue_wait_ms", "long_max_queue_wait_ms",
+    ):
+        assert name in overview, f"overview 缺少 v2 指标 {name}"
+    assert 0.0 < (overview["jain_slowdown"] or 0.0) <= 1.0, "Jain 指数应在 (0, 1]"
 
     print("PASS 指标关系合理")
 
@@ -232,6 +302,24 @@ def check_policies() -> None:
         assert make_hrrn(predictor)(waiting, time.monotonic()) == 1, "等待足够久后应轮到短请求"
     finally:
         time.time = original_time  # type: ignore[assignment]
+
+    # aging 与 MLFQ 使用调度器写入的单调入队时间。
+    clock = 100.0
+    old_long = SimpleNamespace(created_time=0.0, _scheduler_enqueue_monotonic=clock - 6.0)
+    new_short = SimpleNamespace(created_time=0.0, _scheduler_enqueue_monotonic=clock)
+    waiting_v2 = [old_long, new_short]
+    predictor_v2 = _FakePredictor({id(old_long): 1000.0, id(new_short): 100.0})
+    assert make_aging_shortest(predictor_v2, max_wait_seconds=5.0)(waiting_v2, clock) == 0, "超过等待阈值的请求应被 aging 提前"
+    assert make_aging_shortest(predictor_v2, max_wait_seconds=10.0)(waiting_v2, clock) == 1, "未超过阈值时 aging 仍应优先短请求"
+    assert make_mlfq_shortest(predictor_v2, max_wait_seconds=5.0, aging_steps=4)(waiting_v2, clock) == 0, "等待最久的请求应升到最高级"
+    recent_long = SimpleNamespace(created_time=0.0, _scheduler_enqueue_monotonic=clock - 0.5)
+    waiting_recent = [recent_long, new_short]
+    predictor_recent = _FakePredictor({id(recent_long): 1000.0, id(new_short): 100.0})
+    assert make_mlfq_shortest(predictor_recent)(waiting_recent, clock) == 1, "同一级内应按预计耗时从短到长"
+    aged_mid = SimpleNamespace(created_time=0.0, _scheduler_enqueue_monotonic=clock - 1.3)
+    waiting_mid = [aged_mid, new_short]
+    predictor_mid = _FakePredictor({id(aged_mid): 1000.0, id(new_short): 100.0})
+    assert make_mlfq_shortest(predictor_mid)(waiting_mid, clock) == 0, "更高等待级别应优先于预计耗时"
 
     print("PASS 选择规则")
 
@@ -294,6 +382,79 @@ def check_cap_with_faults(root: Path) -> None:
     assert overview["notify_duplicate"] == 0
 
     print("PASS 故障下的并发上限")
+
+
+def check_baseline_modes(root: Path) -> None:
+    """消融模式：原版组屏障/及时通知/有界批次/持续补位。"""
+    config = _config(
+        {
+            "seed": 21,
+            "num_tasks": 6,
+            "max_concurrency": 2,
+            "arrival": {"pattern": "all_at_once"},
+            "faults": {"error_rate": 0.0, "timeout_rate": 0.0, "slow_rate": 0.0},
+        }
+    )
+    scenario_rows = generate(config, str(root / "scenario.jsonl"))
+    fixed = [100.0, 600.0, 100.0, 600.0, 100.0, 600.0]
+    for row, service in zip(scenario_rows, fixed):
+        row["service_ms"] = service
+
+    results: Dict[str, Dict[str, Any]] = {}
+    for kind in ("original", "notify", "batched", "bounded"):
+        run_root = root / kind
+        run_root.mkdir(parents=True, exist_ok=True)
+        with open(run_root / "scenario.jsonl", "w", encoding="utf-8") as fh:
+            for row in scenario_rows:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        run_once(
+            rows=scenario_rows,
+            out_dir=run_root / "run_00",
+            batch_interval=0.05,
+            max_concurrency=2,
+            scheduler_kind=kind,
+            selection_policy="fifo",
+        )
+        results[kind] = analyze(str(run_root))
+
+    for kind, summary in results.items():
+        overview = summary["combined"]["overview"]
+        assert overview["delivered"] == 6, f"{kind} 应送达全部请求"
+        assert overview["notify_missing"] == 0 and overview["notify_duplicate"] == 0, f"{kind} 通知应恰好一次"
+
+    original_lag = results["original"]["combined"]["groups"]["all"]["metrics"]["notify_lag_ms"]["mean"]
+    notify_lag = results["notify"]["combined"]["groups"]["all"]["metrics"]["notify_lag_ms"]["mean"]
+    assert original_lag > 200.0, f"原版组屏障应推迟短请求通知: {original_lag}"
+    assert notify_lag < 100.0, f"及时通知模式下通知延迟应很小: {notify_lag}"
+    assert results["original"]["combined"]["overview"]["peak_concurrency"] > 2, "原版不受并发上限约束"
+    assert results["batched"]["combined"]["overview"]["peak_concurrency"] <= 2, "有界批次不应超过并发上限"
+    assert results["bounded"]["combined"]["overview"]["peak_concurrency"] <= 2, "持续补位不应超过并发上限"
+    assert (
+        results["bounded"]["combined"]["overview"]["total_completion_ms"]
+        < results["batched"]["combined"]["overview"]["total_completion_ms"] * 0.8
+    ), "持续补位应明显缩短有界批次的总完成时间"
+
+    print("PASS 消融模式（组屏障/及时通知/有界批次/持续补位）")
+
+
+def check_trace_replay() -> None:
+    from .trace_replay import make_scenario, replay
+
+    pairs = [(200, 20), (800, 120), (1500, 400), (4000, 50), (300, 32), (900, 200)]
+    trace = [(context, output) for context, output in pairs] * 4
+    requests, _rate = make_scenario(trace, seed=1, size=24, utilization=0.9, capacity=2)
+    assert len(requests) == 24, "trace 场景应抽样指定数量"
+    for policy in ("batched_fifo", "fifo", "shortest", "hrrn", "aging_shortest", "mlfq", "oracle_shortest"):
+        first = replay(requests, policy, capacity=2)
+        second = replay(requests, policy, capacity=2)
+        assert first == second, f"trace 重放应可复现: {policy}"
+        assert first["success_rate"] == 1.0, "trace 重放应全部成功"
+        assert first["count"] == 24
+        if policy != "batched_fifo":
+            assert first["peak_in_flight"] <= 2, f"trace 重放并发不应超过上限: {policy}"
+        assert first["mean_response_s"] >= 0.0
+
+    print("PASS trace 离散事件重放")
 
 
 def check_shutdown() -> None:
@@ -414,7 +575,9 @@ def main() -> int:
     base = Path(tempfile.mkdtemp(prefix="aios-bench-selftest-"))
     try:
         check_scenario()
+        check_scenario_v2()
         check_policies()
+        check_trace_replay()
         check_single_request(base / "single")
         check_batch_blocking(base / "batch")
         check_multi_step(base / "multi")
@@ -423,6 +586,7 @@ def main() -> int:
         check_timeout(base / "timeout")
         check_metrics(base / "metrics")
         check_shutdown()
+        check_baseline_modes(base / "baseline_modes")
         check_real_adapter_offline(base / "real_offline")
     finally:
         shutil.rmtree(base, ignore_errors=True)

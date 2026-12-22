@@ -45,6 +45,71 @@ python -m benchmark.runner --config benchmark/configs/mixed.yaml --out results/m
 python -m benchmark.runner --config benchmark/configs/mixed.yaml --out results/mixed_b01 --batch-interval 0.1
 ```
 
+## v2 核心实验（连续长尾、标准指标、多种子与公开 trace）
+
+v2 不再以趋零的内部瞬态分量（`batch_wait_ms` / `notify_lag_ms`）作主结论，改用标准指标体系：
+有效吞吐 `goodput_rps`、响应时间均值与 `p50/p90/p95/p99/max`、排队时间 `queue_wait_ms`、
+成功率 `success_rate` / `rate_429`、完成时间 `total_completion_ms`、公平性 `jain_slowdown` /
+`jain_response` 以及长请求 `long_p99_queue_wait_ms`、`long_max_queue_wait_ms`。内部诊断指标保留在明细里。
+
+连续长尾合成负载配置位于 `benchmark/configs/v2_continuous_*.yaml`：
+
+- 输入/输出分别按对数正态连续抽样，`cap_mode: resample` 避免输出在 `max_tokens` 截断点堆积；
+- `max_tokens_tiers` 给调度器提供有限可预测线索（部分相关），档位比例只作敏感性因子；
+- `arrival.utilization` 以 `rho = lambda * E[S] / C` 反推到达率；
+- `v2_continuous_steady`（rho=0.85）、`v2_continuous_overload`（rho=1.5）、
+  `short_heavy` / `long_heavy`（rho=1.2 的组成敏感性）与 `multi_step`（2~4 步任务）。
+
+重跑机制消融（`original` / `notify` / `batched` / `bounded`）、策略对比
+（`fifo` / `shortest` / `hrrn` / `aging_shortest` / `mlfq` / `oracle_shortest`）、
+组成敏感性与多步任务，并汇总多种子均值与 95% 置信区间：
+
+```bash
+python -m benchmark.experiments_v2 --experiments mech,policies,sensitivity,multi
+python -m benchmark.aggregate_v2
+python -m benchmark.plot_v2
+python -m benchmark.report_tables_v2
+python -m benchmark.report_latex docs-4v4/最终报告.md docs-4v4/最终报告.tex
+python -m benchmark.report_docx docs-4v4/最终报告.md docs-4v4/最终报告.docx
+```
+
+`plot_v2` 与 `report_docx` 需要系统 Python 的 matplotlib / python-docx（`.venv` 中未安装）。
+`report_latex` 生成可由 XeLaTeX 编译的 `ctexart` 源码，编译前需安装 TeX Live / TinyTeX（含 `ctex`、`xeCJK`、`fancyvrb`、`booktabs`、`tabularx` 等宏包）：
+
+```bash
+cd docs-4v4 && xelatex -interaction=nonstopmode 最终报告.tex && xelatex -interaction=nonstopmode 最终报告.tex
+```
+
+当前冻结的成果为 `docs-4v4/最终报告.pdf`（23 页，TinyTeX 2026.12、XeLaTeX 三遍编译，0 Overfull、0 Missing character）及其源码 `docs-4v4/最终报告.tex`。
+
+单个条件也可以直接用 `runner` 指定调度器类型与种子：
+
+```bash
+python -m benchmark.runner --config benchmark/configs/v2_continuous_overload.yaml \
+  --out results/v2_overload_hrrn --scheduler bounded --selection-policy hrrn --seed 0
+```
+
+公开 Azure LLM 推理 trace（出处、SHA-256 与许可见 `benchmark/data/PROVENANCE.md`）用离散事件重放：
+
+```bash
+python -m benchmark.trace_replay --trace benchmark/data/azure_code.csv \
+  --out docs-4v4/results-v2/trace_code.csv --requests 500 --seeds 10 --capacity 4
+python -m benchmark.trace_replay --trace benchmark/data/azure_conv.csv \
+  --out docs-4v4/results-v2/trace_conv.csv --requests 500 --seeds 10 --capacity 4
+```
+
+`aggregate_v2` 会写出 `mock_aggregate.csv`、`mock_paired.csv`、`mock_winners.csv` 以及
+`trace_aggregate.csv`、`trace_paired.csv`、`trace_winners.csv`；胜出判定阈值写在
+`benchmark/aggregate_v2.py` 顶部常量中（均值响应改善≥5%、P95 不劣于 5%、
+长请求 P99 排队不劣于 20%、Jain 不低于参照 0.05）。
+
+真实 API 复跑配置为 `benchmark/configs/v2_real_continuous.yaml` 与 `v2_real_overload.yaml`，
+脚本为 `python -m benchmark.real_v2`（Ant MaaS 端点的 DeepSeek Flash 1214；密钥从 `.env` 的
+`DEEPSEEK_API_KEY` 读取；`real_backend.load_env_file` 会加载项目根目录 `.env` 但不打印内容；
+无密钥时不发起网络调用并返回 2）。该端点实测约 30 RPM，配置采用均匀到达 0.4 req/s（24 RPM，
+jitter 0.15）、长请求约 1800 字（实测约 1400 completion tokens），稳态 C=3（rho≈0.8）、
+过载 C=2（rho≈1.2），每条件 40 个请求，以避免 429 污染并形成可控队列。
+
 ## 多轮对照
 
 两个分支的代码放在不同 worktree，用 `benchmark.ab` 交替运行。必须串行，两个进程同时跑会互相抢 CPU。
@@ -124,14 +189,15 @@ results/mixed/
 | 指标 | 计算方式 |
 | --- | --- |
 | enqueue_gap_ms | enqueue - arrive |
-| batch_wait_ms | batch - enqueue，等待被调度器取走 |
-| sched_wait_ms | exec_start - batch，从取走到真正执行 |
+| queue_wait_ms | exec_start - enqueue，总排队等待 |
+| batch_wait_ms | batch - enqueue，等待被调度器取走（v2 仅作诊断） |
+| sched_wait_ms | exec_start - batch，从取走到真正执行（v2 仅作诊断） |
 | service_ms | backend_done - exec_start，后端实际耗时 |
-| notify_lag_ms | notify - backend_done，结果写回延迟 |
+| notify_lag_ms | notify - backend_done，结果写回延迟（v2 仅作诊断） |
 | response_ms | return - arrive，调用方看到的总时长 |
 | slowdown | response_ms / service_ms |
 
-`batch_wait_ms` 和 `notify_lag_ms` 是这次要优化的两个主要对象。原版里前者来自批次边界，后者来自同组统一返回。
+原版里 `batch_wait_ms` 来自批次边界、`notify_lag_ms` 来自同组统一返回；持续补位和及时通知后这两个瞬态分量会趋近 0，因此 v2 改用上表的 `queue_wait_ms`、`response_ms` 等标准指标作主结论。
 
 ## 配置字段
 
@@ -237,7 +303,7 @@ service_ms = base_ms
 `--backend real` 把最底层的一次模型调用换成真实 API，其余路径不变。密钥只从环境变量读，不要写进配置文件。
 
 ```bash
-export PYTHONUTF8=1 ZHIPUAI_API_KEY=<key>
+export PYTHONUTF8=1 ZHIPUAI_API_KEY=<key>   # 变量名由配置的 llm.api_key_env 指定
 python -m benchmark.runner --config benchmark/configs/real_mixed.yaml --out results/real_mixed
 ```
 

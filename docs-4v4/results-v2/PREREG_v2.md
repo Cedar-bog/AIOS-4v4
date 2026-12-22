@@ -1720,3 +1720,84 @@ D = analytic 均值比，则
 产物：`benchmark/experiments_estimator_sweep.py` →
 `docs-4v4/results-v2/estimator-sweep/{runs.csv,summary.json,summary.md}`，
 日志 `docs-4v4/results-v2/estimator_sweep_run.log`。
+
+## E16 trace 上的粗档位：标签分辨率与键空间密度哪个占优（预注册；写于实现之前，未运行、未读取任何结果）
+
+**动机（两段）。** 其一，§E15 的 H15.4 因构造退化而不可判定：预注册的
+`tiered_slack1 = 2 × ceil_pow2(output)` 与 `tiered` 诱导的是同一个划分（160 行、5440 个数值
+0 差异），因此"把输出上限放宽一档会不会损失信息"在 2 的幂档位下**无法被提问**。真问题改由
+E16 用非退化构造回答。其二，E18 之后这个问题必须重新表述：E18 测得默认 `token_bucket=256`
+把键空间撑到 116.6 个键、全局回退率 24%，而把分桶调粗到 1024 后键数降到 46.0、回退率降到
+7.4%、份额从 0.5830 升到 0.7385（code@1.0）。因此"更细的档位 = 更多信息"与"更细的档位 =
+更碎的键空间"在弱估计器上互相竞争，**哪一个占优是经验问题**，E16 直接测它。
+
+**设计（与 E14/E15/E18 完全相同的场景）。** 2 条 trace × ρ∈{0.65,0.85,1.0,1.5} × 10 种子，
+每场景 500 请求、capacity 4；场景、到达、服务时间、份额口径（逐种子比值之均值、以 `fifo`
+归一）全部 `import` E14/E15，**不重实现**。E16 只在"声明的 `max_new_tokens`"与"预测器分桶"
+两维上变化。
+
+**模式（6 个）。** `flat`、`tiered`、`tiered_noisy_0.3`、`tiered_noisy_1.0` 直接复用 E14 的
+`with_mode`；新增两个：
+
+1. `coarse3`：把 `read_trace` 过滤后的**全 trace** 输出长度升序排列，取
+   `c1 = sorted[n//3]`、`c2 = sorted[(2n)//3]`、`c3 = sorted[-1]`（n 为过滤后的行数）。请求
+   声明的 `max_new_tokens` = 满足 `cap ≥ output` 的最小 cap（`output > c3` 时取 c3，不会发生，
+   因为 c3 是最大值）。即**粗但正确**的上界档位。
+2. `coarse3_perm`：同一个 `(c1,c2,c3)`，但按 (trace, seed) 从 **5 个非恒等置换**中均匀抽取
+   π（RNG = `sha256(f"e16:{trace}:{seed}:coarse3_perm")` 的前 8 字节作种子），声明值 =
+   `caps[π(b)]`，b 为请求的真实桶号。**声明值的多重集与 coarse3 逐位相同、键空间上界相同
+   （同样只有 3 个输出档位），只有"真值 → 标签"的对应被破坏。** 这是"匹配键空间"的对照。
+
+**预测器臂（2 个）。** `default` = `CountingPredictor(cold_start_ms=500.0, token_bucket=256,
+window=32)`（与 E14/E15/E18 的默认臂逐位相同）；`b1024` =
+`CountingPredictor(cold_start_ms=500.0, token_bucket=1024, window=32)`——**只改分桶**，用于
+隔离键空间碎片化（E18 的可部署候选是 `b1024_w128`；这里不改窗口，因为 E18 测得窗口方向的
+份额极差只有 0.014375）。
+
+**策略。** `shortest` 参与判定，`hrrn` 只报告；`fifo` 与 `oracle_shortest` 是与预测器无关的
+参照行，每场景各一次。
+
+**假设与判定（阈值在运行前写死；不因结果修改、不重跑）。**
+
+1. **H16.1（验证性）**：在 `default` 臂上 `share(coarse3) ≤ share(tiered)` 在 ≥12/16 格成立
+   （信息单调性：粗档位至多与精确档位一样好）。
+   **设计者的先验（如实记录）**：写这条时我已经知道 E18 的碎片化链条，而 `coarse3` 只产生
+   3 个输出档位键，因此我认为这条**可能不成立**。判据不因结果修改。
+2. **H16.2（验证性）**：在 `default` 臂上 `share(coarse3) > share(coarse3_perm)` 在 ≥12/16
+   格成立（键空间与边际分布相同、只破坏标签对应时，信息内容本身有贡献）。
+3. **H16.3（探索性）**：`share(tiered) − share(coarse3)` 在 `b1024` 臂上大于在 `default` 臂
+   上的同一差值，在 ≥8/16 格成立（碎片化被移除后，精确档位的优势恢复）。
+4. **H16.4（探索性）**：`share(coarse3_perm) < 0`（错配标签比完全没有标签更差）在 ≥8/16 格
+   成立（`default` 臂）。阈值取 8/16 而不是 12/16，是因为 `coarse3_perm` 按构造平均仍保留
+   约 13% 的正确标签（5 个非恒等置换里 2 个是换位、各固定一个桶）。
+5. **H16.5（探索性）**：`coarse3` 的键命中率 ≥ `tiered` 的键命中率在 ≥12/16 格成立
+   （`default` 臂；这是碎片化机制的直接预测，由 `CountingPredictor` 的计数器测得）。
+
+**校验（不通过即中止，不写出任何矩阵结果）。** 行数、格数一律以运行时日志为准，**不在文档里
+手写**。
+
+1. **E14 逐位复现**：`default` 臂的 4 个 E14 模式行 + `fifo` + `oracle_shortest` 行与
+   `docs-4v4/results-v2/trace-tier/runs.csv` 逐行比对全部数值列，容差 1e-9。
+2. **E18 逐位复现**：`b1024` 臂的 `tiered` 行与
+   `docs-4v4/results-v2/estimator-sweep/runs.csv` 中 `config == "dur_b1024_w32"` 的行逐行
+   比对，容差 1e-9。
+3. **档位无关性**：`fifo` / `oracle_shortest` 在 6 个模式 × 2 个臂下逐位相同。
+4. **coarse3 是上界**：每个场景的全部请求满足 `声明值 ≥ 真实 output`，且声明值只取 3 个
+   不同值。
+5. **匹配键空间**：`coarse3` 与 `coarse3_perm` 的声明值多重集逐位相同（按场景）。
+6. **置换抽取**：记录每个 (trace, seed) 抽到的置换；恒等置换出现次数必须为 0。
+7. **配置数与运行数**：报告 `modes`、`arms` 与 `runs`（以日志为准）。
+
+**只报告、不判定的量。** `hrrn` 的全部份额；两个臂的预测器 MAE / 秩相关；计数器
+（`predict_calls` / `key_hits` / `global_fallbacks` / `cold_starts` / `distinct_keys`）；
+各格的 oracle 差距；`coarse3` 与 `tiered` 的绝对响应均值比。
+
+**不做的事。** 不改判据、不重跑、不挑种子、不删异常；不因结果不利调整模式、臂、阈值或
+12/16、8/16 的门槛；不修改 `trace_replay.py`、`aios/scheduler/duration.py`、E14/E15/E18 的
+任何代码或已归档产物；**不把 `coarse3` 写成生产建议**——它的 caps 来自 trace 自身的输出三分位，
+是构造而不是可部署设计。
+
+**运行时机。** E18 之后、E3 之前串行执行；纯虚拟时间模拟，不与 E3 并行。
+产物：`benchmark/experiments_trace_coarse.py` →
+`docs-4v4/results-v2/trace-coarse/{runs.csv,summary.json,summary.md}`（不写逐请求记录），
+日志 `docs-4v4/results-v2/trace_coarse_run.log`。

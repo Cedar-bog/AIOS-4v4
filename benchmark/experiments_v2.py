@@ -194,10 +194,10 @@ def _extract(job: Dict[str, Any], out_root: Path) -> Dict[str, Any]:
     with (out_root / "requests.csv").open(encoding="utf-8", newline="") as fh:
         for record in csv.DictReader(fh):
             predicted = record.get("predicted_ms")
-            planned = record.get("planned_service_ms")
-            if predicted in (None, "") or planned in (None, ""):
+            service = record.get("service_ms")
+            if predicted in (None, "") or service in (None, ""):
                 continue
-            diff = float(predicted) - float(planned)
+            diff = float(predicted) - float(service)
             measured_signed.append(diff)
             measured_abs.append(abs(diff))
     row["pred_measured_mae_mean"] = round(statistics.fmean(measured_abs), 3) if measured_abs else None

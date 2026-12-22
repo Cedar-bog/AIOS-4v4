@@ -10,13 +10,15 @@
 """
 
 import argparse
+import csv
 import json
+import math
 import os
 import shutil
 import sys
 import time
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from benchmark.real_backend import RealLLMAdapter, load_env_file
 from benchmark.runner import run_experiment
@@ -71,6 +73,27 @@ def _default_cases() -> List[dict]:
     ]
 
 
+def _measured_prediction_error(requests_csv: Path) -> Dict[str, Optional[float]]:
+    """预测值与实测服务时间的误差；真实后端没有可用的计划服务时间。"""
+    signed: List[float] = []
+    with requests_csv.open(encoding="utf-8", newline="") as fh:
+        for record in csv.DictReader(fh):
+            predicted = record.get("predicted_ms")
+            service = record.get("service_ms")
+            if predicted in (None, "") or service in (None, ""):
+                continue
+            signed.append(float(predicted) - float(service))
+    if not signed:
+        return {"mae": None, "bias": None, "abs_p95": None}
+    absolute = sorted(abs(value) for value in signed)
+    index = max(0, min(len(absolute) - 1, math.ceil(0.95 * len(absolute)) - 1))
+    return {
+        "mae": round(sum(absolute) / len(absolute), 3),
+        "bias": round(sum(signed) / len(signed), 3),
+        "abs_p95": round(absolute[index], 3),
+    }
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -116,13 +139,20 @@ def main(argv: Optional[List[str]] = None) -> int:
             do_analyze=True,
         )
         summary = json.loads((target / "summary.json").read_text(encoding="utf-8"))
+        metrics = summary["combined"]["groups"]["all"]["metrics"]
+        measured = _measured_prediction_error(target / "requests.csv")
         compact = {
             "label": case["label"],
             "matrix": case["matrix"],
             "overview": summary["combined"]["overview"],
-            "response_ms": summary["combined"]["groups"]["all"]["metrics"]["response_ms"],
-            "queue_wait_ms": summary["combined"]["groups"]["all"]["metrics"]["queue_wait_ms"],
-            "pred_abs_error_ms": summary["combined"]["groups"]["all"]["metrics"]["pred_abs_error_ms"],
+            "response_ms": metrics["response_ms"],
+            "queue_wait_ms": metrics["queue_wait_ms"],
+            # 实测口径：预测值与真实测到的服务时间比较。真实后端没有可用的计划服务时间，
+            # 计划口径只作为审计留档，不用于任何结论。
+            "pred_abs_error_measured_ms": measured["mae"],
+            "pred_bias_measured_ms": measured["bias"],
+            "pred_abs_error_measured_p95_ms": measured["abs_p95"],
+            "pred_abs_error_planned_ms": metrics["pred_abs_error_ms"],
             "llm": overview.get("llm"),
         }
         (target / "compact.json").write_text(

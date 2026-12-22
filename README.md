@@ -17,7 +17,7 @@ AIOS is the AI Agent Operating System, which embeds large language model (LLM) i
 
 | 文档 | 内容 |
 | --- | --- |
-| `docs-4v4/最终报告.md` | 最终报告正文；`最终报告.tex` / `最终报告.pdf` 为同源排版产物 |
+| `docs-4v4/最终报告.md` | 最终报告正文；`最终报告.tex` 是由 `benchmark/report_latex.py` 生成的 XeLaTeX 源码；随附的 `最终报告.pdf` 由离线 Markdown→PDF 转换器直接从 Markdown 生成（当前环境未安装 TeX 发行版），**不是** XeLaTeX 编译产物 |
 | 报告 附录 A | 全部实验的复现命令 |
 | 报告 附录 B | 结果与图表清单 |
 | 报告 附录 C | 结论变更总表（加强 / 削弱 / 重新界定）与未通过、null、不判定假设清单 |

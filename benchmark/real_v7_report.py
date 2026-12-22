@@ -1,10 +1,12 @@
-"""E7 汇总：v3（档位可见）与 v7（档位抹平）的同条件对照，以及 H7.1~H7.4 判定。
+"""E7 汇总：v3（档位可见）与 v7（档位抹平）的同条件对照，以及 H7.1~H7.5 判定。
 
 读取 `docs-4v4/results-v2/real-v7/seed*/<label>/compact.json`、`requests.csv`，
-以及 v3 的同名文件；H7.4 另需 `docs-4v4/results-v2/real-replay-v7/replay_paired.csv`
-（v7 服务实现上的 E5 口径离线重放，用 `benchmark.real_replay` 生成）。
+以及 v3 的同名文件；H7.1b / H7.4 另需 `docs-4v4/results-v2/real-replay-v7/replay_paired.csv`，
+H7.5 另需 `docs-4v4/results-v2/real-replay-v3/replay_paired.csv`
+（均为 E5 口径离线重放，用 `benchmark.real_replay` 生成）。
 
-输出 `real_v7_table.json` 与 `real_v7_report.md`。判定阈值在运行前写死在
+H7.1 按运行前修订拆成两条：H7.1a 是原口径（跨条件未配对比值），H7.1b 是同服务实现上的
+配对重放，**主判定用 H7.1b**；H7.5 是 v3 侧的阳性对照。阈值在运行前写死在
 `docs-4v4/results-v2/PREREG_v2.md`，本模块只做计算，不提供调整入口。
 """
 
@@ -28,6 +30,7 @@ from .real_v3_report import (
 DEFAULT_ROOT = Path("docs-4v4/results-v2/real-v7")
 V3_ROOT = Path("docs-4v4/results-v2/real-v3")
 REPLAY_PAIRED = Path("docs-4v4/results-v2/real-replay-v7/replay_paired.csv")
+V3_REPLAY_PAIRED = Path("docs-4v4/results-v2/real-replay-v3/replay_paired.csv")
 
 H7_1_RATIO_BAND = (0.97, 1.03)
 H7_2_MIN_SERVICE_CV = 0.40
@@ -35,6 +38,7 @@ H7_2_MIN_LONG_OVER_SHORT = 5.0
 H7_3_MIN_MAE_OVER_SERVICE = 0.25
 H7_3_MIN_MAE_RATIO_VS_V3 = 2.0
 H7_4_MAX_ORACLE_MEAN_RATIO = 0.90
+H7_5_MAX_V3_PAIRED_MEAN_RATIO = 0.97
 
 MAIN_CONDITION = "hrrn_calibrated"
 ORACLE_POLICY = "oracle_shortest"
@@ -98,11 +102,19 @@ def _read_replay_paired(path: Path) -> List[Dict[str, Any]]:
         return list(csv.DictReader(fh))
 
 
+def _paired_rows(rows: List[Dict[str, Any]], policy: str) -> List[Dict[str, Any]]:
+    return [
+        row for row in rows
+        if row.get("policy") == policy and row.get("mean_ratio") not in (None, "")
+    ]
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--v3-root", type=Path, default=V3_ROOT)
     parser.add_argument("--replay-paired", type=Path, default=REPLAY_PAIRED)
+    parser.add_argument("--v3-replay-paired", type=Path, default=V3_REPLAY_PAIRED)
     args = parser.parse_args(argv)
 
     v7 = _collect(args.root)
@@ -114,18 +126,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     seeds = sorted({seed for seed, _ in v7})
     shared_labels = sorted({label for _, label in v7} & {label for _, label in v3})
 
-    # --- H7.1：档位抹平后 hrrn_calibrated 相对 fifo 的收益消失 ---
+    # --- H7.1a：原口径，跨条件未配对比值 ---
     per_seed = _per_seed_verdicts(v7)
     main_rows = [row for row in per_seed if row["condition"] == MAIN_CONDITION]
-    h71_in_band = bool(main_rows) and all(
+    h71a_in_band = bool(main_rows) and all(
         row["mean_response_ratio"] is not None
         and H7_1_RATIO_BAND[0] <= row["mean_response_ratio"] <= H7_1_RATIO_BAND[1]
         for row in main_rows
     )
-    h71_no_strict = bool(main_rows) and all(
+    h71a_no_strict = bool(main_rows) and all(
         row["verdict"] != "strict_win_over_fifo" for row in main_rows
     )
-    h71 = h71_in_band and h71_no_strict
+    h71a = h71a_in_band and h71a_no_strict
 
     # --- H7.2：操纵检验，负载仍然异质 ---
     manipulation: List[Dict[str, Any]] = []
@@ -193,12 +205,28 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # --- H7.4：机会仍在（oracle 仍然大幅领先） ---
     replay_rows = _read_replay_paired(args.replay_paired)
-    oracle_rows = [
-        row for row in replay_rows
-        if row.get("policy") == ORACLE_POLICY and row.get("mean_ratio") not in (None, "")
-    ]
+    oracle_rows = _paired_rows(replay_rows, ORACLE_POLICY)
     h74 = bool(oracle_rows) and all(
         float(row["mean_ratio"]) <= H7_4_MAX_ORACLE_MEAN_RATIO for row in oracle_rows
+    )
+
+    # --- H7.1b：主判定，同服务实现上的配对重放 ---
+    main_paired = _paired_rows(replay_rows, MAIN_CONDITION)
+    h71b_in_band = bool(main_paired) and all(
+        H7_1_RATIO_BAND[0] <= float(row["mean_ratio"]) <= H7_1_RATIO_BAND[1]
+        for row in main_paired
+    )
+    h71b_no_strict = bool(main_paired) and all(
+        row.get("verdict") != "strict_win_over_fifo" for row in main_paired
+    )
+    h71b = h71b_in_band and h71b_no_strict
+
+    # --- H7.5：阳性对照，v3（档位可见）的配对均值比必须显著小于 1 ---
+    v3_replay_rows = _read_replay_paired(args.v3_replay_paired)
+    v3_main_paired = _paired_rows(v3_replay_rows, MAIN_CONDITION)
+    h75 = bool(v3_main_paired) and all(
+        float(row["mean_ratio"]) <= H7_5_MAX_V3_PAIRED_MEAN_RATIO
+        for row in v3_main_paired
     )
 
     # --- v3 vs v7 同条件对照 ---
@@ -239,20 +267,31 @@ def main(argv: Optional[List[str]] = None) -> int:
             "H7.3_min_mae_over_service": H7_3_MIN_MAE_OVER_SERVICE,
             "H7.3_min_mae_ratio_vs_v3": H7_3_MIN_MAE_RATIO_VS_V3,
             "H7.4_max_oracle_mean_ratio": H7_4_MAX_ORACLE_MEAN_RATIO,
+            "H7.5_max_v3_paired_mean_ratio": H7_5_MAX_V3_PAIRED_MEAN_RATIO,
         },
         "hypotheses": {
-            "H7.1_hrrn_calibrated_ratio_in_band_and_no_strict_win": h71,
+            "H7.1a_unpaired_ratio_in_band_and_no_strict_win": h71a,
+            "H7.1b_paired_ratio_in_band_and_no_strict_win": h71b,
             "H7.2_workload_still_heterogeneous": h72,
             "H7.3_estimator_accuracy_collapses": h73,
             "H7.4_oracle_still_wins": h74,
+            "H7.5_v3_positive_control": h75,
         },
-        "h7_1_ratio_in_band": h71_in_band,
-        "h7_1_no_strict_win": h71_no_strict,
-        "h7_1_detail": main_rows,
+        "main_criterion": "H7.1b",
+        "interpretable": h72 and h75,
+        "h7_1a_ratio_in_band": h71a_in_band,
+        "h7_1a_no_strict_win": h71a_no_strict,
+        "h7_1a_detail": main_rows,
+        "h7_1b_ratio_in_band": h71b_in_band,
+        "h7_1b_no_strict_win": h71b_no_strict,
+        "h7_1b_detail": main_paired,
+        "h7_1b_source": str(args.replay_paired),
         "h7_2_detail": manipulation,
         "h7_3_detail": accuracy,
         "h7_4_detail": oracle_rows,
         "h7_4_source": str(args.replay_paired),
+        "h7_5_detail": v3_main_paired,
+        "h7_5_source": str(args.v3_replay_paired),
         "per_seed_verdicts": per_seed,
         "v3_vs_v7": comparison,
         "per_run": {
@@ -277,7 +316,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "类别分配逐位相同。"
     )
     lines.append("")
-    lines.append("## H7.1 档位抹平后 hrrn_calibrated 相对 fifo")
+    lines.append("## H7.1a 原口径：跨条件未配对比值（仅作对照）")
     lines.append("")
     lines.append("| 种子 | 条件 | 均值比 | P95 比 | 长 P99 比 | Jain | 判定 |")
     lines.append("| --- | --- | --- | --- | --- | --- | --- |")
@@ -289,9 +328,55 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
     lines.append("")
     lines.append(
-        f"- 均值比全部落在 {list(H7_1_RATIO_BAND)} 内 = {h71_in_band}；"
-        f"无严格胜出 = {h71_no_strict}"
+        f"- 均值比全部落在 {list(H7_1_RATIO_BAND)} 内 = {h71a_in_band}；"
+        f"无严格胜出 = {h71a_no_strict}；H7.1a = {h71a}"
     )
+    lines.append(
+        "- 未配对比值含完整的服务时间实现噪声（v3 实测 fifo 响应均值极差 42.1%），"
+        "本节不作为主判定。"
+    )
+    lines.append("")
+    lines.append("## H7.1b 主判定：v7 服务实现上的配对重放")
+    lines.append("")
+    if main_paired:
+        lines.append("| 服务实现 | 策略 | 均值比 | P95 比 | 长 P99 比 | 判定 |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
+        for row in main_paired:
+            lines.append(
+                f"| {row.get('realization')} | {row.get('policy')} | {row.get('mean_ratio')} | "
+                f"{row.get('p95_ratio')} | {row.get('long_p99_ratio')} | {row.get('verdict')} |"
+            )
+        lines.append("")
+        lines.append(
+            f"- 均值比全部落在 {list(H7_1_RATIO_BAND)} 内 = {h71b_in_band}；"
+            f"无严格胜出 = {h71b_no_strict}；**H7.1b = {h71b}**"
+        )
+    else:
+        lines.append(
+            f"- 缺少 `{args.replay_paired}`，H7.1b 无法判定（先跑 "
+            "`python -m benchmark.real_replay --root docs-4v4/results-v2/real-v7 ...`）。"
+        )
+    lines.append("")
+    lines.append("## H7.5 阳性对照：v3（档位可见）的配对均值比")
+    lines.append("")
+    if v3_main_paired:
+        lines.append("| 服务实现 | 策略 | 均值比 | 判定 |")
+        lines.append("| --- | --- | --- | --- |")
+        for row in v3_main_paired:
+            lines.append(
+                f"| {row.get('realization')} | {row.get('policy')} | {row.get('mean_ratio')} | "
+                f"{row.get('verdict')} |"
+            )
+        lines.append("")
+        lines.append(
+            f"- 阈值：全部 ≤ {H7_5_MAX_V3_PAIRED_MEAN_RATIO}；H7.5 = {h75}。"
+            "若不成立，H7.1b 的成立不能归因于档位信息缺失，E7 判为不可解释。"
+        )
+    else:
+        lines.append(
+            f"- 缺少 `{args.v3_replay_paired}`，H7.5 无法判定（先跑 "
+            "`python -m benchmark.real_replay --root docs-4v4/results-v2/real-v3 ...`）。"
+        )
     lines.append("")
     lines.append("## H7.2 操纵检验：负载仍然异质")
     lines.append("")
@@ -357,6 +442,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
     lines.append("")
     lines.append("## H7 判定")
+    lines.append("")
+    lines.append(f"- 主判定口径：`{table['main_criterion']}`")
+    lines.append(f"- 可解释性（H7.2 与 H7.5 同时成立）：{table['interpretable']}")
     lines.append("")
     for key, value in table["hypotheses"].items():
         lines.append(f"- {key}: {value}")

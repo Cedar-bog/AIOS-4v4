@@ -1801,3 +1801,20 @@ window=32)`（与 E14/E15/E18 的默认臂逐位相同）；`b1024` =
 产物：`benchmark/experiments_trace_coarse.py` →
 `docs-4v4/results-v2/trace-coarse/{runs.csv,summary.json,summary.md}`（不写逐请求记录），
 日志 `docs-4v4/results-v2/trace_coarse_run.log`。
+
+### 运行前澄清（实现阶段；写于首次运行之前，未读取任何 E16 结果）
+
+以上正文有一处需要澄清、一处需要按可执行形式落地，均在**运行前**写定，不因结果修改：
+
+1. **"16 格"的定义。** 与 §E15 的 H15.3/H15.4 完全一致：16 格 = 2 trace × 4 ρ × 2 策略。
+   因此"策略"一节里"`shortest` 参与判定、`hrrn` 只报告"应读作：**叙事主体是 `shortest`**，
+   `hrrn` 计入 16 格的分母并逐格列出，但结论句只对 `shortest` 表述。此外**只报告**一份
+   `shortest` 单策略的 8 格计数作为敏感性，**不改变 12/16、8/16 的门槛**。
+2. **校验 3（档位无关性）的可执行形式。** `oracle_shortest` 的预测器就是策略本身
+   （`replay` 在 `policy == "oracle_shortest"` 时用 `Oracle()`），**不存在"臂"**——给它传
+   `CountingPredictor` 会把策略换成 `shortest`。因此校验 3 按如下形式执行并如实记录：
+   `fifo` 在 6 模式 × 2 臂下逐位相同；`oracle_shortest` 在 6 模式下逐位相同（不传预测器）。
+3. **事后补充、只报告不判定的诊断。** `coarse3_perm` 中"声明值 < 真实 output"的请求数与
+   占比；抽到的置换分布。两者都不进入 H16.1–H16.5 的任何判定。
+4. **运行命令。** `PYTHONUTF8=1 python -m benchmark.experiments_trace_coarse`
+   （默认 `--requests 500 --seeds 10 --capacity 4`）。

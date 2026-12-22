@@ -2280,3 +2280,61 @@ noise_power 判定为在当前框架与种子数下不可判定。
 
 **产物。** `benchmark/diagnostics_dispatch_reconstruction.py` →
 `docs-4v4/results-v2/dispatch-reconstruction/dispatch_reconstruction.md`（逐运行表 + 四个判据的结论）。
+
+## 补充诊断 G：剔除作废越位列后重算 E3b-D3 重判（事后修正；只读、不发起任何运行）
+
+**动机。** 补充诊断 F 判定 E3 / E3b 归档的 `overtake_pairs` / `overtaken_requests` / `max_overtaken`
+三列作废。`aging-repeat/rejudge.{json,md}`（E3b-D3 噪声带重判）用 23 个指标做 H3.1 / H3.4 的
+「超出噪声带」计数，因此这三列既参与了计数分母，也参与了分子；H3.5 整节就是这三列。
+补充诊断 A 的聚合已在 `identity_noise_no_overtake` 中剔除，但 D3 重判的计数尚未剔除。本节在看到
+任何重算结果之前写定。
+
+**口径。** 与 `benchmark/experiments_aging_noise_rejudge.py` 完全相同（同一 E3 归档、同一 E3b-2 噪声带、
+同一判据操作化），唯一差别：
+
+- H3.1 / H3.4 的 `metrics` 剔除上述三列；
+- H3.5 整节作废，不再重算（三列即作废列）；
+- H3.3（`response_mean`、`long_p99_queue_wait_ms`）与 H3.2（四个判据指标）按定义不含作废列，
+  脚本仍然重算一遍作为自检，结果必须与归档逐位一致。
+
+**判据。**
+
+- 若剔除后 H3.1 / H3.4 的「超出噪声带」计数与剔除前不同，报告与 AUDIT 中引用的对应数字必须以
+  剔除后为准，并同时记录剔除前数值；
+- 若任一比较的判定类别（「存在超出噪声带的差异」/「噪声带内等价」）发生变化，必须在结论变更表
+  （报告附录 C）中新增一行；
+- 若 H3.3 / H3.2 的自检结果与归档不逐位一致，本诊断自身作废并排查脚本。
+
+**明确不做的事。** 不修改 `rejudge.{json,md}` 与任何归档；不重跑任何运行；不改变噪声带口径
+（`N(m)` 仍只由 E3b-2 估计，只是不再使用三列作废指标的带）。
+
+**产物。** `benchmark/diagnostics_rejudge_no_overtake.py` →
+`docs-4v4/results-v2/aging-repeat/rejudge_no_overtake.{json,md}`。
+
+## 补充诊断 H：剔除作废越位列后重算 E3 原判据的逐位相等不一致计数（事后修正；只读）
+
+**动机。** 补充诊断 G 只修正了 E3b-D3 的噪声带重判计数。E3 的**原判据** H3.1 / H3.4 用
+`experiments_aging_verdicts.identity_diff` 做逐位相等判定，比较对象是「除四个标识列之外的**所有**列」
+（26 列），因此三个作废列同样进入了「比较值 / 不一致处」的分子与分母；报告正文引用的
+「`ratio_0` 与 `hrrn` 在 130 个值中有 90 处不同」即出自这里。本节在看到任何重算结果之前写定。
+
+**口径。** 与 `identity_diff` 完全相同（字符串完全相等、同样本种子与比较对），唯一差别是
+`columns` 剔除 `overtake_pairs` / `overtaken_requests` / `max_overtaken` 三列。覆盖：H3.1 主场景
+`aging_5.0` vs `shortest`、H3.4 两个场景 ×（`ratio_0` vs `hrrn`、`ratio_inf` vs `shortest`），
+以及只报告的跨负载 `aging_5.0` vs `shortest`。
+
+**判据。**
+
+- 自检：用全列重算必须与 `aging/verdicts.json` 的 `values_compared` / `mismatches` 逐位一致，
+  否则本诊断自身作废；
+- 若剔除后不一致处仍 > 0，则 H3.1 / H3.4 仍未通过（结论类别不变），但报告与 AUDIT 引用的
+  「比较值 / 不一致处」数字必须以剔除后为准，并同时记录剔除前数值；
+- 若某个比较剔除后不一致处 = 0，则该比较的判定类别可能改变，必须在结论变更表（报告附录 C）
+  新增一行并重新审视该假设（注意 H3.1 的 `max_queue < 5000 ms` 子条件与本诊断无关）。
+
+**明确不做的事。** 不修改 `verdicts.{json,md}` 与任何归档；不重跑任何运行。
+
+**产物。** `benchmark/diagnostics_identity_diff_no_overtake.py` →
+`docs-4v4/results-v2/aging/identity_diff_no_overtake.{json,md}`。
+
+

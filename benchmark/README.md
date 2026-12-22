@@ -22,6 +22,7 @@ benchmark/
   info_ceiling.py   准入信息量上界（离线求积）
   trace_replay.py   公开 Azure trace 的纯离散事件重放
   experiments_trace_tier.py   E14：trace 上的档位信息（只改 max_new_tokens，含 flat 回归校验）
+  experiments_trace_tier_ceiling.py   E15：信息上界与估计器实现损失的分解（含 E14 逐位复现校验与带计数的预测器）
   real_backend.py / real_v2.py / real_v3.py / real_v7.py           真实 API 运行
   real_replay.py / real_replay_mask.py / real_estimator_check.py   真实 API 离线重放与消融
   real_v3_report.py / real_v7_report.py                            真实 API 报告与假设检验

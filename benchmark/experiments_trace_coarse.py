@@ -194,12 +194,23 @@ def verify_independence(scenarios, capacity: int, caps_by_trace: Dict[str, Tuple
 
 def check_modes(scenarios, caps_by_trace: Dict[str, Tuple[int, int, int]],
                 perms: Dict[Tuple[str, int], Tuple[int, int, int]]) -> Dict[str, Any]:
+    """校验 4（上界）与修订后的校验 5（取值集合相同 + 计数向量是置换）。
+
+    预注册原文要求"声明值多重集逐位相同"，但构造 `caps[π(b)]` 只在三个桶的请求数相等时
+    才能满足，而 500 个请求分 3 桶不可能相等；首次运行据此中止。修订见 PREREG §E16
+    "运行前修订（第二次）"。这里按修订后的形式校验，并把计数差与实测的"标签仍正确"比例
+    作为只报告量返回。
+    """
     requests_checked = 0
     bound_violations = 0
     max_distinct = 0
     min_distinct = 10 ** 9
-    multiset_mismatches: List[List[Any]] = []
+    support_mismatches: List[List[Any]] = []
+    count_mismatches: List[List[Any]] = []
     perm_below_output = 0
+    label_correct = 0
+    max_count_delta = 0
+    count_rows: List[Dict[str, Any]] = []
     for name, utilization, seed, requests, _ in scenarios:
         caps = caps_by_trace[name]
         perm = perms[(name, seed)]
@@ -212,19 +223,39 @@ def check_modes(scenarios, caps_by_trace: Dict[str, Tuple[int, int, int]],
         for item, value in zip(requests, permuted):
             if value < item.output:
                 perm_below_output += 1
+        label_correct += sum(1 for left, right in zip(declared, permuted) if left == right)
         distinct = len(set(declared))
         max_distinct = max(max_distinct, distinct)
         min_distinct = min(min_distinct, distinct)
-        if sorted(declared) != sorted(permuted):
-            multiset_mismatches.append([name, utilization, seed])
+        if set(declared) != set(permuted):
+            support_mismatches.append([name, utilization, seed])
+        coarse_counts = Counter(declared)
+        perm_counts = Counter(permuted)
+        if sorted(coarse_counts.values()) != sorted(perm_counts.values()):
+            count_mismatches.append([name, utilization, seed])
+        delta = max(abs(coarse_counts[value] - perm_counts[value]) for value in set(declared))
+        max_count_delta = max(max_count_delta, delta)
+        count_rows.append({
+            "trace": name, "utilization": utilization, "seed": seed,
+            "perm": "".join(str(value) for value in perm),
+            "coarse3_counts": [coarse_counts[value] for value in caps],
+            "coarse3_perm_counts": [perm_counts[value] for value in caps],
+            "max_count_delta": delta,
+        })
     return {
         "requests_checked": requests_checked,
         "bound_violations": bound_violations,
         "min_distinct_declared": min_distinct,
         "max_distinct_declared": max_distinct,
-        "multiset_mismatches": multiset_mismatches,
+        "support_mismatches": support_mismatches,
+        "count_permutation_mismatches": count_mismatches,
+        "max_count_delta": max_count_delta,
+        "count_rows": count_rows,
         "perm_below_output": perm_below_output,
-        "passed": (bound_violations == 0 and max_distinct <= 3 and not multiset_mismatches),
+        "perm_label_correct": label_correct,
+        "perm_label_correct_rate": round(label_correct / requests_checked, 6) if requests_checked else None,
+        "passed": (bound_violations == 0 and max_distinct <= 3
+                   and not support_mismatches and not count_mismatches),
     }
 
 
@@ -456,8 +487,11 @@ def render(summary: Dict[str, Any]) -> str:
     add(f"| 4 coarse3 是上界且只有 3 个声明值 | {modes['bound_violations'] == 0 and modes['max_distinct_declared'] <= 3} | "
         f"requests={modes['requests_checked']} violations={modes['bound_violations']} "
         f"distinct={modes['min_distinct_declared']}–{modes['max_distinct_declared']} |")
-    add(f"| 5 匹配键空间（声明值多重集逐位相同） | {not modes['multiset_mismatches']} | "
-        f"mismatched_scenarios={len(modes['multiset_mismatches'])} |")
+    add(f"| 5 匹配键空间（取值集合相同 + 计数向量是置换；见运行前修订） | "
+        f"{not modes['support_mismatches'] and not modes['count_permutation_mismatches']} | "
+        f"support_mismatches={len(modes['support_mismatches'])} "
+        f"count_mismatches={len(modes['count_permutation_mismatches'])} "
+        f"max_count_delta={modes['max_count_delta']} |")
     add(f"| 6 置换抽取（恒等置换必须为 0） | {summary['permutations']['identity_count'] == 0} | "
         f"drawn={summary['permutations']['drawn']} identity={summary['permutations']['identity_count']} |")
     counts = summary["checks"]["counts"]
@@ -466,8 +500,12 @@ def render(summary: Dict[str, Any]) -> str:
     add("")
     add(f"只报告的补充量：`coarse3_perm` 中声明值低于真实输出的请求数 = {modes['perm_below_output']}"
         f"（占 {modes['requests_checked']} 的 "
-        f"{modes['perm_below_output'] / modes['requests_checked'] * 100:.1f}%）。"
-        "这是事后补充的诊断，不参与任何判定。")
+        f"{modes['perm_below_output'] / modes['requests_checked'] * 100:.1f}%）；"
+        f"标签仍与 `coarse3` 相同的请求数 = {modes['perm_label_correct']}"
+        f"（实测 {modes['perm_label_correct_rate'] * 100:.1f}%，预注册手算值 13% 有误、"
+        f"正确期望为 20%，见运行前修订）；"
+        f"两个模式计数向量的最大差 = {modes['max_count_delta']}（共 {modes['requests_checked']} 请求）。"
+        "这些都是事后补充的诊断，不参与任何判定。")
     add("")
     add("## 三、份额明细（share = (flat − mode)/(flat − oracle)）")
     add("")
@@ -534,7 +572,10 @@ def render(summary: Dict[str, Any]) -> str:
 LIMITS = [
     "`coarse3` 的 caps 来自实验 trace 自身的输出三分位，是**构造**而不是可部署设计；"
     "本实验不把 `coarse3` 写成生产建议。",
-    "`coarse3_perm` 只破坏“真值 → 标签”的对应，边际分布与键空间上界完全相同；它衡量的是"
+    "`coarse3_perm` 只破坏“真值 → 标签”的对应：取值集合相同、计数向量是 `coarse3` 计数向量的"
+    "一个置换（修订后的校验 5），但**边际分布不是逐位相同**——预注册原文要求的多重集逐位相同"
+    "在构造上不可满足，见 PREREG §E16 的运行前修订与 AUDIT §W。",
+    "`coarse3_perm` 按构造仍保留一部分正确标签（期望 20%，实测值见校验小节）；它衡量的是"
     "“标签错配”的代价，不是“标签噪声”的代价（后者由 E14 的 noisy 模式衡量）。",
     "`coarse3_perm` 的置换按 (trace, seed) 抽取、与 ρ 无关，因此同一条 trace 的 4 个 ρ 共享同一个"
     "错配映射；跨 ρ 的比较不是独立样本。",
@@ -595,7 +636,11 @@ def main() -> int:
     print(f"[e16] mode construction: requests={modes_check['requests_checked']} "
           f"bound_violations={modes_check['bound_violations']} "
           f"distinct={modes_check['min_distinct_declared']}–{modes_check['max_distinct_declared']} "
-          f"multiset_mismatches={len(modes_check['multiset_mismatches'])} passed={modes_check['passed']}")
+          f"support_mismatches={len(modes_check['support_mismatches'])} "
+          f"count_mismatches={len(modes_check['count_permutation_mismatches'])} "
+          f"max_count_delta={modes_check['max_count_delta']} "
+          f"label_correct_rate={modes_check['perm_label_correct_rate']} "
+          f"passed={modes_check['passed']}")
     if not modes_check["passed"]:
         raise SystemExit("[e16] 模式构造校验未通过，中止（未写出任何矩阵结果）")
 

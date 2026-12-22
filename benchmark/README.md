@@ -25,6 +25,7 @@ benchmark/
   real_replay.py / real_replay_mask.py / real_estimator_check.py   真实 API 离线重放与消融
   real_v3_report.py / real_v7_report.py                            真实 API 报告与假设检验
   real_v3_service_check.py   服务时间可交换性 / 时间漂移 / 过载放大（L7 + L9）
+  real_rho_sweep.py          利用率扫描 E10 / E10b（离线，复用真实服务时间向量）
   clock_audit.py    打点时钟分辨率与量化伪影审计
   hires.py / experiments_hires.py / experiments_isolation.py / paired_clock.py   双时钟高分辨率量测（E8 / E8b / E8c）
   plot.py / plot_v2.py / report_tables_v2.py / report_latex.py / report_docx.py   图表与报告
@@ -407,9 +408,14 @@ python -m benchmark.real_v3_report
 
 # 4) 服务时间可交换性 / 时间漂移 / 过载放大（L7 + L9；判定标准见 AUDIT_v2.md §L7）
 python -m benchmark.real_v3_service_check
+
+# 5) 利用率扫描 E10 / E10b（纯离线、确定性、不发起网络调用）
+python -m benchmark.real_rho_sweep
 ```
 
 第 4 步输出 `docs-4v4/results-v2/real-v3/service_check.md` / `service_check.json`：按 `prompt_class` 对各运行的 `service_ms` 做单因素方差分析（H-L1，"p < 0.01 且组均值 max/min > 1.15"记为与条件相关）、整体中位数对执行序号的 Spearman 相关（H-L2，"ρ ≤ −0.6 且 p < 0.05"记为系统性漂移），并用每份实现自己的到达时刻与 `service_ms` 独立按 FIFO（C=1）重算响应均值，与 `replay_runs.csv` 交叉核对（实测最大相对差 0.017%），同时给出过载放大量级（`S_total` 极差 → 响应均值极差、OLS 斜率、相对放大倍数）。
+
+第 5 步（E10 / E10b）复用 `real-v3` 的 8 份**真实**服务时间向量，只把到达时间轴按 `k = S̄_total / (ρ* × span)` 缩放（同一块内 4 份实现共用同一个 k，到达时刻逐位相同，配对性质保持），在 ρ* ∈ {0.50 … 1.20} 上测放大倍数、策略配对均值比与严格胜出数。输出 `docs-4v4/results-v2/real-v3-rho/`：`rho_sweep_runs.csv`（逐策略指标）、`rho_sweep_amplification.csv`（放大倍数与朴素公式预测）、`rho_sweep_mechanism.csv`（按忙期截断的一阶敏感度 `c_i = (下一个排空点 − i) / n` 诊断）、`rho_sweep.json`、`rho_sweep.md`。假设与判定标准见 `PREREG_v2.md` 的 E10 / E10b 节，审计记录见 `AUDIT_v2.md` §M。**注意口径**：它测量的是"固定服务时间分布下利用率的作用"，不是真实 API 在 ρ < 1 稳态下的端到端表现（限流使后者无法直接获得）。
 
 `--calibration-mode frozen` 用 `--calibration-root` 指定的那批观测拟合一次系数后固定，用于跨总体检验；`--calibration-mode loocv` 每次留出一个条件重拟合，用于同总体跨实现比较。两者在 v3/v7 上逐位相同（因为运行名与条件目录不同），但口径不同，引用时必须写明。
 

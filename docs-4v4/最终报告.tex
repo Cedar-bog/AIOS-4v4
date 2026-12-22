@@ -59,7 +59,7 @@
 
 本项目在 AIOS 调度路径上实现并系统评估三项改进：单请求及时返回、有界并发持续补位、基于耗时估计的队列选择。与早期版本只报告内部瞬态指标不同，v2 重建了更接近真实分布的连续长尾合成负载，并引入有明确出处与许可的公开 Azure LLM 推理 trace 重放；评价指标统一为有效吞吐、响应时间均值与 P50/P95/P99、排队时间、成功率/429、完成时间与公平性，采用 10 个随机种子（或 5 个种子用于敏感性实验）的均值与 95\% 置信区间。
 
-结果表明：单请求及时返回只改变结果交付时刻，在合成负载上显著降低响应时间（稳态 $-$42.1\%、过载 $-$41.7\%）而不改变吞吐；有界并发持续补位相对同样 C=8 的固定并发分批，在合成负载（稳态响应均值 4746.8$\rightarrow$312.0 ms、过载 5949.2$\rightarrow$1143.7 ms）、多步任务与公开 trace 中都带来数量级的延迟与吞吐改善，同时把并发严格控制在 C；相对无上限原版，它则在过载下用约 12\% 的有效吞吐与完工时间换取受控并发与低延迟。进程隔离复现实验（E8b，60 次运行）还给出第二个收益：没有并发上限的对照变体单次运行不可复现（同格 4 次运行极差达均值的 48\% / 44\%），而有上限变体 $\leq$6.4\%，因此以无上限变体为分母的百分比只作量级结论，而把并发钉在 C 上同时消除了这种时序混沌。耗时选择策略存在明确取舍：在 18 组合成策略对比中没有任何非 FIFO 策略满足预设严格胜出标准；最短优先与 HRRN 在过载下降低平均响应（HRRN 较温和，$-$7.5\%），但都抬高 P95、长请求尾部并降低 Jain；oracle 上界在过载下把平均响应降低 45.5\%，说明预测质量决定收益上限，但即使完美预测仍以尾部为代价。固定 5 s 老化阈值在合成队列尺度下几乎不触发，在公开 trace 高负载下退化为 FIFO；简化 MLFQ 在合成过载下相对最短优先收敛了尾部与公平性，但相对 FIFO 仍未干净胜出。公开 trace 与既有真实 API 补充实验支持“机制默认开启、策略按队列长度与估计可靠性有条件启用”的结论。真实 API v3 的跨总体检验（2 种子 $\times$ 4 条件、8 份服务时间实现）进一步确认：使用 v2 观测的冻结标定系数、同一实现内配对时，\texttt{hrrn\_\allowbreak{}calibrated} 在 8/8 份实现上严格胜出（均值 $-$14.9\%，0.833\textasciitilde{}0.865），方向与同总体结果一致；同时给出两条边界——单次真实运行的现场读数会把效应高估 2.09 倍（同一场景 4 份实现的重放响应均值极差 42.1\%），而过载串行（$\rho$ > 1、C = 1）会把 5\% 的服务时间总量波动放大成 42\% 的响应均值波动（实测 8.30$\times$，公式预测 8.28），这既解释了为什么真实 API 的单次比较不可解释，也把真实 API 结论的适用范围限定在过载串行区间。
+结果表明：单请求及时返回只改变结果交付时刻，在合成负载上显著降低响应时间（稳态 $-$42.1\%、过载 $-$41.7\%）而不改变吞吐；有界并发持续补位相对同样 C=8 的固定并发分批，在合成负载（稳态响应均值 4746.8$\rightarrow$312.0 ms、过载 5949.2$\rightarrow$1143.7 ms）、多步任务与公开 trace 中都带来数量级的延迟与吞吐改善，同时把并发严格控制在 C；相对无上限原版，它则在过载下用约 12\% 的有效吞吐与完工时间换取受控并发与低延迟。进程隔离复现实验（E8b，60 次运行）还给出第二个收益：没有并发上限的对照变体单次运行不可复现（同格 4 次运行极差达均值的 48\% / 44\%），而有上限变体 $\leq$6.4\%，因此以无上限变体为分母的百分比只作量级结论，而把并发钉在 C 上同时消除了这种时序混沌。耗时选择策略存在明确取舍：在 18 组合成策略对比中没有任何非 FIFO 策略满足预设严格胜出标准；最短优先与 HRRN 在过载下降低平均响应（HRRN 较温和，$-$7.5\%），但都抬高 P95、长请求尾部并降低 Jain；oracle 上界在过载下把平均响应降低 45.5\%，说明预测质量决定收益上限，但即使完美预测仍以尾部为代价。固定 5 s 老化阈值在合成队列尺度下几乎不触发，在公开 trace 高负载下退化为 FIFO；简化 MLFQ 在合成过载下相对最短优先收敛了尾部与公平性，但相对 FIFO 仍未干净胜出。公开 trace 与既有真实 API 补充实验支持“机制默认开启、策略按队列长度与估计可靠性有条件启用”的结论。真实 API v3 的跨总体检验（2 种子 $\times$ 4 条件、8 份服务时间实现）进一步确认：使用 v2 观测的冻结标定系数、同一实现内配对时，\texttt{hrrn\_\allowbreak{}calibrated} 在 8/8 份实现上严格胜出（均值 $-$14.9\%，0.833\textasciitilde{}0.865），方向与同总体结果一致；同时给出两条边界——单次真实运行的现场读数会把效应高估 2.09 倍（同一场景 4 份实现的重放响应均值极差 42.1\%），而过载串行（$\rho$ > 1、C = 1）会把 5\% 的服务时间总量波动放大成 42\% 的响应均值波动（实测 8.30$\times$，公式预测 8.28），这既解释了为什么真实 API 的单次比较不可解释，也把真实 API 结论的适用范围限定在过载串行区间。随后的利用率扫描（E10，复用同一批真实服务时间向量、只缩放到达时间轴，$\rho$\textit{ = 0.50\textasciitilde{}1.20）把这条边界变成实测并加以收紧：$\rho$} = 0.50 处放大倍数恰为 1.000 / 1.004（无放大），$\rho$\textit{ $\leq$ 0.70 时 \texttt{hrrn\_\allowbreak{}calibrated} 与 FIFO 逐位相同（策略收益完全来自排队机会），放大倍数随 $\rho$ 呈单峰（seed0 在 $\rho$} = 1.10 见顶 10.02$\times$ 后回落、seed1 在 $\rho$\textit{ = 0.90 见顶 6.47$\times$ 后回落），朴素放大公式只在 $\rho$ ≳ 1.1 才成立（$\rho$} = 1.05 处仍高估约 2 倍），按忙期截断的一阶模型可把预测误差中位数从 278.4\% 降到 5.78\%。
 
 \phantomsection
 \section*{一、背景与问题定义}
@@ -718,7 +718,7 @@ seed1/shortest\_calibrated & 547373 & 523703 & 1.045 & 22326.6 & 22329.1 & $-$0.
 }
 \end{table}
 
-饱和串行队列里响应均值 $\approx$ ½(S\_total $-$ 到达跨度) + 服务均值，因此\textbf{相对放大倍数 $\approx$ S\_total / (2 $\times$ 响应均值)}。seed0（$\rho$ = 1.113\textasciitilde{}1.171，饱和）：S\_total 极差 5.08\% $\rightarrow$ FIFO 响应均值极差 42.12\%，实测相对放大 8.30$\times$（OLS 斜率 0.520、两点斜率 0.502），公式预测 612218 / (2 $\times$ 36954) = 8.28；seed1（$\rho$ = 1.022\textasciitilde{}1.045，近临界）：2.28\% $\rightarrow$ 12.43\%，实测 5.45$\times$，公式预测 12.6（近临界时队列只在后段堆积，公式高估）。因此"单次运行响应均值不可解释"\textbf{不是 API 抖动大}：服务时间本身很稳（long 类 CV 0.130\textasciitilde{}0.160、单请求最大 12.5\textasciitilde{}14.4 s、8 个运行全部干净送达且无超时/挂起/429），是过载串行把 5\% 的总量波动放大成 42\%。两条可操作的推论：(1) 在该负载下，固定服务时间向量的配对重放是分离策略效应的\textbf{唯一}可行方法；(2) 结论的适用边界是\textbf{过载串行区间（$\rho$ > 1、C = 1）}，$\rho$ < 1 时放大效应消失、单次运行的可解释性会显著变好——这也是后续实验应优先补的区间。
+饱和串行队列里响应均值 $\approx$ ½(S\_total $-$ 到达跨度) + 服务均值，因此\textbf{相对放大倍数 $\approx$ S\_total / (2 $\times$ 响应均值)}。seed0（$\rho$ = 1.113\textasciitilde{}1.171，饱和）：S\_total 极差 5.08\% $\rightarrow$ FIFO 响应均值极差 42.12\%，实测相对放大 8.30$\times$（OLS 斜率 0.520、两点斜率 0.502），公式预测 612218 / (2 $\times$ 36954) = 8.28；seed1（$\rho$ = 1.022\textasciitilde{}1.045，近临界）：2.28\% $\rightarrow$ 12.43\%，实测 5.45$\times$，公式预测 12.6（近临界时队列只在后段堆积，公式高估；E10 把这个偏差定位到了具体区间，见 5.8）。因此"单次运行响应均值不可解释"\textbf{不是 API 抖动大}：服务时间本身很稳（long 类 CV 0.130\textasciitilde{}0.160、单请求最大 12.5\textasciitilde{}14.4 s、8 个运行全部干净送达且无超时/挂起/429），是过载串行把 5\% 的总量波动放大成 42\%。两条可操作的推论：(1) 在该负载下，固定服务时间向量的配对重放是分离策略效应的\textbf{唯一}可行方法；(2) 结论的适用边界是\textbf{过载串行区间（$\rho$ > 1、C = 1）}，$\rho$ < 1 时放大效应消失、单次运行的可解释性会显著变好——这也是后续实验应优先补的区间。
 
 \textbf{配对重放的前提是否成立（判定标准在读数之前写定）。} 配对重放依赖"服务时间向量与策略无关（可交换）"，而 v3 的执行顺序在每个种子块内固定为 \texttt{fifo → hrrn\_\allowbreak{}sliding → hrrn\_\allowbreak{}calibrated → shortest\_\allowbreak{}calibrated}（\texttt{summary.\allowbreak{}json} 修改时刻与各运行 \texttt{events.\allowbreak{}jsonl} 首条 \texttt{arrive} 的 \texttt{ts} 48322.187 $\rightarrow$ 52910.937 单调递增，\texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §L3），因此该假设不能默认成立。预注册的两项检查（\texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §L7，标准先写、结果后补）：
 
@@ -767,7 +767,84 @@ k 越大（越偏向短请求）均值响应单调变好（0.851 $\rightarrow$ 0
 口径提示：上表"严格胜出"按预注册定义是"四项标准在\textbf{全部}服务实现上成立"。重放器的 \texttt{H5.\allowbreak{}5} 键在修复前实现的是"至少一个实现严格胜出"，会把 k = 2（7/8）、k = 4（4/8）误读为全实现成立；现已同时输出 \texttt{H5.\allowbreak{}5\_\allowbreak{}ratio\_\allowbreak{}k\_\allowbreak{}strict\_\allowbreak{}win\_\allowbreak{}all\_\allowbreak{}realizations}（预注册口径，答案是 k $\leq$ 1）与 \texttt{H5.\allowbreak{}5\_\allowbreak{}ratio\_\allowbreak{}k\_\allowbreak{}strict\_\allowbreak{}win\_\allowbreak{}any\_\allowbreak{}realization}（探索性扫描，不作结论），见 \texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §L4。
 \end{quote}
 
-\textbf{这一节对前面结论的修正。} (1) \textbf{加强}：跨总体成立——\texttt{hrrn\_\allowbreak{}calibrated} 在 v3（frozen 标定、与训练总体不重叠）配对 8/8 严格胜出、$-$14.9\%，方向与 v2 同总体 5/5 一致，且 v3 跨度更大；(2) \textbf{削弱}：任何单次现场读数（含本报告 5.6 表 5-9 的现场比值）都带有 $\pm$42\% 的实现噪声，\texttt{hrrn\_\allowbreak{}calibrated} 的 $-$31.1\% 属于高估，不得单独引用；(3) \textbf{未决}：\texttt{hrrn\_\allowbreak{}sliding} 现场与配对方向相反；(4) \textbf{重新界定范围}：本节全部真实 API 结论的适用边界是 $\rho$ > 1、C = 1 的过载串行区间，$\rho$ < 1 区间目前没有真实 API 证据；(5) \textbf{方法学}：v3/v7 的条件顺序与时间不可分离，现场比值只能作为"服务时间实现层面的记录"，因果结论一律来自配对重放。
+\textbf{这一节对前面结论的修正。} (1) \textbf{加强}：跨总体成立——\texttt{hrrn\_\allowbreak{}calibrated} 在 v3（frozen 标定、与训练总体不重叠）配对 8/8 严格胜出、$-$14.9\%，方向与 v2 同总体 5/5 一致，且 v3 跨度更大；(2) \textbf{削弱}：任何单次现场读数（含本报告 5.6 表 5-9 的现场比值）都带有 $\pm$42\% 的实现噪声，\texttt{hrrn\_\allowbreak{}calibrated} 的 $-$31.1\% 属于高估，不得单独引用；(3) \textbf{未决}：\texttt{hrrn\_\allowbreak{}sliding} 现场与配对方向相反；(4) \textbf{重新界定范围}：本节全部真实 API 结论的适用边界是 $\rho$ > 1、C = 1 的过载串行区间，$\rho$ < 1 区间目前没有真实 API 证据（5.8 用离线缩放补上了这一段的实测）；(5) \textbf{方法学}：v3/v7 的条件顺序与时间不可分离，现场比值只能作为"服务时间实现层面的记录"，因果结论一律来自配对重放。
+
+\phantomsection
+\subsection*{5.8 利用率扫描：放大的边界、策略收益的边界与单峰机制（E10 / E10b）}
+\addcontentsline{toc}{subsection}{5.8 利用率扫描：放大的边界、策略收益的边界与单峰机制（E10 / E10b）}
+
+5.7 的机制结论留下一条推断："$\rho$ < 1 时放大效应消失、单次运行的可解释性会显著变好"。真实 API 受 0.15 req/s 限流约束，无法在稳态下跑出 $\rho$ < 1 的真实运行，因此这条推断一直没有实测。E10 换了一个不依赖限流的做法：沿用 v3 已冻结的 8 份\textbf{真实}服务时间向量，把到达时间轴按 \texttt{k = S̄\_\allowbreak{}total /\allowbreak{} (ρ* × span)} 统一缩放（同一块内 4 份实现共用同一个 k，到达时刻逐位相同，配对性质完全保持），在 $\rho$* ∈ \{0.50, 0.60, 0.70, 0.80, 0.90, 0.95, 1.00, 1.05, 1.10, 1.20\} 上直接测量。纯离线计算，无网络调用、无墙钟依赖。假设与判定标准在运行前写定于 \texttt{PREREG\_\allowbreak{}v2.\allowbreak{}md}（含一次运行前修订与一次实现缺陷修正，均留痕）；复现命令 \texttt{python -m benchmark.\allowbreak{}real\_\allowbreak{}rho\_\allowbreak{}sweep}，输出 \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}real-v3-rho/\allowbreak{}}，审计记录见 \texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §M。
+
+\begin{table}[H]\centering
+\caption*{表 5-14 放大倍数与朴素公式预测随 $\rho$\textbackslash{}* 的变化（块内 \texttt{S\_\allowbreak{}total} 极差固定：seed0 5.08\%、seed1 2.28\%）}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{cccccc}
+\toprule
+$\rho$\textbackslash{}* & seed0 放大 & seed1 放大 & seed0 FIFO 响应均值 (ms) & seed1 FIFO 响应均值 (ms) & 朴素公式偏差 seed0 / seed1 \\
+\midrule
+0.50 & 1.000 & 1.004 & 7636.0 & 6753.1 & +3900\% / +3880\% \\
+0.60 & 1.109 & 1.716 & 7655.3 & 6896.5 & +3497\% / +2180\% \\
+0.70 & 1.587 & 2.988 & 7961.2 & 7529.5 & +2317\% / +1099\% \\
+0.80 & 1.860 & 4.075 & 9821.9 & 9179.8 & +1572\% / +621\% \\
+0.90 & 3.016 & 6.468 & 12880.4 & 13329.6 & +686\% / +213\% \\
+0.95 & 4.580 & 5.663 & 15027.0 & 16313.9 & +344\% / +192\% \\
+1.00 & 6.007 & 5.623 & 17875.0 & 19432.4 & +184\% / +147\% \\
+1.05 & 7.151 & 5.123 & 21624.4 & 23042.2 & +98\% / +129\% \\
+1.10 & 10.023 & 5.301 & 28233.2 & 28123.5 & +8\% / +81\% \\
+1.20 & 6.198 & 4.859 & 50536.4 & 46834.3 & $-$2\% / +19\% \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+三点结论：
+
+\begin{enumerate}[label=\arabic*., start=1]
+\item \textbf{低负载端得到实测支持}：$\rho$* = 0.50 处放大倍数 = 1.000 / 1.004，即 \texttt{S\_\allowbreak{}total} 的波动 1:1 传进响应均值，没有任何放大。5.7 的推断从此有实测依据。
+\item \textbf{曲线是单峰的，不是单调的}：seed0 在 $\rho$\textit{ = 1.10 见顶（10.023）后回落到 6.198，seed1 在 $\rho$} = 0.90 见顶（6.468）后一路降到 4.859。Spearman $\rho$($\rho$*, 放大) = +0.964（p = 7.3e-06，seed0）、+0.588（p = 0.074，seed1）、池化 +0.821（p = 9.1e-06）。\textbf{预注册的 H10.1（要求每个块 $\geq$ +0.8）因此不通过}，seed1 块只有 +0.588；按原样记录，不重跑、不换阈值。
+\item \textbf{朴素公式的适用区间比 5.7 写的更窄}：\texttt{S̄\_\allowbreak{}total /\allowbreak{} (2 × 响应均值)} 在 $\rho$\textit{ $\leq$ 0.90 偏差数百到数千倍，在 $\rho$} = 1.05 仍高估约 2 倍（+98\% / +129\%），只有到 $\rho$* = 1.10\textasciitilde{}1.20 才接近实测（+8\% / $-$2\%，+81\% / +19\%）。\textbf{预注册的 H10.2（$\rho$* $\geq$ 1.05 全部 $\leq$ 25\%）不通过}。因此 5.7 的"$\rho$ > 1 就成立"应修正为\textbf{"$\rho$ ≳ 1.1 才成立"}；5.7 用 seed1（$\rho$ $\approx$ 1.03）得到的 12.6 预测本来就高估 2.3 倍，E10 把这个偏差定位到了具体区间。
+\end{enumerate}
+
+\textbf{机制：服务时间扰动 $\times$ 所在忙期的剩余长度（E10b）。} 朴素公式默认"整个运行处在同一个忙期内"，即每个请求的服务时间扰动都被其后所有请求等量继承；实际队列会在运行前段排空若干次，被排空点之后的请求不再继承之前的扰动。按 FIFO/C=1 的精确一阶关系，第 i 个请求的传播系数是 \texttt{c\_\allowbreak{}i = (下一个排空点下标 − i) /\allowbreak{} n}，预测放大 \texttt{= (Σ\_\allowbreak{}i c\_\allowbreak{}i · s\_\allowbreak{}i) /\allowbreak{} R}，并按与实测完全相同的极差/均值口径重建 4 份实现的响应均值。在 20 个（块, $\rho$*）格点上：
+
+\begin{table}[H]\centering
+\small
+\begin{tabular}{ccc}
+\toprule
+指标 & 朴素公式 & 一阶截断模型 \\
+\midrule
+\textbackslash{} & 相对偏差\textbackslash{} & 中位数 & 278.4\% & \textbf{5.78\%} \\
+\textbackslash{} & 相对偏差\textbackslash{} & 最大 & 3900.0\% & \textbf{22.4\%} \\
+满足 $\leq$ 15\% 的格点 & 0 / 20 & 19 / 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+误差中位数下降约 48 倍，说明机制被大幅解释；但最大偏差 22.4\%（seed0, $\rho$* = 0.90）仍超过预注册的 15\%，\textbf{H10.5 判定为不通过}，只能写"机制被大幅解释"而不能写"机制被完整解释"。残差集中在 $\rho$\textit{ ∈ [0.90, 0.95]——正是忙期结构在 4 份实现之间差异最大的区间（\texttt{busy\_\allowbreak{}runs} 15.5\textasciitilde{}20.5），用平均系数 \texttt{c̄\_\allowbreak{}i} 忽略了"该实现服务时间偏长"与"该实现忙期更长"之间的相关性（二阶项）。两个极限上模型精确成立：$\rho$} = 0.50（无排队，\texttt{busy\_\allowbreak{}runs} = 80）与 $\rho$* = 1.20（单一忙期，\texttt{busy\_\allowbreak{}runs} = 1）偏差都是 0.0\%。\textbf{H10.6（要求一阶放大单峰且两端 $\leq$ 峰值的 0.6 倍）同样不通过}：实测放大在网格内先升后降，但没有回到 1——$\rho$* = 1.20 处仍是峰值的 0.62\textasciitilde{}0.75 倍。"两端都回到 1"是 $\rho$ ≫ 1 的渐近性质，在本实验网格内没有达到。
+
+\begin{table}[H]\centering
+\caption*{表 5-15 策略收益随 $\rho$\textbackslash{}* 的变化（\texttt{hrrn\_\allowbreak{}calibrated} 相对 fifo，每块 4 份实现 $\times$ 2 块 = 8 个配对）}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccccccc}
+\toprule
+$\rho$\textbackslash{}* & 0.50 & 0.60 & 0.70 & 0.80 & 0.90 & 0.95 & 1.00 & 1.05 & 1.10 & 1.20 \\
+\midrule
+配对均值比 & 1.000 & 1.000 & 1.000 & 0.9885 & 0.9501 & 0.9213 & 0.8922 & 0.8706 & 0.8421 & 0.8063 \\
+严格胜出 & 0/8 & 0/8 & 0/8 & 0/8 & 5/8 & 8/8 & 7/8 & 8/8 & 7/8 & 8/8 \\
+\texttt{ratio\_\allowbreak{}1} 严格胜出 & 0/8 & 0/8 & 0/8 & 0/8 & 1/8 & 7/8 & 7/8 & 8/8 & 7/8 & 8/8 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{itemize}
+\item \textbf{$\rho$\textbackslash{}* $\leq$ 0.70 时 \texttt{hrrn\_\allowbreak{}calibrated} 与 fifo 逐位相同}（比值恰为 1.000）：C = 1 且到达稀疏时队列几乎总是空的，调度器没有选择余地，策略退化为 FIFO。这给出一条干净的机制解释——\textbf{选择策略的收益完全来自"有请求在排队"这件事本身}，与 6.3"收益依赖队列长度"的定性表述互为印证。
+\item \textbf{H10.3（探索性）通过}：均值比随 $\rho$\textit{ 单调不增，且 $\rho$} = 0.50 处 8/8 > 0.97。
+\item \textbf{H10.4（探索性）低负载段不通过}：预注册要求 $\rho$\textit{ $\leq$ 0.90 时严格胜出 $\leq$ 1/4（折算 n = 8 为 $\leq$ 2/8），实际 $\rho$} = 0.90 已有 5/8；高负载段通过（$\rho$\textit{ = 1.10 为 7/8、1.20 为 8/8）。即"收益只在过载区出现"的真实边界落在 $\rho$} $\approx$ 0.80\textasciitilde{}0.90 之间，而不是预注册的 0.90。
+\item \texttt{oracle\_\allowbreak{}shortest} 与 \texttt{shortest\_\allowbreak{}calibrated} 在全部 10 个水平上都是 0/8，与 5.7 的尾部判据结论一致。
+\end{itemize}
+
+\textbf{这一节对前面结论的修正。} (1) \textbf{加强}：5.7 的"$\rho$ < 1 时放大效应消失"由推断升级为实测（$\rho$* = 0.50 处放大 1.000/1.004）；(2) \textbf{加强}：v3 的"约 $-$15\% 均值收益"必须限定在过载区——$\rho$* $\leq$ 0.70 时收益恰为 0，收益与排队机会成正比；(3) \textbf{重新界定}：朴素放大公式的适用区间从"$\rho$ > 1"收紧为"$\rho$ ≳ 1.1"；(4) \textbf{新发现}：放大倍数对 $\rho$ 是\textbf{单峰}的，深度过载时回落，机制是"服务时间扰动 $\times$ 所在忙期的剩余长度"，在无排队与单一忙期两个极限上都回到 1；(5) \textbf{负面结果}：H10.1、H10.2、H10.5、H10.6 四项验证性假设均未达到预注册阈值（H10.5 差一个格点 22.4\% vs 15\%；H10.6 的阈值在 $\rho$ $\leq$ 1.2 的网格内本身不成立），全部按原样记录；(6) \textbf{范围}：E10 复用 v3 的真实服务时间向量但缩放了到达轴，因此它测量的是"固定服务时间分布下利用率的作用"，不是真实 API 在 $\rho$ < 1 稳态下的端到端表现——后者仍受限流约束无法直接获得。
 
 \phantomsection
 \section*{六、讨论}
@@ -824,7 +901,7 @@ FIFO 的到达顺序保证任何请求的等待被限制在先到者服务时间
 \item \textbf{打点分辨率决定的可测性边界}：由于节拍栅格，实测开销 \texttt{response − service} 也只能取 \texttt{k × 15.\allowbreak{}625 ms}。E2 的 7920 条记录里 2334 条（29.47\%）恰好为 0、2633 条（33.24\%）小于一个节拍、负值 0 条；7908 条（99.85\%）满足 \texttt{response − service == queue\_\allowbreak{}wait} 恰好相等，即入队开销与通知延迟之和低于一个节拍、在数据中完全不可见。两条推论：其一，\textbf{低于 15.625 ms 的开销差异在本数据中不可分辨}，任何"某类请求没有被拖慢"的结论最强只能说成"开销低于一个节拍"；其二，\texttt{slowdown ≥ 1} 是栅格结构保证的（取整对时间单调，且 \texttt{t\_\allowbreak{}arrive ≤ t\_\allowbreak{}exec\_\allowbreak{}start}、\texttt{t\_\allowbreak{}backend\_\allowbreak{}done ≤ t\_\allowbreak{}return}），不是测量证据，\texttt{benchmark/\allowbreak{}selftest} 里"放大倍数不小于 1"这条断言因此永远不会失败，只能作为结构性性质。按变体核对 E1 的 270 个运行：通知延迟只有 \texttt{original} 可测，其余 9 个变体在全部运行里中位数都是 0；调度等待（batch$\rightarrow$exec\_start）只有 \texttt{original} 与 \texttt{notify} 可测，其余 8 个变体全部为 0；批次等待是唯一在所有变体上可测的路径段。E8b 按同一统计量重算后，这三条定性结论全部保持，数值按 E8b（15 次运行）更新：\texttt{original} 通知延迟中位 953.0 ms（E1 全集 797.0 ms、E1 同配置同种子子集 1000.0 ms）、调度等待中位 781.0 ms（688.0 / 796.0 ms），\texttt{notify} 调度等待中位 797.0 ms（703.0 / 797.0 ms）——与同配置同种子子集只差 $-$4.7\% / $-$1.9\%，说明差异主要来自运行集合（E1 全集含过载配置与其他实验）而非实验条件。唯一发生质变的是 \texttt{original} 的批次等待：E1 全集里中位为 0（21/25 次为 0），E8b 里中位 62.0 ms（7/15 次为 0，恰好 4 个节拍），即该段在无上限变体上不稳定，不能作为机制证据（\texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §J8 的 E8b 重算）。E8（双时钟，\texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §K3）补上了这段的实测值：有界持续补位的分发开销 0.88–0.94 ms（P95 1.3–1.45 ms）、固定分批 1.96 ms（P95 16.3 ms），入队 0.085–0.106 ms、通知 0.127–0.147 ms、唤醒 0.11–0.24 ms；被 ms 口径掩盖的"入队+通知+唤醒"合计中位 0.34–0.39 ms，且 100\% 的请求严格大于 0。这些量比策略效应小两个数量级，因此既不能用来支持也不能用来推翻任何策略比较。
 \item \textbf{负载参数与时间尺度}：利用率、档位比例、并发上限与多步结构是人为设定，结论需连同 C 和 rho 理解；合成负载规模为 180 任务，典型排队时间在毫秒到数秒量级，固定阈值策略对时间尺度非常敏感；真实 Agent 工作负载可能包含工具调用、多轮上下文增长与更长会话，阈值与组成结论仍需在更长的生产 trace 与真实 API 上复核。
 \item \textbf{无上限变体的单次运行不可复现}：E1 的每个 (变体, 种子) 只有 1 次运行，E8b 用 60 次独立子进程运行测出同格 4 次运行的极差占均值最大 48.0\%（\texttt{original}）/ 44.1\%（\texttt{notify}），而有上限的 \texttt{batched} / \texttt{bounded\_\allowbreak{}fifo} 只有 6.4\% / 2.5\%。这不是仪器偏差（上限变体与 E1 偏差 $\leq$4.09\%）、也不是进程状态累积（\texttt{original} 在 E1 中位于进程状态最新的第 0–9 行却偏差最大）、也不是后端变慢（\texttt{service\_\allowbreak{}ms\_\allowbreak{}mean} 偏差 $\leq$0.9\%），而是\textbf{无并发上限时调度本身对时序敏感}：并发不受限时排队长度与批次边界随微小的时序差异放大，单次运行的均值可相差近一半。后果有三：其一，本报告所有涉及 \texttt{original} / \texttt{notify} 的百分比都带 $\pm$5–18 pp 的不确定性（表 5-1b）；其二，"无上限原版"这一对照本身的基线数值不稳定，因此"相对原版节省 87\%"只能读作量级结论；其三，这恰好是有界并发的一个额外论据——把并发钉在 C 上同时消除了单次运行的混沌性（同格极差 $\leq$6.4\%）。反过来，E8b 预注册的 H8.13（池化组内 cv $\geq$10\%）判为不通过（6.35\% / 9.28\%），说明该统计量低估了真实离散度（连续 3 次重复容易落在同一区域），判据未因结果修改、未重跑（\texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §K8）。
-\item \textbf{真实 API 结论的适用边界与顺序混淆}：5.7 的全部真实 API 结论来自\textbf{过载串行区间（利用率 $\rho$ = 1.02\textasciitilde{}1.17、并发上限 C = 1）}，原因是端点限流把到达率钉在 0.15 req/s，无法在真实 API 上构造 $\rho$ < 1 的稳态区间。因此"过载 + C=1 把 5\% 的服务时间总量波动放大成 42\% 的响应均值波动"这一机制（实测 8.30$\times$ / 5.45$\times$）既解释了为什么单次真实运行不可解释，也划定了结论的外延：\textbf{$\rho$ < 1 时放大效应应消失，但本报告没有真实 API 证据支持该推断}，合成实验（5.1/5.2）在 $\rho$ < 1 区间给出了间接证据，但两者的后端不同，不能互相替代。第二条局限是\textbf{条件顺序与时间不可分离}：v3 在每个种子块内固定 \texttt{fifo → hrrn\_\allowbreak{}sliding → hrrn\_\allowbreak{}calibrated → shortest\_\allowbreak{}calibrated}，预注册的 H-L1（服务时间可交换性）未被证伪、H-L2（整体时间漂移）未见系统性漂移，但 \texttt{medium} 类的探索性相关（$\rho$ = $-$0.881、p = 0.0039）提示顺序仍可能留下痕迹；因此 v3 与 E7（v7）的\textbf{现场比值只能作为服务时间实现层面的记录，因果结论一律以同一实现内配对重放为准}。第三条是执行环境：E2（合成信息质量矩阵）与 E7（真实 API v7）在同一台机器上\textbf{同时运行}，E2 的合成后端用可控睡眠计时，理论上可能受 E7 进程的 CPU 争用影响；本报告在 E2 完成后会按运行时刻切出"安静窗口"子集复核，若指标无差异则记录为无影响，若有差异则按受影响子集重跑。
+\item \textbf{真实 API 结论的适用边界与顺序混淆}：5.7 的全部真实 API 结论来自\textbf{过载串行区间（利用率 $\rho$ = 1.02\textasciitilde{}1.17、并发上限 C = 1）}，原因是端点限流把到达率钉在 0.15 req/s，无法在真实 API 上构造 $\rho$ < 1 的稳态区间。因此"过载 + C=1 把 5\% 的服务时间总量波动放大成 42\% 的响应均值波动"这一机制（实测 8.30$\times$ / 5.45$\times$）既解释了为什么单次真实运行不可解释，也划定了结论的外延。\textbf{5.8（E10）用离线缩放把这一段补上了实测}：复用 v3 的真实服务时间向量、把到达轴按目标利用率缩放后，$\rho$\textit{ = 0.50 处放大倍数为 1.000 / 1.004（无放大），$\rho$} $\leq$ 0.70 时 \texttt{hrrn\_\allowbreak{}calibrated} 与 fifo 逐位相同；同时它把朴素公式的适用区间从"$\rho$ > 1"收紧为"$\rho$ ≳ 1.1"，并发现放大倍数对 $\rho$ 是单峰的（深度过载时回落）。但 E10 测量的是"固定服务时间分布下利用率的作用"，\textbf{不是真实 API 在 $\rho$ < 1 稳态下的端到端表现}——后者仍受限流约束无法直接获得，合成实验（5.1/5.2）在 $\rho$ < 1 区间的间接证据与真实后端不能互相替代。第二条局限是\textbf{条件顺序与时间不可分离}：v3 在每个种子块内固定 \texttt{fifo → hrrn\_\allowbreak{}sliding → hrrn\_\allowbreak{}calibrated → shortest\_\allowbreak{}calibrated}，预注册的 H-L1（服务时间可交换性）未被证伪、H-L2（整体时间漂移）未见系统性漂移，但 \texttt{medium} 类的探索性相关（$\rho$ = $-$0.881、p = 0.0039）提示顺序仍可能留下痕迹；因此 v3 与 E7（v7）的\textbf{现场比值只能作为服务时间实现层面的记录，因果结论一律以同一实现内配对重放为准}。第三条是执行环境：E2（合成信息质量矩阵）与 E7（真实 API v7）在同一台机器上\textbf{同时运行}，E2 的合成后端用可控睡眠计时，理论上可能受 E7 进程的 CPU 争用影响；本报告在 E2 完成后会按运行时刻切出"安静窗口"子集复核，若指标无差异则记录为无影响，若有差异则按受影响子集重跑。
 \end{enumerate}
 
 \phantomsection
@@ -836,7 +913,8 @@ FIFO 的到达顺序保证任何请求的等待被限制在先到者服务时间
 \item 有界并发持续补位是收益最大的机制：相对固定并发分批（同 C=8），合成稳态/过载响应均值分别降低 93.4\%/80.8\%，多步任务完成均值降低 89.6\%，公开 trace 中固定分批的平均响应则是 FIFO 的 3.7\textasciitilde{}54.1 倍；有界方案并发严格不超过 C。相对无上限原版，过载下它以约 12\% 的有效吞吐与完工时间换取受控并发与低延迟，真实 API 补充实验中还把 429 从未受限的 17.8\% 降到 0。E8b 还给出这项机制的第二个理由：把并发钉在 C 上同时消除了无上限变体的单次运行混沌性（同格 4 次运行极差 $\leq$6.4\% 对 \texttt{original} 的 48.0\%）；因此凡以 \texttt{original} / \texttt{notify} 为分母的百分比都带 $\pm$5–18 pp 的不确定性，只能读作量级结论。
 \item 选择策略没有无条件胜者：18 组合成对比中严格胜出 0 个。过载下 \texttt{shortest}/\texttt{hrrn} 平均响应分别降低 10.9\%/7.5\%（配对 CI 均不含 0），但 HRRN 仍使 P95 上升 17.9\%、长请求 P99 排队上升 56.4\%、Jain 从 0.581 降到 0.535，最短优先的尾部与公平性代价更大；稳态下 HRRN 平均响应差 CI 跨 0，基本无收益。固定 5 s 老化阈值在合成尺度下几乎不触发、在 trace 高负载下退化为 FIFO，未成为稳定折中；简化 MLFQ 在合成过载下相对最短优先收敛尾部与公平性，但相对 FIFO 仍无干净胜出。oracle 与预测误差分析表明估计质量限制收益上限（合成 MAE 约 134\textasciitilde{}137 ms，约兑现 oracle 过载均值收益的 24\%），且即使完美预测也无法消除尾部代价。
 \item 公开 trace 验证了机制取舍（固定分批 vs 持续补位）在真实请求长度联合分布下依然成立；策略结论在 trace 上受固定 \texttt{max\_\allowbreak{}tokens=1024} 的构造限制（见 5.4），不作为耗时感知策略的证据。真实 API 方面，DeepSeek 端点的 v2 五个条件已完成并核验（\texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}real/\allowbreak{}}），可按附录 A 复跑。
-\item 真实 API v3 的跨总体检验（2 种子 $\times$ 4 条件、8 份服务实现，见 5.7）给出三条结论。其一，\textbf{\texttt{hrrn\_\allowbreak{}calibrated} 的策略效应跨总体成立}：用 v2 观测的冻结标定系数、同一实现内配对，8/8 份实现严格胜出，均值 $-$14.9\%（0.833\textasciitilde{}0.865），方向与 v2 同总体 5/5 一致。其二，\textbf{单次真实运行的现场读数不可引用}：现场比值把效应高估 2.09 倍（$-$31.1\%），来源是"偏慢的 fifo 实现"去除"最快的 hrrn\_calibrated 实现"，而同一场景 4 份实现的重放响应均值极差达 42.1\%（seed1 为 12.4\%），即单次运行里约 6\% 以内的差异不可解释；\texttt{hrrn\_\allowbreak{}sliding} 的现场判定与配对方向相反，记为未决。其三，\textbf{过载 + C=1 的放大机制}把 5\% 的服务时间总量波动放大成 42\% 的响应均值波动（实测 8.30$\times$，公式 \texttt{S\_\allowbreak{}total/\allowbreak{}(2×响应均值)} 预测 8.28；近临界时 5.45$\times$），这说明"单次运行不可解释"不是 API 抖动而是排队结构本身，同时把本报告真实 API 结论的\textbf{适用边界限定在 $\rho$ > 1、C = 1 的过载串行区间}（$\rho$ < 1 区间目前没有真实 API 证据）。
+\item 真实 API v3 的跨总体检验（2 种子 $\times$ 4 条件、8 份服务实现，见 5.7）给出三条结论。其一，\textbf{\texttt{hrrn\_\allowbreak{}calibrated} 的策略效应跨总体成立}：用 v2 观测的冻结标定系数、同一实现内配对，8/8 份实现严格胜出，均值 $-$14.9\%（0.833\textasciitilde{}0.865），方向与 v2 同总体 5/5 一致。其二，\textbf{单次真实运行的现场读数不可引用}：现场比值把效应高估 2.09 倍（$-$31.1\%），来源是"偏慢的 fifo 实现"去除"最快的 hrrn\_calibrated 实现"，而同一场景 4 份实现的重放响应均值极差达 42.1\%（seed1 为 12.4\%），即单次运行里约 6\% 以内的差异不可解释；\texttt{hrrn\_\allowbreak{}sliding} 的现场判定与配对方向相反，记为未决。其三，\textbf{过载 + C=1 的放大机制}把 5\% 的服务时间总量波动放大成 42\% 的响应均值波动（实测 8.30$\times$，公式 \texttt{S\_\allowbreak{}total/\allowbreak{}(2×响应均值)} 预测 8.28；近临界时 5.45$\times$），这说明"单次运行不可解释"不是 API 抖动而是排队结构本身，同时把本报告真实 API 结论的\textbf{适用边界限定在 $\rho$ > 1、C = 1 的过载串行区间}。
+\item 利用率扫描（E10 / E10b，见 5.8）把上面第三条的边界从推断变成实测，并修正了它的范围。复用 v3 的真实服务时间向量、只缩放到达时间轴，在 $\rho$* = 0.50\textasciitilde{}1.20 的 10 个水平上：(1) \textbf{低负载端实测无放大}——$\rho$* = 0.50 处放大倍数 1.000 / 1.004；(2) \textbf{策略收益来自排队本身}——$\rho$\textit{ $\leq$ 0.70 时 \texttt{hrrn\_\allowbreak{}calibrated} 与 fifo 逐位相同（比值恰为 1.000），收益从 $\rho$} = 0.80 才开始出现（0.9885），到 $\rho$* = 1.20 达 0.8063；(3) \textbf{放大倍数对 $\rho$ 是单峰的}——seed0 在 $\rho$\textit{ = 1.10 见顶 10.02$\times$ 后回落到 6.20$\times$，seed1 在 $\rho$} = 0.90 见顶 6.47$\times$ 后降到 4.86$\times$；(4) \textbf{朴素公式的适用区间收紧为 $\rho$ ≳ 1.1}——$\rho$* = 1.05 处仍高估约 2 倍；(5) 机制可写为"服务时间扰动 $\times$ 所在忙期的剩余长度"，按忙期截断的一阶模型把预测误差中位数从 278.4\% 降到 5.78\%。四项验证性假设（H10.1/H10.2/H10.5/H10.6）均未达到预注册阈值，按原样记录为不通过。
 \end{enumerate}
 
 \phantomsection
@@ -905,6 +983,8 @@ python -m benchmark.real_replay --root docs-4v4/results-v2/real-v3 \
   --out docs-4v4/results-v2/real-replay-v3
 python -m benchmark.real_v3_report          # 现场 vs 配对并列表 -> results-v2/real-v3/real_v3_report.md
 python -m benchmark.real_v3_service_check   # L7 可交换性/漂移 + L9 过载放大 -> results-v2/real-v3/service_check.md
+# E10 / E10b：利用率扫描（纯离线、确定性、不发起网络调用；复用 real-v3 的真实服务时间向量）：
+python -m benchmark.real_rho_sweep         # -> results-v2/real-v3-rho/（rho_sweep_{runs,amplification,mechanism}.csv、.json、.md）
 # E8 系列：双时钟高分辨率开销量测（不改动 aios/utils/probe.py，BENCH_HIRES 默认关闭）
 python -m benchmark.experiments_hires      # E8 ：5 变体 × 5 种子，每次独立子进程 -> results-v2/hires/
 python -m benchmark.experiments_isolation  # E8b：进程隔离 + 同种子 3 次重复 -> results-v2/isolation/
@@ -931,6 +1011,7 @@ BENCH_HIRES=1 python -m benchmark.hires --variant bounded_fifo --seed 0 --out do
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}real-v3/\allowbreak{}}：v3 跨总体检验的 8 个真实运行（\texttt{seed0/\allowbreak{}}、\texttt{seed1/\allowbreak{}} 各 4 条件，含 \texttt{requests.\allowbreak{}csv}、\texttt{events.\allowbreak{}jsonl}、\texttt{compact.\allowbreak{}json}、\texttt{scenario.\allowbreak{}jsonl}）、\texttt{real\_\allowbreak{}v3\_\allowbreak{}report.\allowbreak{}md}、\texttt{service\_\allowbreak{}check.\allowbreak{}md} / \texttt{service\_\allowbreak{}check.\allowbreak{}json}（L7 + L9）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}real-replay-v3/\allowbreak{}}：v3 的离线配对重放（\texttt{replay\_\allowbreak{}runs.\allowbreak{}csv}、\texttt{replay\_\allowbreak{}noise.\allowbreak{}csv}、\texttt{replay\_\allowbreak{}fidelity.\allowbreak{}csv}、\texttt{replay\_\allowbreak{}paired.\allowbreak{}csv}、\texttt{replay\_\allowbreak{}paired\_\allowbreak{}spread.\allowbreak{}csv}、\texttt{replay\_\allowbreak{}summary.\allowbreak{}json}、\texttt{replay\_\allowbreak{}report.\allowbreak{}md}）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}\_\allowbreak{}scratch\_\allowbreak{}replay\_\allowbreak{}v3\_\allowbreak{}seed0/\allowbreak{}}：已被两种子重放取代的单种子重放，保留作审计留档（\texttt{NOTE.\allowbreak{}md} 说明其不参与任何结论）；
+\item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}real-v3-rho/\allowbreak{}}：E10 / E10b 利用率扫描（\texttt{rho\_\allowbreak{}sweep\_\allowbreak{}runs.\allowbreak{}csv} 逐策略指标、\texttt{rho\_\allowbreak{}sweep\_\allowbreak{}amplification.\allowbreak{}csv} 放大倍数、\texttt{rho\_\allowbreak{}sweep\_\allowbreak{}mechanism.\allowbreak{}csv} 忙期截断系数诊断、\texttt{rho\_\allowbreak{}sweep.\allowbreak{}json}、\texttt{rho\_\allowbreak{}sweep.\allowbreak{}md}）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}info-ceiling/\allowbreak{}}：E1 预测误差的信息上限（确定性求积）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}hires/\allowbreak{}}：E8 双时钟高分辨率量测（\texttt{hires\_\allowbreak{}segments.\allowbreak{}csv}、\texttt{hires\_\allowbreak{}summary.\allowbreak{}json}、\texttt{hires\_\allowbreak{}summary.\allowbreak{}md}，以及逐运行的 \texttt{hires\_\allowbreak{}run.\allowbreak{}json} / \texttt{events.\allowbreak{}jsonl}；E8c 的 \texttt{paired\_\allowbreak{}clock.\allowbreak{}json}）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}isolation/\allowbreak{}}：E8b 进程隔离与同种子重复方差（\texttt{isolation\_\allowbreak{}runs.\allowbreak{}csv}、\texttt{isolation\_\allowbreak{}summary.\allowbreak{}json}、\texttt{isolation\_\allowbreak{}summary.\allowbreak{}md}）；

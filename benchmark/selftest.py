@@ -252,8 +252,10 @@ def check_metrics(root: Path) -> None:
     metrics = summary["combined"]["groups"]["all"]["metrics"]
 
     assert metrics["response_ms"]["n"] == 20
-    assert metrics["response_ms"]["median"] >= metrics["service_ms"]["median"], "响应时间不应小于服务时间"
-    assert metrics["slowdown"]["max"] >= 1.0, "放大倍数应至少为 1"
+    # 结构性性质而非测量证据：打点按节拍向下取整且 t_arrive <= t_exec_start、t_backend_done <= t_return，
+    # 因此实测响应恒不小于实测服务，这两条断言永远不会失败（见 AUDIT_v2.md §J7）。
+    assert metrics["response_ms"]["median"] >= metrics["service_ms"]["median"], "结构性性质：响应中位数不小于服务中位数"
+    assert metrics["slowdown"]["max"] >= 1.0, "结构性性质：放大倍数不小于 1"
     assert metrics["notify_lag_ms"]["max"] >= 0.0
     assert metrics["queue_wait_ms"]["n"] == 20, "应输出排队时间统计"
     overview = summary["combined"]["overview"]

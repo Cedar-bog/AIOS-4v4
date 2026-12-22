@@ -24,6 +24,9 @@ benchmark/
   experiments_trace_tier.py   E14：trace 上的档位信息（只改 max_new_tokens，含 flat 回归校验）
   experiments_trace_tier_ceiling.py   E15：信息上界与估计器实现损失的分解（含 E14 逐位复现校验与带计数的预测器）
   experiments_estimator_sweep.py   E18：估计器超参数（token_bucket × window）与离线校准先验扫描（19 配置 × 80 场景，含 E14/E15 逐位校验）
+  experiments_trace_coarse.py   E16：trace 上的粗档位（输出三分位 caps）与 b1024 去碎片化臂（含 E14/E18 逐位复现与档位无关性校验）
+  experiments_trace_coarse_posthoc.py   E16b：E16 的事后探索对照 coarse3_shuffle（破坏划分而非标签；含与 E16 归档的逐位一致校验）
+  experiments_sigma_sweep.py   E17：服务时间噪声 σ 敏感性（σ 参数化场景与解析上界臂）
   real_backend.py / real_v2.py / real_v3.py / real_v7.py           真实 API 运行
   real_replay.py / real_replay_mask.py / real_estimator_check.py   真实 API 离线重放与消融
   real_v3_report.py / real_v7_report.py                            真实 API 报告与假设检验

@@ -37,13 +37,14 @@ class Request:
     context: int
     output: int
     service: float
+    max_new_tokens: int = MAX_TOKENS
 
     @property
     def query(self):
         # The predictor estimates tokens from message character length.
         return SimpleNamespace(
             messages=[{"content": "x" * (self.context * 4)}],
-            max_new_tokens=MAX_TOKENS,
+            max_new_tokens=self.max_new_tokens,
         )
 
 
@@ -136,7 +137,7 @@ def make_selector(policy, predictor, max_wait_seconds=5.0, aging_steps=4):
     return select
 
 
-def replay(requests, policy, capacity):
+def replay(requests, policy, capacity, records=None):
     predictor = Oracle() if policy == "oracle_shortest" else DurationPredictor(
         cold_start_ms=500.0, token_bucket=256
     )
@@ -146,6 +147,7 @@ def replay(requests, policy, capacity):
     waiting = []
     in_flight = 0
     starts, ends = {}, {}
+    predictions = {} if records is not None else None
     batch_finished = []
     batch_timer = False
     peak_in_flight = 0
@@ -183,10 +185,23 @@ def replay(requests, policy, capacity):
         while waiting and in_flight < capacity:
             request = waiting.pop(choose(waiting, now))
             starts[request.index] = now
+            if predictions is not None and policy not in ("fifo", "batched_fifo"):
+                predictions[request.index] = predictor.predict(request)
             in_flight += 1
             peak_in_flight = max(peak_in_flight, in_flight)
             heapq.heappush(events, (now + request.service, 0, request.index))
     assert len(starts) == len(ends) == len(requests) and in_flight == 0
+    if records is not None:
+        for request in requests:
+            records.append({
+                "index": request.index,
+                "arrival": request.arrival,
+                "wait": starts[request.index] - request.arrival,
+                "response": ends[request.index] - request.arrival,
+                "service_ms": request.service * 1000.0,
+                "predicted_ms": predictions.get(request.index),
+                "max_new_tokens": request.max_new_tokens,
+            })
     waits = [starts[request.index] - request.arrival for request in requests]
     responses = [ends[request.index] - request.arrival for request in requests]
     slowdowns = [response / request.service for response, request in zip(responses, requests)]

@@ -23,6 +23,7 @@ os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 from aios.llm_core.adapter import LLMAdapter
 from aios.scheduler.bounded_scheduler import BoundedScheduler
 from aios.scheduler.duration import ConstantPredictor, DurationPredictor, OraclePredictor
+from aios.scheduler.fifo_scheduler import FIFOScheduler
 from aios.scheduler.policies import make_selection
 from aios.syscall.syscall import create_syscall_executor
 from aios.utils import probe
@@ -65,6 +66,7 @@ LLM_DEFAULTS: Dict[str, Any] = {
     "api_base": DEFAULT_API_BASE,
     "api_key_env": "ZHIPUAI_API_KEY",
     "timeout": 120.0,
+    "timeout_retries": 0,
     "temperature": None,  # None 表示不传，adapter 用默认值；mock 下等价于旧行为
     "thinking": "disabled",
 }
@@ -94,6 +96,7 @@ def build_llm(options: Dict[str, Any], mock_model_name: str = "mock-model") -> L
         timeout=float(options["timeout"]),
         temperature=0.0 if options.get("temperature") is None else float(options["temperature"]),
         thinking=options["thinking"],
+        timeout_retries=int(options.get("timeout_retries", 0)),
     )
 
 
@@ -111,6 +114,37 @@ def _git_head() -> Optional[str]:
         return None
 
 
+def _apply_group_barrier(adapter: LLMAdapter) -> LLMAdapter:
+    """把结果写回推迟到整批调用结束，复现原版 adapter 的组屏障行为。"""
+    original_notify = adapter._notify_syscall
+    original_execute = adapter.execute_llm_syscalls
+    state: Dict[str, Any] = {"depth": 0, "pending": []}
+
+    def notify(syscall: Any, response: Any, status: Optional[str] = None) -> None:
+        if state["depth"] > 0:
+            state["pending"].append((syscall, response, status))
+        else:
+            original_notify(syscall, response, status)
+
+    def execute(llm_syscalls: List[Any]) -> Any:
+        state["depth"] += 1
+        if state["depth"] == 1:
+            state["pending"] = []
+        try:
+            return original_execute(llm_syscalls)
+        finally:
+            state["depth"] -= 1
+            if state["depth"] == 0:
+                pending = state["pending"]
+                state["pending"] = []
+                for syscall, response, status in pending:
+                    original_notify(syscall, response, status)
+
+    adapter._notify_syscall = notify  # type: ignore[method-assign]
+    adapter.execute_llm_syscalls = execute  # type: ignore[method-assign]
+    return adapter
+
+
 def build_scheduler(
     batch_interval: float,
     llm: LLMAdapter,
@@ -118,7 +152,8 @@ def build_scheduler(
     selection: Optional[Any] = None,
     predictor: Optional[Any] = None,
     request_timeout: Optional[float] = None,
-) -> BoundedScheduler:
+    scheduler_kind: str = "bounded",
+) -> Any:
     from aios.hooks.stores._global import (
         global_llm_req_queue_get_message,
         global_memory_req_queue_get_message,
@@ -126,7 +161,7 @@ def build_scheduler(
         global_tool_req_queue_get_message,
     )
 
-    return BoundedScheduler(
+    options = dict(
         llm=llm,
         memory_manager=_NullManager(),
         storage_manager=_NullManager(),
@@ -137,11 +172,20 @@ def build_scheduler(
         get_storage_syscall=global_storage_req_queue_get_message,
         get_tool_syscall=global_tool_req_queue_get_message,
         batch_interval=batch_interval,
-        max_concurrency=max_concurrency,
-        selection=selection,
-        predictor=predictor,
-        request_timeout=request_timeout,
     )
+    if scheduler_kind == "bounded":
+        return BoundedScheduler(
+            **options,
+            max_concurrency=max_concurrency,
+            selection=selection,
+            predictor=predictor,
+            request_timeout=request_timeout,
+        )
+    if scheduler_kind == "batched":
+        return FIFOScheduler(**options, max_batch_size=max_concurrency)
+    if scheduler_kind in ("original", "notify"):
+        return FIFOScheduler(**options)
+    raise ValueError(f"未知的调度器类型: {scheduler_kind}")
 
 
 def run_once(
@@ -157,6 +201,7 @@ def run_once(
     request_timeout: Optional[float] = None,
     llm: Optional[LLMAdapter] = None,
     temperature: Optional[float] = None,
+    scheduler_kind: str = "bounded",
 ) -> Dict[str, Any]:
     """用给定场景跑一次，把事件写到 out_dir/events.jsonl。"""
     _quiet_logging()
@@ -167,7 +212,7 @@ def run_once(
     sink = JsonlSink(str(out_dir / "events.jsonl"))
     probe.set_sink(sink)
 
-    scheduler: Optional[BoundedScheduler] = None
+    scheduler: Optional[Any] = None
     started_wall = time.time()
     error: Optional[str] = None
     summary: Dict[str, Any] = {}
@@ -187,7 +232,9 @@ def run_once(
             )
         else:
             raise ValueError(f"未知的估计器模式: {predictor_mode}")
-        selection = make_selection(selection_policy, predictor)
+        selection = make_selection(selection_policy, predictor) if scheduler_kind == "bounded" else None
+        if scheduler_kind == "original":
+            llm = _apply_group_barrier(llm)
         scheduler = build_scheduler(
             batch_interval=batch_interval,
             llm=llm,
@@ -195,6 +242,7 @@ def run_once(
             selection=selection,
             predictor=predictor,
             request_timeout=request_timeout,
+            scheduler_kind=scheduler_kind,
         )
         execute_request, _, _ = create_syscall_executor()
 
@@ -220,6 +268,7 @@ def run_once(
         "event_count": sink.count,
         "batch_interval": batch_interval,
         "max_concurrency": max_concurrency,
+        "scheduler_kind": scheduler_kind,
         "selection_policy": selection_policy,
         "predictor_mode": predictor_mode,
         "cold_start_ms": cold_start_ms,
@@ -256,11 +305,15 @@ def run_experiment(
     request_timeout: Optional[float] = None,
     do_analyze: bool = True,
     llm_options: Optional[Dict[str, Any]] = None,
+    scheduler_kind: Optional[str] = None,
+    seed: Optional[int] = None,
 ) -> Dict[str, Any]:
     """按配置跑整组实验，重复运行写到不同子目录。"""
     _quiet_logging()
 
     config = load_config(config_path)
+    if seed is not None:
+        config["seed"] = int(seed)
     out_root_path = Path(out_root)
     out_root_path.mkdir(parents=True, exist_ok=True)
 
@@ -291,6 +344,9 @@ def run_experiment(
         configured_timeout = config.get("request_timeout")
         request_timeout = float(configured_timeout) if configured_timeout else None
 
+    if scheduler_kind is None:
+        scheduler_kind = str(config.get("scheduler", "bounded"))
+
     scenario_path = out_root_path / "scenario.jsonl"
     rows = generate(config, str(scenario_path))
     # 后面的重复运行复用同一份场景，保证每个请求的服务时间一致。
@@ -301,6 +357,7 @@ def run_experiment(
         "config": config,
         "batch_interval": batch_interval,
         "max_concurrency": max_concurrency,
+        "scheduler_kind": scheduler_kind,
         "selection_policy": selection_policy,
         "predictor_mode": predictor_mode,
         "cold_start_ms": cold_start_ms,
@@ -328,6 +385,7 @@ def run_experiment(
             request_timeout=request_timeout,
             llm=build_llm(llm_opts, model_name),
             temperature=temperature,
+            scheduler_kind=scheduler_kind,
         )
         overview["runs"].append(meta)
         print(
@@ -369,6 +427,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--llm-timeout", type=float, default=None, help="单次调用超时，秒")
     parser.add_argument("--temperature", type=float, default=None, help="采样温度")
     parser.add_argument("--thinking", choices=["disabled", "enabled"], default=None, help="GLM 思考模式")
+    parser.add_argument("--scheduler", choices=["bounded", "batched", "original", "notify"], default=None, help="调度器类型")
+    parser.add_argument("--seed", type=int, default=None, help="覆盖场景随机种子")
     args = parser.parse_args(argv)
 
     run_experiment(
@@ -384,6 +444,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         predictor_window=args.predictor_window,
         request_timeout=args.request_timeout,
         do_analyze=not args.no_analyze,
+        scheduler_kind=args.scheduler,
+        seed=args.seed,
         llm_options={
             "backend": args.backend,
             "model": args.llm_model,

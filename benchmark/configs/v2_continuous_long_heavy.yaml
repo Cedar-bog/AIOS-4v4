@@ -1,0 +1,45 @@
+# 连续长尾合成负载（长请求更多）：档位比例偏长，作为组成敏感性因子。
+name: v2_continuous_long_heavy
+seed: 0
+num_tasks: 180
+batch_interval: 0.1
+max_concurrency: 8
+
+steps:
+  min: 1
+  max: 1
+
+arrival:
+  pattern: poisson
+  utilization: 1.2
+
+prompt:
+  distribution: lognormal
+  median_tokens: 300
+  sigma: 0.8
+  tokens_min: 50
+  tokens_max: 4000
+
+output:
+  median_tokens: 40
+  sigma: 0.9
+  min_tokens: 1
+  cap_mode: resample
+
+max_tokens: 512
+max_tokens_tiers:
+  - {max_tokens: 32, ratio: 0.10}
+  - {max_tokens: 128, ratio: 0.30}
+  - {max_tokens: 512, ratio: 0.60}
+
+model:
+  base_ms: 20.0
+  prefill_ms_per_token: 0.02
+  decode_ms_per_token: 5.0
+  jitter_sigma: 0.15
+
+faults:
+  error_rate: 0.0
+  timeout_rate: 0.0
+  slow_rate: 0.0
+  slow_extra_ms: 3000.0

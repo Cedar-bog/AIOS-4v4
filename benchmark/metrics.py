@@ -26,6 +26,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 METRIC_NAMES = [
     "response_ms",
+    "queue_wait_ms",
     "enqueue_gap_ms",
     "batch_wait_ms",
     "sched_wait_ms",
@@ -48,14 +49,32 @@ def _percentile(values: List[float], quantile: float) -> Optional[float]:
 def _stats(values: Iterable[Optional[float]]) -> Dict[str, Any]:
     clean = [float(value) for value in values if value is not None]
     if not clean:
-        return {"n": 0, "mean": None, "median": None, "p90": None, "max": None}
+        return {
+            "n": 0, "mean": None, "median": None, "p50": None,
+            "p90": None, "p95": None, "p99": None, "max": None,
+        }
     return {
         "n": len(clean),
         "mean": round(sum(clean) / len(clean), 3),
         "median": round(_percentile(clean, 0.5), 3),
+        "p50": round(_percentile(clean, 0.5), 3),
         "p90": round(_percentile(clean, 0.9), 3),
+        "p95": round(_percentile(clean, 0.95), 3),
+        "p99": round(_percentile(clean, 0.99), 3),
         "max": round(max(clean), 3),
     }
+
+
+def jain_index(values: Iterable[Optional[float]]) -> Optional[float]:
+    """Jain 公平性指数：取值在 [1/n, 1]，越接近 1 分布越均匀。"""
+    clean = [float(value) for value in values if value is not None and float(value) > 0]
+    if not clean:
+        return None
+    total = sum(clean)
+    squares = sum(value * value for value in clean)
+    if squares <= 0:
+        return None
+    return round(total * total / (len(clean) * squares), 4)
 
 
 def _load_events(path: Path) -> Dict[str, Dict[str, Any]]:
@@ -161,6 +180,7 @@ def _request_metrics(run: str, rows: List[Dict[str, Any]], events: Dict[str, Dic
 
         service = _diff(backend_done, exec_start)
         response = _diff(returned, arrive)
+        queue_wait = _diff(exec_start, enqueue)
         slowdown = response / service if response is not None and service else None
 
         predicted = (entry or {}).get("predicted_ms")
@@ -190,7 +210,9 @@ def _request_metrics(run: str, rows: List[Dict[str, Any]], events: Dict[str, Dic
                 "fault": row.get("fault"),
                 "prompt_tokens": row.get("prompt_tokens"),
                 "output_tokens": row.get("output_tokens"),
+                "max_tokens": row.get("max_tokens"),
                 "planned_service_ms": row.get("service_ms"),
+                "queue_wait_ms": queue_wait,
                 "enqueue_gap_ms": _diff(enqueue, arrive),
                 "batch_wait_ms": _diff(batch, enqueue),
                 "sched_wait_ms": _diff(exec_start, batch),
@@ -204,6 +226,7 @@ def _request_metrics(run: str, rows: List[Dict[str, Any]], events: Dict[str, Dic
                 "delivered": returned is not None,
                 "notify_count": len((entry or {}).get("ts", {}).get("notify", [])),
                 "status_code": result.get("status_code"),
+                "success": result.get("status_code") == 200,
                 "error": result.get("error"),
                 "prompt_class": row.get("prompt_class") or "",
                 "completion_tokens": usage.get("completion_tokens", ""),
@@ -289,14 +312,17 @@ def _overview(records: List[Dict[str, Any]], entries: List[Dict[str, Any]], batc
     arrives = [record["_arrive"] for record in records if record["_arrive"] is not None]
     returns = [record["_return"] for record in records if record["_return"] is not None]
     delivered = sum(1 for record in records if record["delivered"])
+    successful = sum(1 for record in records if record["success"])
 
     span_ms = None
     if arrives and returns:
         span_ms = (max(returns) - min(arrives)) * 1000.0
 
     throughput = None
+    goodput = None
     if span_ms and span_ms > 0:
         throughput = delivered / (span_ms / 1000.0)
+        goodput = successful / (span_ms / 1000.0)
 
     batch_stats = {
         "count": len(batches),
@@ -323,18 +349,43 @@ def _overview(records: List[Dict[str, Any]], entries: List[Dict[str, Any]], batc
         if isinstance(completion_value, (int, float)):
             total_completion_tokens += completion_value
 
+    # 长请求定义为实际服务时间超过中位数的请求，观察它们是否被拖到很晚。
+    services = sorted(record["service_ms"] for record in records if record.get("service_ms") is not None)
+    long_records: List[Dict[str, Any]] = []
+    if services:
+        cutoff = _percentile(services, 0.5)
+        long_records = [
+            record for record in records
+            if record.get("service_ms") is not None and record["service_ms"] > cutoff
+        ]
+    long_waits = [record.get("queue_wait_ms") for record in long_records]
+
     return {
         "requests": len(records),
         "delivered": delivered,
+        "successful_requests": successful,
+        "failed_requests": delivered - successful,
+        "success_rate": round(successful / len(records), 4) if records else None,
+        "error_rate": round((len(records) - successful) / len(records), 4) if records else None,
+        "rate_429": round(status_codes.get("429", 0) / len(records), 4) if records else None,
         "notify_missing": sum(1 for record in records if record["notify_count"] == 0),
         "notify_duplicate": sum(1 for record in records if record["notify_count"] > 1),
         "total_completion_ms": round(span_ms, 3) if span_ms is not None else None,
         "throughput_rps": round(throughput, 3) if throughput is not None else None,
+        "goodput_rps": round(goodput, 3) if goodput is not None else None,
         "peak_concurrency": _peak_concurrency(entries),
         "batches": batch_stats,
         "status_codes": dict(sorted(status_codes.items())),
         "total_prompt_tokens": total_prompt_tokens,
         "total_completion_tokens": total_completion_tokens,
+        "jain_slowdown": jain_index(record.get("slowdown") for record in records),
+        "jain_response": jain_index(record.get("response_ms") for record in records),
+        "long_p99_queue_wait_ms": (
+            round(_percentile(long_waits, 0.99), 3) if long_waits else None
+        ),
+        "long_max_queue_wait_ms": (
+            round(max(long_waits), 3) if long_waits else None
+        ),
     }
 
 
@@ -348,7 +399,9 @@ def _write_requests(path: Path, records: List[Dict[str, Any]]) -> None:
         "fault",
         "prompt_tokens",
         "output_tokens",
+        "max_tokens",
         "planned_service_ms",
+        "queue_wait_ms",
         "enqueue_gap_ms",
         "batch_wait_ms",
         "sched_wait_ms",
@@ -362,6 +415,7 @@ def _write_requests(path: Path, records: List[Dict[str, Any]]) -> None:
         "delivered",
         "notify_count",
         "status_code",
+        "success",
         "error",
         "prompt_class",
         "completion_tokens",
@@ -380,21 +434,23 @@ def _write_requests(path: Path, records: List[Dict[str, Any]]) -> None:
 def _write_summary_csv(path: Path, summary: Dict[str, Any]) -> None:
     with open(path, "w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)
-        writer.writerow(["run", "group", "metric", "n", "mean", "median", "p90", "max"])
+        writer.writerow(["run", "group", "metric", "n", "mean", "median", "p50", "p90", "p95", "p99", "max"])
         for run, run_summary in summary["runs"].items():
             for group, payload in run_summary["groups"].items():
                 if group == "tasks":
                     continue
                 for metric, stats in payload["metrics"].items():
                     writer.writerow(
-                        [run, group, metric, stats["n"], stats["mean"], stats["median"], stats["p90"], stats["max"]]
+                        [run, group, metric, stats["n"], stats["mean"], stats["median"],
+                         stats["p50"], stats["p90"], stats["p95"], stats["p99"], stats["max"]]
                     )
         for group, payload in summary["combined"]["groups"].items():
             if group == "tasks":
                 continue
             for metric, stats in payload["metrics"].items():
                 writer.writerow(
-                    ["combined", group, metric, stats["n"], stats["mean"], stats["median"], stats["p90"], stats["max"]]
+                    ["combined", group, metric, stats["n"], stats["mean"], stats["median"],
+                     stats["p50"], stats["p90"], stats["p95"], stats["p99"], stats["max"]]
                 )
 
 
@@ -460,11 +516,28 @@ def analyze(run_root: str) -> Dict[str, Any]:
             for overview in run_overviews
             if overview["throughput_rps"] is not None
         ]
+        goodputs = [
+            overview["goodput_rps"]
+            for overview in run_overviews
+            if overview["goodput_rps"] is not None
+        ]
         combined_overview["total_completion_ms"] = (
             round(sum(totals) / len(totals), 3) if totals else None
         )
         combined_overview["throughput_rps"] = (
             round(sum(throughputs) / len(throughputs), 3) if throughputs else None
+        )
+        combined_overview["goodput_rps"] = (
+            round(sum(goodputs) / len(goodputs), 3) if goodputs else None
+        )
+        combined_overview["success_rate"] = (
+            round(sum(overview["successful_requests"] for overview in run_overviews)
+                  / max(1, sum(overview["requests"] for overview in run_overviews)), 4)
+        )
+        combined_overview["error_rate"] = round(1.0 - combined_overview["success_rate"], 4)
+        combined_overview["rate_429"] = (
+            round(sum(overview["status_codes"].get("429", 0) for overview in run_overviews)
+                  / max(1, sum(overview["requests"] for overview in run_overviews)), 4)
         )
 
     summary = {

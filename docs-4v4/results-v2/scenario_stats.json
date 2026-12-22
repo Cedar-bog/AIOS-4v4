@@ -1,0 +1,128 @@
+{
+  "v2_continuous_long_heavy": {
+    "requests": 180,
+    "tasks": 180,
+    "max_concurrency": 8,
+    "mean_service_ms": 324.8,
+    "p50_service_ms": 211.8,
+    "p95_service_ms": 737.7,
+    "p99_service_ms": 1951.4,
+    "min_service_ms": 44.8,
+    "max_service_ms": 2973.3,
+    "std_service_ms": 375.6,
+    "arrival_span_ms": 5280.4,
+    "tiers": {
+      "32": 21,
+      "128": 54,
+      "512": 105
+    }
+  },
+  "v2_continuous_multi_step": {
+    "requests": 239,
+    "tasks": 80,
+    "max_concurrency": 8,
+    "mean_service_ms": 233.6,
+    "p50_service_ms": 173.3,
+    "p95_service_ms": 624.8,
+    "p99_service_ms": 1141.7,
+    "min_service_ms": 37.7,
+    "max_service_ms": 1574.7,
+    "std_service_ms": 207.5,
+    "arrival_span_ms": 7600.0,
+    "tiers": {
+      "32": 76,
+      "128": 114,
+      "512": 49
+    }
+  },
+  "v2_continuous_overload": {
+    "requests": 180,
+    "tasks": 180,
+    "max_concurrency": 8,
+    "mean_service_ms": 229.4,
+    "p50_service_ms": 162.7,
+    "p95_service_ms": 589.4,
+    "p99_service_ms": 1061.0,
+    "min_service_ms": 26.0,
+    "max_service_ms": 1460.7,
+    "std_service_ms": 204.1,
+    "arrival_span_ms": 2982.7,
+    "tiers": {
+      "32": 59,
+      "128": 66,
+      "512": 55
+    }
+  },
+  "v2_continuous_short_heavy": {
+    "requests": 180,
+    "tasks": 180,
+    "max_concurrency": 8,
+    "mean_service_ms": 175.8,
+    "p50_service_ms": 132.1,
+    "p95_service_ms": 428.4,
+    "p99_service_ms": 889.1,
+    "min_service_ms": 28.1,
+    "max_service_ms": 1198.8,
+    "std_service_ms": 153.9,
+    "arrival_span_ms": 2856.9,
+    "tiers": {
+      "32": 116,
+      "128": 40,
+      "512": 24
+    }
+  },
+  "v2_continuous_steady": {
+    "requests": 180,
+    "tasks": 180,
+    "max_concurrency": 8,
+    "mean_service_ms": 229.4,
+    "p50_service_ms": 162.7,
+    "p95_service_ms": 589.4,
+    "p99_service_ms": 1061.0,
+    "min_service_ms": 26.0,
+    "max_service_ms": 1460.7,
+    "std_service_ms": 204.1,
+    "arrival_span_ms": 5263.6,
+    "tiers": {
+      "32": 59,
+      "128": 66,
+      "512": 55
+    }
+  },
+  "v2_real_continuous": {
+    "requests": 60,
+    "tasks": 60,
+    "max_concurrency": 4,
+    "mean_service_ms": 197.9,
+    "p50_service_ms": 169.0,
+    "p95_service_ms": 431.6,
+    "p99_service_ms": 553.5,
+    "min_service_ms": 36.6,
+    "max_service_ms": 578.1,
+    "std_service_ms": 121.8,
+    "arrival_span_ms": 60883.8,
+    "tiers": {
+      "32": 22,
+      "128": 21,
+      "512": 17
+    }
+  },
+  "v2_real_overload": {
+    "requests": 60,
+    "tasks": 60,
+    "max_concurrency": 4,
+    "mean_service_ms": 197.9,
+    "p50_service_ms": 169.0,
+    "p95_service_ms": 431.6,
+    "p99_service_ms": 553.5,
+    "min_service_ms": 36.6,
+    "max_service_ms": 578.1,
+    "std_service_ms": 121.8,
+    "arrival_span_ms": 33486.1,
+    "tiers": {
+      "32": 22,
+      "128": 21,
+      "512": 17
+    }
+  }
+}

@@ -11,6 +11,22 @@
 
 AIOS is the AI Agent Operating System, which embeds large language model (LLM) into the operating system and facilitates the development and deployment of LLM-based AI Agents. AIOS is designed to address problems (e.g., scheduling, context switch, memory management, storage management, tool management, Agent SDK management, etc.) during the development and deployment of LLM-based agents, towards a better AIOS-Agent ecosystem for agent developers and agent users. AIOS includes the AIOS Kernel (this [AIOS](https://github.com/agiresearch/AIOS) repository) and the AIOS SDK (the [Cerebrum](https://github.com/agiresearch/Cerebrum) repository). AIOS supports both Web UI and Terminal UI.
 
+## 📄 本仓库的课程项目：AIOS 调度优化（2026 秋季《操作系统》）
+
+本仓库在 AIOS 内核的 LLM 请求路径上实现并评估了一组调度与耗时预测改进（及时返回、有界持续补位、HRRN / 最短优先 / 老化 / 比例阈值等选择策略、滑动与标定预测器），配套合成负载、公开 Azure trace 重放与真实 API 三类实验，全部实验脚本在 `benchmark/`。
+
+| 文档 | 内容 |
+| --- | --- |
+| `docs-4v4/最终报告.md` | 最终报告正文；`最终报告.tex` / `最终报告.pdf` 为同源排版产物 |
+| 报告 附录 A | 全部实验的复现命令 |
+| 报告 附录 B | 结果与图表清单 |
+| 报告 附录 C | 结论变更总表（加强 / 削弱 / 重新界定）与未通过、null、不判定假设清单 |
+| `docs-4v4/真实API补充实验.md` | 真实 API 补充实验记录（含历史 GLM 数据不可与 DeepSeek 数据混用的说明） |
+| `docs-4v4/results-v2/AUDIT_v2.md` | 审计记录：核验、失败尝试、敏感性分析与负面结果 |
+| `docs-4v4/results-v2/PREREG_v2.md` | 预注册：每个实验的假设、判定标准与运行时机 |
+
+真实 API 实验从环境变量 `DEEPSEEK_API_KEY`（或仓库根目录的 `.env`）读取密钥；`.env` 已被 `.gitignore` 排除，仓库中不含任何凭据。
+
 ## 🏠 Architecture of AIOS
 ### Overview
 <p align="center">

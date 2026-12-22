@@ -106,9 +106,11 @@ python -m benchmark.trace_replay --trace benchmark/data/azure_conv.csv \
 真实 API 复跑配置为 `benchmark/configs/v2_real_continuous.yaml` 与 `v2_real_overload.yaml`，
 脚本为 `python -m benchmark.real_v2`（Ant MaaS 端点的 DeepSeek Flash 1214；密钥从 `.env` 的
 `DEEPSEEK_API_KEY` 读取；`real_backend.load_env_file` 会加载项目根目录 `.env` 但不打印内容；
-无密钥时不发起网络调用并返回 2）。该端点实测约 30 RPM，配置采用均匀到达 0.4 req/s（24 RPM，
-jitter 0.15）、长请求约 1800 字（实测约 1400 completion tokens），稳态 C=3（rho≈0.8）、
-过载 C=2（rho≈1.2），每条件 40 个请求，以避免 429 污染并形成可控队列。
+无密钥时不发起网络调用并返回 2）。该端点**标称** 30 RPM，但实测约 15 次/分钟就会触发
+`rpm_limit_exceeded`（0.25 req/s 仍偶发 429），因此配置采用均匀到达 0.15 req/s（9 RPM，
+jitter 0.15）留出余量；长请求占比提高到 0.75（约 1800 字，实测 1110~1174 completion tokens、
+服务时间 8~12 s），稳态 C=3（实测 ρ≈0.41、峰值并发 2）、过载 C=1（实测 ρ≈1.20），
+每条件 40 个请求、条件间冷却 65 s。五个冻结条件的实测 429 率均为 0、成功率均为 1.0。
 
 ## 多轮对照
 

@@ -15,7 +15,7 @@ import csv
 import json
 import math
 from pathlib import Path
-from statistics import fmean
+from statistics import fmean, pstdev
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence
 
@@ -106,13 +106,39 @@ def _score(predicted: Sequence[float], service: Sequence[float]) -> Dict[str, An
     errors = [p - s for p, s in zip(predicted, service)]
     absolute = sorted(abs(value) for value in errors)
     index = max(0, min(len(absolute) - 1, math.ceil(0.95 * len(absolute)) - 1))
+    mean = fmean(service)
     return {
         "n": len(predicted),
         "mae": round(fmean(absolute), 3),
         "bias": round(fmean(errors), 3),
         "abs_p95": round(absolute[index], 3),
         "spearman": _spearman(predicted, service),
-        "service_mean": round(fmean(service), 3),
+        "service_mean": round(mean, 3),
+        "mae_over_service_mean": round(fmean(absolute) / mean, 4) if mean else None,
+    }
+
+
+def _service_stats(rows: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    service = [row["service_ms"] for row in rows]
+    mean = fmean(service)
+    std = pstdev(service)
+    tiers: Dict[int, List[float]] = {}
+    for row in rows:
+        tiers.setdefault(int(row["max_tokens"]), []).append(row["service_ms"])
+    return {
+        "n": len(service),
+        "mean": round(mean, 3),
+        "std": round(std, 3),
+        "cv": round(std / mean, 4) if mean else None,
+        "by_tier": {
+            str(tier): {
+                "n": len(values),
+                "mean": round(fmean(values), 3),
+                "std": round(pstdev(values), 3) if len(values) > 1 else 0.0,
+                "cv": round(pstdev(values) / fmean(values), 4) if len(values) > 1 else 0.0,
+            }
+            for tier, values in sorted(tiers.items())
+        },
     }
 
 
@@ -137,6 +163,18 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     conditions = {name: _load_condition(args.root, name) for name in CONDITION_DIRS}
     payload: Dict[str, Any] = {"prior_strength": args.prior_strength, "conditions": {}}
+
+    tier_by_class: Dict[str, set] = {}
+    class_by_tier: Dict[int, set] = {}
+    for rows in conditions.values():
+        for row in rows:
+            tier_by_class.setdefault(str(row.get("prompt_class")), set()).add(int(row["max_tokens"]))
+            class_by_tier.setdefault(int(row["max_tokens"]), set()).add(str(row.get("prompt_class")))
+    payload["tier_class_mapping"] = {
+        "tiers_per_class": {name: sorted(values) for name, values in sorted(tier_by_class.items())},
+        "classes_per_tier": {str(tier): sorted(values) for tier, values in sorted(class_by_tier.items())},
+        "tier_determines_class": all(len(values) == 1 for values in class_by_tier.values()),
+    }
 
     for held_out in CONDITION_DIRS:
         train = [row for name, rows in conditions.items() if name != held_out for row in rows]
@@ -170,6 +208,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             if row["sliding_pred"] is not None
         ]
         entry: Dict[str, Any] = {
+            "service_stats": _service_stats(test),
             "calibration": {
                 "slope": round(calibration["slope"], 6),
                 "default_intercept": round(calibration["default_intercept"], 3),
@@ -207,6 +246,18 @@ def main(argv: Optional[List[str]] = None) -> int:
     if ratios:
         payload["mae_ratio_online_over_sliding"] = round(fmean(ratios), 4)
         print(f"[estimator-check] 平均 MAE 比值 = {payload['mae_ratio_online_over_sliding']}")
+
+    mapping = payload["tier_class_mapping"]
+    print(f"[estimator-check] max_tokens 档位是否唯一决定类别: {mapping['tier_determines_class']}")
+    for name, entry in payload["conditions"].items():
+        stats = entry["service_stats"]
+        online = entry["calibrated_online"]
+        sliding = entry.get("sliding_recorded")
+        print(
+            f"[estimator-check] {name}: 服务 CV={stats['cv']} "
+            f"标定 MAE/服务均值={online['mae_over_service_mean']} "
+            f"滑动 MAE/服务均值={sliding['mae_over_service_mean'] if sliding else None}"
+        )
 
     out_path = args.out or (args.root / "estimator_check.json")
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

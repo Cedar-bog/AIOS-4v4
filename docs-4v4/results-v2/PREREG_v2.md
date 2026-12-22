@@ -225,3 +225,41 @@ E4 第二步完成后，用**同一份代码与判定标准**在 2 个种子 × 
      扫描的反驳，因为策略扫描全部在 C=1 的 bounded 语义下进行。
    该修订不放宽任何阈值，只把一个不适用项从判定中移出并单独报告。
 
+## E6 档位信息消融（离线、确定性；探索性，用于限定 E5 结论的适用边界）
+
+**动机（来自 E1 与 E4 第一步的对照，见 `AUDIT_v2.md` G3）**：真实场景
+`v2_real_*` 用 `classes: {short: 32, medium: 128, long: 1600}`，因此准入时可见的
+`max_tokens` **就是类别标签**；而 prompt 长度对所有类别同分布，只在末尾追加一句类别
+指令，几乎不携带类别信息。合成 `v2_continuous_*` 则相反：输出长度中位数只有 40，
+128/512 两档几乎不截断，档位几乎不携带输出长度信息，E1 算出的准入时信息上限
+MAE/服务均值 为 0.525~0.599。两类实验处在不同的信息区间，E5 的"估计器质量是策略
+收益的一阶因素"必须先确认它到底来自哪一部分信息。
+
+**问题**：把 `max_tokens` 从估计器可见的信息里拿掉之后，E5 的策略收益还剩多少？
+
+**设计**：`benchmark/real_replay_mask.py`，完全复用 `real_replay.py` 的重放器、
+服务实现、容量与标定方式（`loocv`），**只改一处**——在把请求交给估计器之前，把
+`query.max_new_tokens` 替换成常数（取众数档位 1600）。到达时刻、实测服务时间、派发
+语义、选择规则、标定系数全部不变。
+
+- 信息水平：`full`（档位 + prompt 长度，即 E5 口径）与 `masked`（只有 prompt 长度）。
+- 策略：`fifo`（参考）、`shortest`+`calibrated`、`hrrn`+`calibrated`、
+  `shortest`+`sliding`、`hrrn`+`sliding`、`ratio_threshold(k=2)`+`calibrated`、
+  `oracle_shortest`。
+- 5 份服务实现（与 E5 相同的五个条件），C=1，同一份实现内配对。
+
+**假设与判定**（阈值在运行前固定，与 E5 完全一致，不因结果调整）：
+
+- H6.1 `masked` 下 `calibrated` 的预测 MAE ≥ 0.35 × 服务均值（5 份实现取最小值判定）。
+  若成立，说明真实实验的可用信息几乎全部来自 `max_tokens` 档位。
+- H6.2 `masked` 下 `hrrn_calibrated` 与 `shortest_calibrated` 相对 `fifo` 的均值比
+  全部落在 [0.97, 1.03]，且 5 份实现上 `strict_win_over_fifo` 计数为 0。
+  若成立，E5 的策略收益完全由档位信息驱动。
+- H6.3 内部一致性：屏蔽档位不改变不依赖档位的策略——`fifo` 与 `oracle_shortest`
+  在 `full` 与 `masked` 下的全部指标逐位相同。
+- H6.4 复现性：`full` 口径下本实验的 `hrrn_calibrated` / `hrrn_sliding` /
+  `shortest_calibrated` 指标与 `real-replay/replay_runs.csv` 逐位相同。
+
+**排除规则**：重放是确定性的，不存在"重跑"；`masked` 口径下任何与预期不符的结果
+一律如实报告，不调整屏蔽方式（例如不为了保留一点信息而改用"随机档位"）。
+

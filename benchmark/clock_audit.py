@@ -55,6 +55,7 @@ TOLERANCE = {
     "long_p99_queue_wait_ms": ("相对", 0.20),
     "jain_slowdown": ("绝对", 0.05),
 }
+PROBE_WARMUP_SECONDS = 0.25
 
 
 def _num(value: Any) -> Optional[float]:
@@ -79,7 +80,14 @@ def clock_facts() -> Dict[str, Any]:
 
 
 def measure_clock(seconds: float, tick: float) -> Dict[str, Any]:
-    """实测节拍：连续采样 seconds 秒，统计不同取值与相邻间隔。"""
+    """实测节拍：连续采样 seconds 秒，统计不同取值与相邻间隔。
+
+    先空转 PROBE_WARMUP_SECONDS 再开始记录：进程刚启动时解释器与模块加载会造成
+    一次几百毫秒的停顿，直接测量会把这段停顿算成时钟间隔（实测 266~296 ms）。
+    """
+    warmup_deadline = time.monotonic() + PROBE_WARMUP_SECONDS
+    while time.monotonic() < warmup_deadline:
+        time.perf_counter()
     values: List[float] = []
     perf_values: List[float] = []
     deadline = time.monotonic() + seconds
@@ -616,6 +624,11 @@ def _markdown(
                      f"（最常见 {probe['step_ms_top'][:3]}），"
                      f"相对 {tick_ms:.3f} ms 栅格的最大偏离 {probe['lattice_dev_ms_max']} ms，"
                      f"取值是否全为整数毫秒：{probe['all_integer_ms']}。")
+        if probe["step_ms_max"] > 2.0 * tick_ms:
+            lines.append(f"- ⚠ 本次探针里出现了 {probe['step_ms_max']} ms 的空档（超过两个节拍），"
+                         "说明采样期间有进程级停顿，探针的取值个数与间隔分布不代表时钟本身；"
+                         "栅格结论只依赖“取值全为整数毫秒”与逐请求列的偏离上界，不依赖这段空档。"
+                         "干净窗口的形状另见 `AUDIT_v2.md` §K6 的成对读钟量测。")
     lines.append(f"- `time.perf_counter()` 实现：`{facts['perf_implementation']}`，标称分辨率 "
                  f"{facts['perf_resolution_ms']} ms；同一轮采样得到 {probe.get('perf_distinct')} 个不同取值，"
                  f"相邻间隔中位数 {probe.get('perf_step_ms_median')} ms。")
@@ -663,8 +676,27 @@ def _markdown(
                 f"{row['gap_sd_ms']} | {row['gap_min_ms']} | {row['gap_max_ms']} |"
             )
         lines.append("")
-        lines.append("差值的上下界随相位单调滑动，构成锯齿：这是把连续的计划耗时量化到节拍栅格的结果，"
-                     "而不是后端行为随耗时变化。")
+        core = [row for row in phases if row["phase_ms"] < tick_ms - 1e-9]
+        wrap = [row for row in phases if row["phase_ms"] >= tick_ms - 1e-9]
+        mins = [row["gap_min_ms"] for row in core]
+        maxs = [row["gap_max_ms"] for row in core]
+        min_monotone = all(b <= a + 1e-9 for a, b in zip(mins, mins[1:]))
+        max_monotone = all(b <= a + 1e-9 for a, b in zip(maxs, maxs[1:]))
+        wrap_note = (f"（不含相位等于一个节拍的回卷箱，其下界 {wrap[0]['gap_min_ms']} ms、"
+                     f"上界 {wrap[0]['gap_max_ms']} ms）" if wrap else "")
+        if min_monotone and max_monotone:
+            lines.append(
+                f"差值的下界从 {mins[0]} ms 单调滑到 {mins[-1]} ms、上界从 {maxs[0]} ms 单调滑到 "
+                f"{maxs[-1]} ms 后回卷{wrap_note}，构成锯齿：这是把连续的计划耗时量化到节拍栅格的结果，"
+                "而不是后端行为随耗时变化。"
+            )
+        else:
+            lines.append(
+                f"差值的下界从 {mins[0]} ms 单调滑到 {mins[-1]} ms（单调={min_monotone}）{wrap_note}，"
+                "这是把连续的计划耗时量化到节拍栅格的结果，而不是后端行为随耗时变化。"
+                f"上界（最大值）不单调（{min(maxs)}~{max(maxs)} ms），因为少量请求被进程级停顿拖长；"
+                "按分位数读的上界见 `clock_audit_full_sensitivity.md` 的 P99 列。"
+            )
         lines.append("")
 
     if gaps:
@@ -732,6 +764,11 @@ def _markdown(
 def _jain_markdown(analytic: List[Dict[str, Any]], sensitivity: List[Dict[str, Any]], keys: List[str]) -> str:
     if not analytic:
         return ""
+
+    def cell(label: str) -> str:
+        """group 用 " | " 分隔，直接放进 markdown 表格会多出列。"""
+        return label.replace(" | ", " / ")
+
     mc: Dict[str, Dict[str, Any]] = {}
     for row in sensitivity:
         if row.get("phase") == "independent" and row.get("jain_slowdown_mc_bias") is not None:
@@ -748,7 +785,7 @@ def _jain_markdown(analytic: List[Dict[str, Any]], sensitivity: List[Dict[str, A
         ratio = mc_bias / row["jain_bias"]
         ratios.append(abs(ratio))
         lines.append(
-            f"| {row['group']} | {row['jain_recorded']} | {mc_bias} | {row['jain_bias']} | {ratio:.2f} |"
+            f"| {cell(row['group'])} | {row['jain_recorded']} | {mc_bias} | {row['jain_bias']} | {ratio:.2f} |"
         )
     lines.append("")
     if ratios:
@@ -785,21 +822,36 @@ def _jain_markdown(analytic: List[Dict[str, Any]], sensitivity: List[Dict[str, A
             lines.append("| 配置 | 种子数 | 记录 Jain 均值 | 种子间标准差 | 单次运行量化伪影标准差 |")
             lines.append("| --- | --- | --- | --- | --- |")
             for label, count, mean, seed_sd, artifact in rows:
-                lines.append(f"| {label} | {count} | {mean:.4f} | {seed_sd:.4f} | {artifact:.4f} |")
+                lines.append(f"| {cell(label)} | {count} | {mean:.4f} | {seed_sd:.4f} | {artifact:.4f} |")
             lines.append("")
             seed_sds = [row[3] for row in rows]
             artifacts = [row[4] for row in rows]
             lines.append(f"- 种子间标准差中位数 {statistics.median(seed_sds):.4f}、最大 {max(seed_sds):.4f}；"
                          f"单次运行量化伪影标准差中位数 {statistics.median(artifacts):.4f}、"
                          f"最大 {max(artifacts):.4f}。")
-            lines.append("- 对分布较窄的运行（oracle、noisy_*），伪影标准差约 0.001~0.003，远小于种子间波动；"
-                         "对分布很宽的运行（global_mean、sliding），伪影标准差可达 0.015~0.025，"
-                         "与种子间波动同量级。")
+            ratios = [row[4] / row[3] for row in rows if row[3] > 0]
+            if ratios:
+                lines.append(f"- 配置级伪影标准差与种子间标准差之比：中位数 {statistics.median(ratios):.3f}、"
+                             f"最大 {max(ratios):.3f}；比值 ≥ 0.5 的配置 "
+                             f"{sum(1 for value in ratios if value >= 0.5)} 个（共 {len(ratios)} 个）。")
             lines.append("- 机制：Jain 由最大的 slowdown 主导，而 slowdown 的分母是最短请求的服务时间，"
                          "只有 1~3 个节拍；分母变动一个节拍会让这些请求的 slowdown 变化 50%~100%，"
                          "从而把 Jain 拉动 0.1 量级。")
-            lines.append("- 结论：Jain 差异小于约 0.03 不应解释；分布很宽的运行上，单次 Jain 值本身就有"
-                         "±0.15 量级的不确定度。")
+            shifts = sorted(
+                float(row["jain_slowdown_max_shift"])
+                for row in sensitivity
+                if row.get("phase") == "independent" and row.get("jain_slowdown_max_shift") is not None
+            )
+            if shifts:
+                p90 = shifts[int(0.9 * (len(shifts) - 1))]
+                over05 = sum(1 for value in shifts if value > 0.05)
+                over10 = sum(1 for value in shifts if value > 0.10)
+                lines.append(f"- 单次运行的最大偏移（逐请求独立相位，{len(shifts)} 次运行）："
+                             f"中位 {statistics.median(shifts):.4f}、P90 {p90:.4f}、最大 {shifts[-1]:.4f}；"
+                             f"超过 0.05 的 {over05} 次（{100.0 * over05 / len(shifts):.2f}%），"
+                             f"超过 0.10 的 {over10} 次（{100.0 * over10 / len(shifts):.2f}%）。")
+                lines.append(f"- 结论：按 P90，单次 Jain 差异小于约 {p90:.2f} 不应解释；"
+                             f"最坏的单次偏移可达 {shifts[-1]:.2f}。")
             lines.append("")
     return "\n".join(lines)
 

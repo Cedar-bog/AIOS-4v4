@@ -1,8 +1,9 @@
 """E15：trace 上的信息上界与估计器实现损失（离线、确定性）。
 
 预注册见 `docs-4v4/results-v2/PREREG_v2.md` §E15。场景、档位语义与噪声随机源直接复用
-`benchmark.experiments_trace_tier`，只在"预测器"这一维上变化；与 E14 重叠的 640 行必须逐位
-一致，不一致即中止，不写出任何矩阵结果。
+`benchmark.experiments_trace_tier`，只在"预测器"这一维上变化；`cross_check` 比对 E14 全部
+**800 行、18240 个数值**（覆盖范围比预注册写的 640 行更广，见 PREREG_v2.md §E15 校验 1 的
+算术更正），任何一行不一致即中止，不写出任何矩阵结果。
 
 产物：`docs-4v4/results-v2/trace-tier-ceiling/{runs.csv,summary.json,summary.md}`。
 """

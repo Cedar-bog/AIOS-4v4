@@ -5,7 +5,7 @@
 """
 
 import time
-from typing import Any, Callable, List
+from typing import Any, Callable, Dict, List, Optional
 
 from .duration import DurationPredictor
 
@@ -108,8 +108,45 @@ def make_mlfq_shortest(predictor: DurationPredictor, max_wait_seconds: float = 5
     return select
 
 
-def make_selection(policy: str, predictor: DurationPredictor) -> Selection:
+def make_ratio_threshold(predictor: DurationPredictor, k: float = 1.0) -> Selection:
+    """阈值化响应比：把“最短优先”与“最高响应比”统一成一个参数族。
+
+    等待/预计耗时比值最大的请求一旦达到 k 就按最大比值派发（与 HRRN 等价，
+    因为加常数不改变 argmax）；否则按预计耗时最短派发。k=0 退化为 HRRN，
+    k→∞ 退化为纯最短优先。阈值是无量纲的，因此不随负载的服务时间尺度漂移，
+    这正是绝对秒数阈值（`make_aging_shortest`）做不到的。
+    """
+
+    if k < 0:
+        raise ValueError("比值阈值不能为负")
+
+    def select(waiting: List[Any], now: float) -> int:
+        best_ratio_index = 0
+        best_ratio = None
+        best_short_index = 0
+        best_predicted = None
+        for index, syscall in enumerate(waiting):
+            predicted = max(1.0, predictor.predict(syscall))
+            wait = _wait_seconds(syscall, now)
+            ratio = wait * 1000.0 / predicted
+            if best_ratio is None or ratio > best_ratio:
+                best_ratio = ratio
+                best_ratio_index = index
+            if best_predicted is None or predicted < best_predicted:
+                best_predicted = predicted
+                best_short_index = index
+        if best_ratio is not None and best_ratio >= k:
+            return best_ratio_index
+        return best_short_index
+
+    return select
+
+
+def make_selection(
+    policy: str, predictor: DurationPredictor, params: Optional[Dict[str, Any]] = None
+) -> Selection:
     policy = (policy or "fifo").lower()
+    params = params or {}
     if policy == "fifo":
         return fifo
     if policy in ("shortest", "shortest_first"):
@@ -117,7 +154,13 @@ def make_selection(policy: str, predictor: DurationPredictor) -> Selection:
     if policy in ("hrrn", "response_ratio"):
         return make_hrrn(predictor)
     if policy == "aging_shortest":
-        return make_aging_shortest(predictor)
+        return make_aging_shortest(predictor, float(params.get("max_wait_seconds", 5.0)))
     if policy == "mlfq":
-        return make_mlfq_shortest(predictor)
+        return make_mlfq_shortest(
+            predictor,
+            float(params.get("max_wait_seconds", 5.0)),
+            int(params.get("aging_steps", 4)),
+        )
+    if policy in ("ratio_threshold", "ratio"):
+        return make_ratio_threshold(predictor, float(params.get("k", 1.0)))
     raise ValueError(f"未知的选择策略: {policy}")

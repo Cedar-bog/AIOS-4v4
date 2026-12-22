@@ -427,23 +427,44 @@ def verdicts(share: List[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 def analytic_zero_check(share: List[Dict[str, Any]]) -> Dict[str, Any]:
-    values = [(row["trace"], row["utilization"], row["policy"], row["_share"])
-              for row in share if row["arm"] == "analytic" and row["sigma"] == 0.0]
-    worst = 0.0
-    worst_at: Optional[List[Any]] = None
-    for trace_name, utilization, policy, value in values:
-        if value is None:
-            continue
-        difference = abs(value - 1.0)
-        if difference > worst:
-            worst = difference
-            worst_at = [trace_name, utilization, policy]
+    """σ=0 时解析臂的自洽性（软校验）。
+
+    判定只对 `shortest` 格：σ=0 时解析预测器退化为真实服务时间，最短优先应与
+    `oracle_shortest` 逐位一致，因此 `S_ana(0.0)` 应等于 1。`hrrn` 格只报告、不判定——
+    HRRN 的排序键 `1 + 等待/预测` 同时依赖等待时间与预测值，即使预测完全准确也不等价于
+    最短优先（报告 5.15 已由 `tiered_analytic` 直接测得），其 `S_ana(0.0)` 结构性小于 1。
+    """
+    rows = [row for row in share if row["arm"] == "analytic" and row["sigma"] == 0.0]
+
+    def worst(items: List[Dict[str, Any]]) -> Tuple[float, Optional[List[Any]]]:
+        best = 0.0
+        best_at: Optional[List[Any]] = None
+        for row in items:
+            value = row["_share"]
+            if value is None:
+                continue
+            difference = abs(value - 1.0)
+            if difference > best:
+                best = difference
+                best_at = [row["trace"], row["utilization"], row["policy"]]
+        return best, best_at
+
+    shortest_rows = [row for row in rows if row["policy"] == "shortest"]
+    hrrn_rows = [row for row in rows if row["policy"] == "hrrn"]
+    shortest_worst, shortest_at = worst(shortest_rows)
+    hrrn_worst, hrrn_at = worst(hrrn_rows)
     return {
-        "cells": len(values),
-        "max_abs_deviation_from_one": worst,
-        "worst_at": worst_at,
+        "cells": len(rows),
+        "shortest_cells": len(shortest_rows),
+        "hrrn_cells": len(hrrn_rows),
+        "max_abs_deviation_from_one": shortest_worst,
+        "worst_at": shortest_at,
+        "hrrn_max_abs_deviation_from_one": hrrn_worst,
+        "hrrn_worst_at": hrrn_at,
         "soft_tolerance": SOFT_TOLERANCE,
-        "passed": worst <= SOFT_TOLERANCE,
+        "passed": shortest_worst <= SOFT_TOLERANCE,
+        "scope": "判定只对 shortest 格；hrrn 格只报告（HRRN 即使预测完全准确也不等价于最短优先，"
+                 "见报告 5.15，S_ana(0.0) 结构性小于 1）",
     }
 
 
@@ -497,9 +518,11 @@ def render(summary: Dict[str, Any]) -> str:
         f"missing={len(e15['missing_rows'])} mismatched={len(e15['mismatched_values'])} "
         f"max_abs_diff={e15['max_abs_diff']:.3e} |")
     zero = checks["analytic_zero"]
-    add(f"| 7 σ=0 解析臂自洽性（软校验，max |S_ana(0)−1| ≤ {SOFT_TOLERANCE}） | {zero['passed']} | "
-        f"cells={zero['cells']} max_dev={zero['max_abs_deviation_from_one']:.3e} "
-        f"worst={zero['worst_at']} |")
+    add(f"| 7 σ=0 解析臂自洽性（软校验；判定只对 shortest 格，max |S_ana(0)−1| ≤ {SOFT_TOLERANCE}） | "
+        f"{zero['passed']} | shortest cells={zero['shortest_cells']} "
+        f"max_dev={zero['max_abs_deviation_from_one']:.3e} worst={zero['worst_at']}；"
+        f"hrrn（只报告）cells={zero['hrrn_cells']} "
+        f"max_dev={zero['hrrn_max_abs_deviation_from_one']:.3e} worst={zero['hrrn_worst_at']} |")
     counts = checks["counts"]
     add(f"| 8 配置数与运行数（以运行时为准） | {counts['passed']} | sigmas={counts['sigmas']} "
         f"arms={counts['arms']} modes={counts['modes']} runs={counts['runs']} "
@@ -569,9 +592,15 @@ LIMITS = [
     "σ=0 是“无不可约噪声”的极限构造，不是真实系统；它回答的是“如果服务时间完全由准入字段"
     "决定，估计器还差多少”，不能作为任何部署结论。",
     "`analytic` 臂的系数与 σ 都取自 `make_scenario` 的真实代价模型，是**信息上界构造**，不是"
-    "可部署设计；`S_ana(0.0)=1` 只是这个构造在 σ=0 时的退化结果。",
+    "可部署设计；`S_ana(0.0)=1` 只是这个构造在 σ=0 时**对 `shortest`** 的退化结果——"
+    "`hrrn` 的排序键同时依赖等待时间与预测值，即使预测完全准确也不等价于最短优先"
+    "（报告 5.15 由 `tiered_analytic` 直接测得），因此 `hrrn` 的 `S_ana(0.0)` 结构性小于 1，"
+    "只报告、不作为自洽性判据。",
     "`rate = ρ·capacity/fmean(services)` 让利用率固定在 ρ，因此 σ 变大时到达率会自动变低；"
     "各 σ 的绝对响应时间**不可直接比较**，只能比较比值与份额。",
+    "`shortest` 只消费预测值的排序，而 `hrrn` 消费预测值的**绝对尺度**（等待/预测）；解析臂的"
+    "`exp(σ²/2)` 因子随 σ 变化，因此跨 σ 的 `hrrn` 比较额外含有这一尺度因素，结论句只对 "
+    "`shortest` 表述。",
     "本实验是离线虚拟时间模拟：没有真实端点、没有网络抖动、没有限流；真实 API 上的服务时间"
     "波动仍只能由真实 API 实验支撑。",
     "σ 集合 {0.0, 0.05, 0.15, 0.30} 在运行前写死，结论不能外推到该区间之外。",
@@ -711,8 +740,11 @@ def main() -> int:
 
     share = share_rows(runs)
     zero = analytic_zero_check(share)
-    print(f"[e17] analytic sigma=0: cells={zero['cells']} "
-          f"max_dev={zero['max_abs_deviation_from_one']:.3e} passed={zero['passed']}")
+    print(f"[e17] analytic sigma=0: shortest_cells={zero['shortest_cells']} "
+          f"max_dev={zero['max_abs_deviation_from_one']:.3e} worst={zero['worst_at']} "
+          f"passed={zero['passed']}")
+    print(f"[e17] analytic sigma=0 (report-only hrrn): cells={zero['hrrn_cells']} "
+          f"max_dev={zero['hrrn_max_abs_deviation_from_one']:.3e} worst={zero['hrrn_worst_at']}")
     if not zero["passed"]:
         raise SystemExit("[e17] σ=0 解析臂自洽性校验未通过，中止（未写出任何矩阵结果）")
 

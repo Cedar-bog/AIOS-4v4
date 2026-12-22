@@ -24,6 +24,7 @@ benchmark/
   real_backend.py / real_v2.py / real_v3.py / real_v7.py           真实 API 运行
   real_replay.py / real_replay_mask.py / real_estimator_check.py   真实 API 离线重放与消融
   real_v3_report.py / real_v7_report.py                            真实 API 报告与假设检验
+  real_v3_service_check.py   服务时间可交换性 / 时间漂移 / 过载放大（L7 + L9）
   clock_audit.py    打点时钟分辨率与量化伪影审计
   hires.py / experiments_hires.py / experiments_isolation.py / paired_clock.py   双时钟高分辨率量测（E8 / E8b / E8c）
   plot.py / plot_v2.py / report_tables_v2.py / report_latex.py / report_docx.py   图表与报告
@@ -385,3 +386,30 @@ python -m benchmark.runner --config benchmark/configs/real_mixed.yaml --out resu
 - 长短请求用 `classes` 配置块声明（`prompt_class`），`compare.py` 据此分组；配对差值的置信区间见 `comparison.json` 的 `delta_median_ci95`。
 - 并发上限要先探测供应商的限制再定，给周边调用留一个余量。
 - Windows 上 `time.monotonic()` 是 15.625 ms 节拍时钟，毫秒级指标有量化噪声，低于一个节拍的开销记为 0（见上一节）。
+
+### 真实 API 的离线配对重放与可交换性检查
+
+真实 API 每次调用独立决定服务时长，两个条件的**现场比值**用的是两份不同的服务时间实现，不配对时不可解释（v3 实测：同一场景 4 份实现的重放响应均值极差 42.1%）。因此结论必须用"同一份实测服务时间上比较两种策略"的离线配对重放：
+
+```bash
+# 1) 现场运行（会真实调用 API）
+python -m benchmark.real_v3
+
+# 2) 配对重放（确定性：同一命令重跑后 5 个 CSV 逐字节一致）
+python -m benchmark.real_replay --root docs-4v4/results-v2/real-v3 \
+  --runs seed0/fifo seed0/hrrn_sliding seed0/hrrn_calibrated seed0/shortest_calibrated \
+         seed1/fifo seed1/hrrn_sliding seed1/hrrn_calibrated seed1/shortest_calibrated \
+  --calibration-mode frozen --calibration-root docs-4v4/results-v2/real \
+  --out docs-4v4/results-v2/real-replay-v3
+
+# 3) 现场报告（含"现场 vs 配对"并列表）
+python -m benchmark.real_v3_report
+
+# 4) 服务时间可交换性 / 时间漂移 / 过载放大（L7 + L9；判定标准见 AUDIT_v2.md §L7）
+python -m benchmark.real_v3_service_check
+```
+
+第 4 步输出 `docs-4v4/results-v2/real-v3/service_check.md` / `service_check.json`：按 `prompt_class` 对各运行的 `service_ms` 做单因素方差分析（H-L1，"p < 0.01 且组均值 max/min > 1.15"记为与条件相关）、整体中位数对执行序号的 Spearman 相关（H-L2，"ρ ≤ −0.6 且 p < 0.05"记为系统性漂移），并用每份实现自己的到达时刻与 `service_ms` 独立按 FIFO（C=1）重算响应均值，与 `replay_runs.csv` 交叉核对（实测最大相对差 0.017%），同时给出过载放大量级（`S_total` 极差 → 响应均值极差、OLS 斜率、相对放大倍数）。
+
+`--calibration-mode frozen` 用 `--calibration-root` 指定的那批观测拟合一次系数后固定，用于跨总体检验；`--calibration-mode loocv` 每次留出一个条件重拟合，用于同总体跨实现比较。两者在 v3/v7 上逐位相同（因为运行名与条件目录不同），但口径不同，引用时必须写明。
+

@@ -31,6 +31,7 @@ from .real_replay import (
     MODEL_NAME,
     PREDICTOR_WINDOW,
     build_requests,
+    calibration_for,
     load_run,
     simulate,
     summarize,
@@ -42,6 +43,7 @@ DEFAULT_ROOTS = [
     Path("docs-4v4/results-v2/real-v7"),
 ]
 DEFAULT_OUT = Path("docs-4v4/results-v2/rank-scale")
+DEFAULT_CALIBRATION_ROOT = Path("docs-4v4/results-v2/real")
 
 BASE_PREDICTORS = ["oracle", "calibrated", "sliding"]
 
@@ -120,11 +122,13 @@ class TransformedPredictor:
         self._base.observe(syscall, service_ms)
 
 
-def discover(roots: Sequence[Path]) -> List[Tuple[str, str, Path]]:
+def discover(roots: Sequence[Path], exclude: Sequence[str] = ()) -> List[Tuple[str, str, Path]]:
     """找出同时具备 scenario.jsonl、requests.csv 与 summary.json 的运行目录。
 
     要求 summary.json 是为了排除仍在写入的运行（例如 E7 未完成的条件）。
+    `exclude` 是完整的实现标签（`root/相对路径`），用于复现某个历史实现集合。
     """
+    blocked = set(exclude)
     found: List[Tuple[str, str, Path]] = []
     for root in roots:
         if not root.exists():
@@ -135,7 +139,10 @@ def discover(roots: Sequence[Path]) -> List[Tuple[str, str, Path]]:
                 continue
             if not (run_dir / "summary.json").exists():
                 continue
-            found.append((root.name, run_dir.relative_to(root).as_posix(), run_dir))
+            relative = run_dir.relative_to(root).as_posix()
+            if f"{root.name}/{relative}" in blocked:
+                continue
+            found.append((root.name, relative, run_dir))
     return found
 
 
@@ -162,6 +169,33 @@ def calibration_rows(run_dir: Path) -> List[Dict[str, Any]]:
                 }
             )
     return rows
+
+
+def resolve_calibration(
+    label: str,
+    root_name: str,
+    rows_by_realization: Dict[str, List[Dict[str, Any]]],
+    mode: str = "pool",
+    calibration_root: Path = DEFAULT_CALIBRATION_ROOT,
+    loocv_roots: Sequence[str] = (),
+) -> Dict[str, Any]:
+    """标定口径。
+
+    `pool`（E11/E12 原口径）：同 root 内留一实现，用本模块自己的行加载器。
+    `replay`：逐位沿用 E5/E6/E7 重放的标定 —— `loocv_roots` 里的 root 走
+    `real_replay.calibration_for(calibration_root, 当前条件, "loocv")`，其余 root 走
+    同一函数的 `"frozen"`。两条路径连行顺序都相同，因此与 E5/E7 的重放可以逐位比对。"""
+    if mode == "replay":
+        if root_name in loocv_roots:
+            return calibration_for(calibration_root, label.split("/", 1)[1], "loocv")
+        return calibration_for(calibration_root, None, "frozen")
+    pool = [
+        row
+        for other, rows in rows_by_realization.items()
+        if other != label and other.split("/", 1)[0] == root_name
+        for row in rows
+    ]
+    return fit_calibration(pool) if pool else fit_calibration(rows_by_realization[label])
 
 
 def _base_predictor(mode: str, calibration: Optional[Dict[str, Any]]) -> Any:
@@ -213,14 +247,28 @@ def _trajectory_delta(
     }
 
 
-def collect(roots: Sequence[Path]) -> Dict[str, Any]:
-    realizations = discover(roots)
+def collect(
+    roots: Sequence[Path],
+    calibration_mode: str = "pool",
+    calibration_root: Path = DEFAULT_CALIBRATION_ROOT,
+    loocv_roots: Sequence[str] = (),
+    capacity_override: Optional[int] = None,
+    exclude: Sequence[str] = (),
+) -> Dict[str, Any]:
+    realizations = discover(roots, exclude)
     if not realizations:
         raise SystemExit("没有找到可用的真实运行目录")
     rows_by_realization = {
         f"{root_name}/{relative}": calibration_rows(run_dir)
         for root_name, relative, run_dir in realizations
     }
+    if calibration_mode == "replay":
+        for name in loocv_roots:
+            if name != calibration_root.name:
+                raise SystemExit(
+                    f"--loocv-roots {name} 只能用于 --calibration-root 自身所在的 root，"
+                    f"当前 calibration root 是 {calibration_root.name}"
+                )
 
     runs: List[Dict[str, Any]] = []
     invariance: List[Dict[str, Any]] = []
@@ -231,14 +279,11 @@ def collect(roots: Sequence[Path]) -> Dict[str, Any]:
         label = f"{root_name}/{relative}"
         run = load_run(run_dir, label)
         requests = build_requests(run)
-        capacity = run.capacity
-        pool = [
-            row
-            for other, rows in rows_by_realization.items()
-            if other != label and other.split("/", 1)[0] == root_name
-            for row in rows
-        ]
-        calibration = fit_calibration(pool) if pool else fit_calibration(rows_by_realization[label])
+        capacity = capacity_override if capacity_override else run.capacity
+        calibration = resolve_calibration(
+            label, root_name, rows_by_realization, calibration_mode,
+            calibration_root, loocv_roots,
+        )
 
         for mode in BASE_PREDICTORS:
             for policy_label, policy, params in POLICY_SPECS:
@@ -358,6 +403,12 @@ def collect(roots: Sequence[Path]) -> Dict[str, Any]:
         "invariance": invariance,
         "equivariance": equivariance,
         "determinism": determinism,
+        "calibration": {
+            "mode": calibration_mode,
+            "root": calibration_root.as_posix(),
+            "loocv_roots": list(loocv_roots),
+        },
+        "capacity": capacity_override if capacity_override else "source",
     }
 
 
@@ -497,12 +548,31 @@ def render(payload: Dict[str, Any], result: Dict[str, Any]) -> str:
     h1, h2, h3, h4, h5 = (
         result["H11.1"], result["H11.2"], result["H11.3"], result["H11.4"], result["H11.5"]
     )
+    cal = payload.get("calibration", {})
+    if cal.get("mode") == "replay":
+        loocv = cal.get("loocv_roots") or []
+        cal_line = (
+            f"标定口径：replay（逐位沿用 E5/E6/E7 重放的 `real_replay.calibration_for`，"
+            f"标定根 `{cal.get('root')}`"
+            + (f"；loocv root：{', '.join(loocv)}" if loocv else "；全部 root 用 frozen")
+            + "）。"
+        )
+    else:
+        cal_line = "标定口径：pool（同 root 内留一实现）。"
+    cap = payload.get("capacity", "source")
+    cap_line = (
+        "重放容量：各实现自身的实测并发上限（E11/E12 原口径）。"
+        if cap == "source"
+        else f"重放容量：C={cap}（覆盖源容量，与 E5/E7 重放同口径）。"
+    )
     lines = [
         "# E11 预测值变换下的不变性",
         "",
         f"离线、确定性重放。{result['n_realizations']} 个实现 × {len(BASE_PREDICTORS)} 个基线估计器 "
         f"× {len(POLICY_SPECS)} 个策略 × {len(TRANSFORMS)} 个变换，共 {result['n_runs']} 次重放。",
         f"确定性自检（同一配置重放两次逐请求相同）：{'通过' if result['determinism_ok'] else '不通过'}。",
+        cal_line,
+        cap_line,
         "",
         "## H11.1 只看序的策略对任意严格递增变换不变（验证性）",
         "",
@@ -569,9 +639,29 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--roots", nargs="*", type=Path, default=DEFAULT_ROOTS)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument(
+        "--calibration-mode", choices=["pool", "replay"], default="pool",
+        help="pool：同 root 内留一实现（E11/E12 原口径）；replay：逐位沿用 E5/E6/E7 重放的标定",
+    )
+    parser.add_argument("--calibration-root", type=Path, default=DEFAULT_CALIBRATION_ROOT)
+    parser.add_argument(
+        "--loocv-roots", nargs="*", default=[],
+        help="replay 口径下走 loocv 的 root，必须等于 --calibration-root 所在的 root",
+    )
+    parser.add_argument(
+        "--capacity", type=int, default=None,
+        help="覆盖重放容量；默认用各实现自身的实测并发上限（E11/E12 原口径）",
+    )
+    parser.add_argument(
+        "--exclude", nargs="*", default=[],
+        help="排除的实现标签（root/相对路径），用于复现某个历史实现集合",
+    )
     args = parser.parse_args(argv)
 
-    payload = collect(args.roots)
+    payload = collect(
+        args.roots, args.calibration_mode, args.calibration_root, args.loocv_roots,
+        args.capacity, args.exclude,
+    )
     result = analyze(payload)
     args.out.mkdir(parents=True, exist_ok=True)
     _write_csv(args.out / "scale_runs.csv", RUN_FIELDNAMES, payload["runs"])
@@ -582,6 +672,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     (args.out / "scale_summary.json").write_text(
         json.dumps(
             {"summary": result, "realizations": payload["realizations"],
+             "calibration": payload["calibration"], "capacity": payload["capacity"],
              "determinism": payload["determinism"]},
             ensure_ascii=False,
             indent=2,
@@ -591,7 +682,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     (args.out / "scale_report.md").write_text(render(payload, result), encoding="utf-8")
     print(
-        f"[rank-scale] {result['n_runs']} runs / {result['n_realizations']} realizations -> {args.out}"
+        f"[rank-scale] {result['n_runs']} runs / {result['n_realizations']} realizations "
+        f"/ calibration={args.calibration_mode} / capacity={payload['capacity']} -> {args.out}"
     )
     return 0
 

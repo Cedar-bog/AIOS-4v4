@@ -33,6 +33,12 @@ WIN_LONG_P99_MAX = 1.20
 DEGENERATE_MEAN_DELTA = 0.005
 SATURATION_TOLERANCE = 0.005
 STRICT = "strict_win_over_fifo"
+# E13b（benchmark/degenerate_cells.py）实际诊断过的实现；其余退化格只能标为"未诊断"。
+E13B_CAPACITY_REALIZATIONS = {
+    "real/steady_mechanism/batched",
+    "real/steady_mechanism/bounded_fifo",
+}
+E13B_FLAT_REALIZATIONS = {"real-v7/seed0/fifo", "real-v7/seed0/hrrn_sliding"}
 
 
 def _num(value: str) -> Optional[float]:
@@ -234,6 +240,34 @@ def analyze(rows: Sequence[Dict[str, Any]], summary: Dict[str, Any]) -> Dict[str
 def render(result: Dict[str, Any]) -> str:
     paired = result["paired_0.5_vs_1.0"]
     h4 = result["H12.4_sensitivity"]
+    degenerate_keys = sorted(
+        {(cell["realization"], cell["base_predictor"]) for cell in result["degenerate_cells"]}
+    )
+    capacity_keys = [
+        key for key in degenerate_keys if key[0] in E13B_CAPACITY_REALIZATIONS
+    ]
+    flat_keys = [key for key in degenerate_keys if key[0] in E13B_FLAT_REALIZATIONS]
+    rest_keys = [
+        key for key in degenerate_keys if key not in capacity_keys and key not in flat_keys
+    ]
+    capacity_clause = (
+        f"`real/steady_mechanism/*` 的 {len(capacity_keys)} 个格是**容量口径**造成的：源容量 C=3 下"
+        "提供负载 ρ ≈ 0.41，队列从未积累；换成 C=1 后各有 28~32 次带候选的派发、2~9 次重排。"
+        if capacity_keys
+        else ""
+    )
+    flat_clause = (
+        f"`real-v7/seed0/*` 的 {len(flat_keys)} 个格是**预测值平坦**：提供负载 ρ ≈ 1.1，不缺机会，"
+        "但派发内预测极差中位只有 1.04~1.09、等待极差中位 5.0~6.1，最强竞争者比值最高只到 0.92~0.99。"
+        if flat_keys
+        else ""
+    )
+    rest_clause = (
+        f"另有 {len(rest_keys)} 个格（{'、'.join(sorted({key[0] for key in rest_keys}))}）"
+        "不在 E13b 的诊断范围内——E13b 只覆盖 E11/E12 首次运行时的 18 个实现。"
+        if rest_keys
+        else ""
+    )
     lines = [
         "# E12 事后敏感性分析（运行后追加，非预注册）",
         "",
@@ -245,8 +279,12 @@ def render(result: Dict[str, Any]) -> str:
         "",
         f"- γ=1 与 FIFO 逐请求相同（起点改变数 = 0）的格：{result['n_degenerate_at_gamma_1']}/{result['n_cells']}。",
         f"- 有信息的格：{result['n_informative']}/{result['n_cells']}。",
-        "- 这些格全部来自低负载批次（`real/steady_mechanism/*` 与 `real-v7/seed0/*`）：队列里几乎",
-        "  没有可重排的请求，任何策略都退化成 FIFO。把它们算进胜出分母会虚增证据量。",
+        "- **本条归因已被 E13b 更正**（`benchmark/degenerate_cells.py`）：退化格不是同一种机制。",
+        "  " + " ".join(
+            clause for clause in (capacity_clause, flat_clause, rest_clause) if clause
+        ),
+        "  本节的数字（证据量 = 有信息的格数）与 S2/S3/S4 的全部结论不受影响。",
+        "- 把空转的格算进胜出分母会虚增证据量，这一点不受更正影响。",
         "",
         "| 实现 | 估计器 | γ=1 均值比 |",
         "| --- | --- | --- |",

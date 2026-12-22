@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 DEFAULT_ROOTS = [
     Path("docs-4v4/results-v2/real"),
     Path("docs-4v4/results-v2/real-v3"),
+    Path("docs-4v4/results-v2/real-v7"),
 ]
 DEFAULT_OUT = Path("docs-4v4/results-v2/real-rank")
 

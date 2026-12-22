@@ -1,0 +1,545 @@
+{
+  "h13_1": {
+    "n_cells": 304,
+    "n_compared": 304,
+    "n_missing": 0,
+    "n_mismatch": 0,
+    "max_abs_delta_response_mean": 0.0,
+    "mismatched": []
+  },
+  "regression": {
+    "e11": {
+      "kind": "e11",
+      "left": "docs-4v4/results-v2/rank-scale-18",
+      "right": "docs-4v4/results-v2/rank-scale",
+      "n_left": 4536,
+      "n_right": 4536,
+      "n_joined": 4536,
+      "n_only_left": 0,
+      "n_only_right": 0,
+      "n_changed": 0,
+      "max_abs_delta_ms": 0.0,
+      "mean_abs_delta_ms": 0.0,
+      "by_root": {
+        "real": {
+          "n": 1260,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v3": {
+          "n": 2016,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v7": {
+          "n": 1260,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        }
+      }
+    },
+    "e12": {
+      "kind": "e12",
+      "left": "docs-4v4/results-v2/hrrn-gamma-18",
+      "right": "docs-4v4/results-v2/hrrn-gamma",
+      "n_left": 486,
+      "n_right": 486,
+      "n_joined": 486,
+      "n_only_left": 0,
+      "n_only_right": 0,
+      "n_changed": 0,
+      "max_abs_delta_ms": 0.0,
+      "mean_abs_delta_ms": 0.0,
+      "by_root": {
+        "real": {
+          "n": 135,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v3": {
+          "n": 216,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v7": {
+          "n": 135,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        }
+      }
+    }
+  },
+  "effects": {
+    "口径效应 18 (A vs C) E11": {
+      "kind": "e11",
+      "left": "docs-4v4/results-v2/rank-scale-18",
+      "right": "docs-4v4/results-v2/rank-scale-e5-18",
+      "n_left": 4536,
+      "n_right": 4536,
+      "n_joined": 4536,
+      "n_only_left": 0,
+      "n_only_right": 0,
+      "n_changed": 790,
+      "max_abs_delta_ms": 21400.022,
+      "mean_abs_delta_ms": 2112.5825,
+      "by_root": {
+        "real": {
+          "n": 1260,
+          "n_changed": 504,
+          "max_abs_delta_ms": 21400.022,
+          "mean_abs_delta_ms": 7534.9158
+        },
+        "real-v3": {
+          "n": 2016,
+          "n_changed": 112,
+          "max_abs_delta_ms": 313.675,
+          "mean_abs_delta_ms": 3.6105
+        },
+        "real-v7": {
+          "n": 1260,
+          "n_changed": 174,
+          "max_abs_delta_ms": 2998.825,
+          "mean_abs_delta_ms": 64.6045
+        }
+      }
+    },
+    "口径效应 18 (A vs C) E12": {
+      "kind": "e12",
+      "left": "docs-4v4/results-v2/hrrn-gamma-18",
+      "right": "docs-4v4/results-v2/hrrn-gamma-e5-18",
+      "n_left": 486,
+      "n_right": 486,
+      "n_joined": 486,
+      "n_only_left": 0,
+      "n_only_right": 0,
+      "n_changed": 105,
+      "max_abs_delta_ms": 21400.022,
+      "mean_abs_delta_ms": 2054.7305,
+      "by_root": {
+        "real": {
+          "n": 135,
+          "n_changed": 54,
+          "max_abs_delta_ms": 21400.022,
+          "mean_abs_delta_ms": 7355.3413
+        },
+        "real-v3": {
+          "n": 216,
+          "n_changed": 27,
+          "max_abs_delta_ms": 313.675,
+          "mean_abs_delta_ms": 11.1031
+        },
+        "real-v7": {
+          "n": 135,
+          "n_changed": 24,
+          "max_abs_delta_ms": 286.513,
+          "mean_abs_delta_ms": 23.9238
+        }
+      }
+    },
+    "口径效应 19 (B vs D) E11": {
+      "kind": "e11",
+      "left": "docs-4v4/results-v2/rank-scale-19",
+      "right": "docs-4v4/results-v2/rank-scale-e5",
+      "n_left": 4788,
+      "n_right": 4788,
+      "n_joined": 4788,
+      "n_only_left": 0,
+      "n_only_right": 0,
+      "n_changed": 818,
+      "max_abs_delta_ms": 21400.022,
+      "mean_abs_delta_ms": 2012.3056,
+      "by_root": {
+        "real": {
+          "n": 1260,
+          "n_changed": 504,
+          "max_abs_delta_ms": 21400.022,
+          "mean_abs_delta_ms": 7534.9158
+        },
+        "real-v3": {
+          "n": 2016,
+          "n_changed": 112,
+          "max_abs_delta_ms": 313.675,
+          "mean_abs_delta_ms": 3.6105
+        },
+        "real-v7": {
+          "n": 1512,
+          "n_changed": 202,
+          "max_abs_delta_ms": 2981.3,
+          "mean_abs_delta_ms": 88.3905
+        }
+      }
+    },
+    "口径效应 19 (B vs D) E12": {
+      "kind": "e12",
+      "left": "docs-4v4/results-v2/hrrn-gamma-19",
+      "right": "docs-4v4/results-v2/hrrn-gamma-e5",
+      "n_left": 513,
+      "n_right": 513,
+      "n_joined": 513,
+      "n_only_left": 0,
+      "n_only_right": 0,
+      "n_changed": 109,
+      "max_abs_delta_ms": 21400.022,
+      "mean_abs_delta_ms": 1947.6053,
+      "by_root": {
+        "real": {
+          "n": 135,
+          "n_changed": 54,
+          "max_abs_delta_ms": 21400.022,
+          "mean_abs_delta_ms": 7355.3413
+        },
+        "real-v3": {
+          "n": 216,
+          "n_changed": 27,
+          "max_abs_delta_ms": 313.675,
+          "mean_abs_delta_ms": 11.1031
+        },
+        "real-v7": {
+          "n": 162,
+          "n_changed": 28,
+          "max_abs_delta_ms": 286.513,
+          "mean_abs_delta_ms": 23.1617
+        }
+      }
+    },
+    "实现集合效应 (A vs B) E11": {
+      "kind": "e11",
+      "left": "docs-4v4/results-v2/rank-scale-18",
+      "right": "docs-4v4/results-v2/rank-scale-19",
+      "n_left": 4536,
+      "n_right": 4788,
+      "n_joined": 4536,
+      "n_only_left": 0,
+      "n_only_right": 252,
+      "n_changed": 49,
+      "max_abs_delta_ms": 122.862,
+      "mean_abs_delta_ms": 0.7725,
+      "by_root": {
+        "real": {
+          "n": 1260,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v3": {
+          "n": 2016,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v7": {
+          "n": 1260,
+          "n_changed": 49,
+          "max_abs_delta_ms": 122.862,
+          "mean_abs_delta_ms": 2.7811
+        }
+      }
+    },
+    "实现集合效应 (A vs B) E12": {
+      "kind": "e12",
+      "left": "docs-4v4/results-v2/hrrn-gamma-18",
+      "right": "docs-4v4/results-v2/hrrn-gamma-19",
+      "n_left": 486,
+      "n_right": 513,
+      "n_joined": 486,
+      "n_only_left": 0,
+      "n_only_right": 27,
+      "n_changed": 3,
+      "max_abs_delta_ms": 122.862,
+      "mean_abs_delta_ms": 0.2894,
+      "by_root": {
+        "real": {
+          "n": 135,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v3": {
+          "n": 216,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v7": {
+          "n": 135,
+          "n_changed": 3,
+          "max_abs_delta_ms": 122.862,
+          "mean_abs_delta_ms": 1.0418
+        }
+      }
+    },
+    "实现集合效应 (C vs D) E11": {
+      "kind": "e11",
+      "left": "docs-4v4/results-v2/rank-scale-e5-18",
+      "right": "docs-4v4/results-v2/rank-scale-e5",
+      "n_left": 4536,
+      "n_right": 4788,
+      "n_joined": 4536,
+      "n_only_left": 0,
+      "n_only_right": 252,
+      "n_changed": 0,
+      "max_abs_delta_ms": 0.0,
+      "mean_abs_delta_ms": 0.0,
+      "by_root": {
+        "real": {
+          "n": 1260,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v3": {
+          "n": 2016,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v7": {
+          "n": 1260,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        }
+      }
+    },
+    "实现集合效应 (C vs D) E12": {
+      "kind": "e12",
+      "left": "docs-4v4/results-v2/hrrn-gamma-e5-18",
+      "right": "docs-4v4/results-v2/hrrn-gamma-e5",
+      "n_left": 486,
+      "n_right": 513,
+      "n_joined": 486,
+      "n_only_left": 0,
+      "n_only_right": 27,
+      "n_changed": 0,
+      "max_abs_delta_ms": 0.0,
+      "mean_abs_delta_ms": 0.0,
+      "by_root": {
+        "real": {
+          "n": 135,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v3": {
+          "n": 216,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        },
+        "real-v7": {
+          "n": 135,
+          "n_changed": 0,
+          "max_abs_delta_ms": 0.0,
+          "mean_abs_delta_ms": 0.0
+        }
+      }
+    }
+  },
+  "verdicts": [
+    {
+      "group": "A 原口径 18",
+      "kind": "E11",
+      "dir": "docs-4v4/results-v2/rank-scale-18",
+      "n_realizations": 18,
+      "n_runs": 4536,
+      "calibration": "pool",
+      "capacity": "source",
+      "H11.1": true,
+      "H11.2": true,
+      "H11.3": true,
+      "H11.5": true,
+      "determinism_ok": true,
+      "H11.4_n_improved": 43
+    },
+    {
+      "group": "B 原口径 19",
+      "kind": "E11",
+      "dir": "docs-4v4/results-v2/rank-scale-19",
+      "n_realizations": 19,
+      "n_runs": 4788,
+      "calibration": "pool",
+      "capacity": "source",
+      "H11.1": true,
+      "H11.2": true,
+      "H11.3": true,
+      "H11.5": true,
+      "determinism_ok": true,
+      "H11.4_n_improved": 44
+    },
+    {
+      "group": "C E5 口径 18",
+      "kind": "E11",
+      "dir": "docs-4v4/results-v2/rank-scale-e5-18",
+      "n_realizations": 18,
+      "n_runs": 4536,
+      "calibration": "replay",
+      "capacity": 1,
+      "H11.1": true,
+      "H11.2": true,
+      "H11.3": true,
+      "H11.5": true,
+      "determinism_ok": true,
+      "H11.4_n_improved": 49
+    },
+    {
+      "group": "D E5 口径 19",
+      "kind": "E11",
+      "dir": "docs-4v4/results-v2/rank-scale-e5",
+      "n_realizations": 19,
+      "n_runs": 4788,
+      "calibration": "replay",
+      "capacity": 1,
+      "H11.1": true,
+      "H11.2": true,
+      "H11.3": true,
+      "H11.5": true,
+      "determinism_ok": true,
+      "H11.4_n_improved": 51
+    },
+    {
+      "group": "A 原口径 18",
+      "kind": "E12",
+      "dir": "docs-4v4/results-v2/hrrn-gamma-18",
+      "n_realizations": 18,
+      "n_runs": 486,
+      "calibration": "pool",
+      "capacity": "source",
+      "H12.1": true,
+      "H12.3": true,
+      "strict_wins_by_gamma": {
+        "0.0": 0,
+        "0.25": 23,
+        "0.5": 35,
+        "0.75": 34,
+        "1.0": 30,
+        "1.5": 21,
+        "2.0": 18,
+        "3.0": 13,
+        "4.0": 6
+      },
+      "total_strict_wins": 180,
+      "best_gamma": 0.5,
+      "H12.4_n_pareto": 13
+    },
+    {
+      "group": "B 原口径 19",
+      "kind": "E12",
+      "dir": "docs-4v4/results-v2/hrrn-gamma-19",
+      "n_realizations": 19,
+      "n_runs": 513,
+      "calibration": "pool",
+      "capacity": "source",
+      "H12.1": true,
+      "H12.3": true,
+      "strict_wins_by_gamma": {
+        "0.0": 0,
+        "0.25": 23,
+        "0.5": 36,
+        "0.75": 35,
+        "1.0": 31,
+        "1.5": 22,
+        "2.0": 18,
+        "3.0": 13,
+        "4.0": 6
+      },
+      "total_strict_wins": 184,
+      "best_gamma": 0.5,
+      "H12.4_n_pareto": 13
+    },
+    {
+      "group": "C E5 口径 18",
+      "kind": "E12",
+      "dir": "docs-4v4/results-v2/hrrn-gamma-e5-18",
+      "n_realizations": 18,
+      "n_runs": 486,
+      "calibration": "replay",
+      "capacity": 1,
+      "H12.1": true,
+      "H12.3": true,
+      "strict_wins_by_gamma": {
+        "0.0": 0,
+        "0.25": 23,
+        "0.5": 39,
+        "0.75": 37,
+        "1.0": 33,
+        "1.5": 25,
+        "2.0": 19,
+        "3.0": 14,
+        "4.0": 6
+      },
+      "total_strict_wins": 196,
+      "best_gamma": 0.5,
+      "H12.4_n_pareto": 13
+    },
+    {
+      "group": "D E5 口径 19",
+      "kind": "E12",
+      "dir": "docs-4v4/results-v2/hrrn-gamma-e5",
+      "n_realizations": 19,
+      "n_runs": 513,
+      "calibration": "replay",
+      "capacity": 1,
+      "H12.1": true,
+      "H12.3": true,
+      "strict_wins_by_gamma": {
+        "0.0": 0,
+        "0.25": 23,
+        "0.5": 40,
+        "0.75": 38,
+        "1.0": 34,
+        "1.5": 26,
+        "2.0": 19,
+        "3.0": 14,
+        "4.0": 6
+      },
+      "total_strict_wins": 200,
+      "best_gamma": 0.5,
+      "H12.4_n_pareto": 13
+    }
+  ],
+  "h13_2_values": {
+    "H11.1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "H11.2": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "H11.3": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "H11.5": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "H12.1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "H12.3": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "h13_2_passed": true
+}

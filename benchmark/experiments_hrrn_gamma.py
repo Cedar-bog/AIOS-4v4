@@ -25,14 +25,15 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from .experiments_info import _spearman
 from .experiments_rank_scale import (
     BASE_PREDICTORS,
+    DEFAULT_CALIBRATION_ROOT,
     DEFAULT_ROOTS,
     IDENTITY,
     _replay,
     _trajectory_delta,
     calibration_rows,
     discover,
+    resolve_calibration,
 )
-from .predictors import fit_calibration
 from .real_replay import build_requests, load_run, verdict
 
 DEFAULT_OUT = Path("docs-4v4/results-v2/hrrn-gamma")
@@ -78,14 +79,28 @@ def _ratios(row: Dict[str, Any], reference: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def collect(roots: Sequence[Path]) -> Dict[str, Any]:
-    realizations = discover(roots)
+def collect(
+    roots: Sequence[Path],
+    calibration_mode: str = "pool",
+    calibration_root: Path = DEFAULT_CALIBRATION_ROOT,
+    loocv_roots: Sequence[str] = (),
+    capacity_override: Optional[int] = None,
+    exclude: Sequence[str] = (),
+) -> Dict[str, Any]:
+    realizations = discover(roots, exclude)
     if not realizations:
         raise SystemExit("没有找到可用的真实运行目录")
     rows_by_realization = {
         f"{root_name}/{relative}": calibration_rows(run_dir)
         for root_name, relative, run_dir in realizations
     }
+    if calibration_mode == "replay":
+        for name in loocv_roots:
+            if name != calibration_root.name:
+                raise SystemExit(
+                    f"--loocv-roots {name} 只能用于 --calibration-root 自身所在的 root，"
+                    f"当前 calibration root 是 {calibration_root.name}"
+                )
 
     runs: List[Dict[str, Any]] = []
     references: List[Dict[str, Any]] = []
@@ -95,14 +110,11 @@ def collect(roots: Sequence[Path]) -> Dict[str, Any]:
         label = f"{root_name}/{relative}"
         run = load_run(run_dir, label)
         requests = build_requests(run)
-        capacity = run.capacity
-        pool = [
-            row
-            for other, items in rows_by_realization.items()
-            if other != label and other.split("/", 1)[0] == root_name
-            for row in items
-        ]
-        calibration = fit_calibration(pool) if pool else fit_calibration(rows_by_realization[label])
+        capacity = capacity_override if capacity_override else run.capacity
+        calibration = resolve_calibration(
+            label, root_name, rows_by_realization, calibration_mode,
+            calibration_root, loocv_roots,
+        )
 
         for mode in BASE_PREDICTORS:
             fifo_starts, fifo_ends, fifo_metrics, _ = _replay(
@@ -174,6 +186,12 @@ def collect(roots: Sequence[Path]) -> Dict[str, Any]:
         "runs": runs,
         "references": references,
         "gamma_zero_vs_fifo": gamma_zero_vs_fifo,
+        "calibration": {
+            "mode": calibration_mode,
+            "root": calibration_root.as_posix(),
+            "loocv_roots": list(loocv_roots),
+        },
+        "capacity": capacity_override if capacity_override else "source",
     }
 
 
@@ -319,11 +337,30 @@ def analyze(payload: Dict[str, Any]) -> Dict[str, Any]:
 
 def render(payload: Dict[str, Any], result: Dict[str, Any]) -> str:
     h1, h2, h3, h4 = result["H12.1"], result["H12.2"], result["H12.3"], result["H12.4"]
+    cal = payload.get("calibration", {})
+    if cal.get("mode") == "replay":
+        loocv = cal.get("loocv_roots") or []
+        cal_line = (
+            f"标定口径：replay（逐位沿用 E5/E6/E7 重放的 `real_replay.calibration_for`，"
+            f"标定根 `{cal.get('root')}`"
+            + (f"；loocv root：{', '.join(loocv)}" if loocv else "；全部 root 用 frozen")
+            + "）。"
+        )
+    else:
+        cal_line = "标定口径：pool（同 root 内留一实现）。"
+    cap = payload.get("capacity", "source")
+    cap_line = (
+        "重放容量：各实现自身的实测并发上限（E11/E12 原口径）。"
+        if cap == "source"
+        else f"重放容量：C={cap}（覆盖源容量，与 E5/E7 重放同口径）。"
+    )
     lines = [
         "# E12 判据形状旋钮 γ",
         "",
         f"离线、确定性重放。{result['n_realizations']} 个实现 × {len(BASE_PREDICTORS)} 个基线估计器 "
         f"× {len(GAMMAS)} 个 γ，共 {result['n_runs']} 次重放；参考为同实现的 `fifo` 与同估计器的 `shortest`。",
+        cal_line,
+        cap_line,
         "",
         "## H12.1 γ=0 等价 FIFO（验证性）",
         "",
@@ -382,9 +419,29 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--roots", nargs="*", type=Path, default=DEFAULT_ROOTS)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument(
+        "--calibration-mode", choices=["pool", "replay"], default="pool",
+        help="pool：同 root 内留一实现（E11/E12 原口径）；replay：逐位沿用 E5/E6/E7 重放的标定",
+    )
+    parser.add_argument("--calibration-root", type=Path, default=DEFAULT_CALIBRATION_ROOT)
+    parser.add_argument(
+        "--loocv-roots", nargs="*", default=[],
+        help="replay 口径下走 loocv 的 root，必须等于 --calibration-root 所在的 root",
+    )
+    parser.add_argument(
+        "--capacity", type=int, default=None,
+        help="覆盖重放容量；默认用各实现自身的实测并发上限（E11/E12 原口径）",
+    )
+    parser.add_argument(
+        "--exclude", nargs="*", default=[],
+        help="排除的实现标签（root/相对路径），用于复现某个历史实现集合",
+    )
     args = parser.parse_args(argv)
 
-    payload = collect(args.roots)
+    payload = collect(
+        args.roots, args.calibration_mode, args.calibration_root, args.loocv_roots,
+        args.capacity, args.exclude,
+    )
     result = analyze(payload)
     args.out.mkdir(parents=True, exist_ok=True)
     _write_csv(args.out / "gamma_runs.csv", RUN_FIELDNAMES, payload["runs"])
@@ -392,6 +449,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     (args.out / "gamma_summary.json").write_text(
         json.dumps(
             {"summary": result, "realizations": payload["realizations"],
+             "calibration": payload["calibration"], "capacity": payload["capacity"],
              "gamma_zero_vs_fifo": payload["gamma_zero_vs_fifo"]},
             ensure_ascii=False,
             indent=2,
@@ -401,7 +459,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     (args.out / "gamma_report.md").write_text(render(payload, result), encoding="utf-8")
     print(
-        f"[hrrn-gamma] {result['n_runs']} runs / {result['n_realizations']} realizations -> {args.out}"
+        f"[hrrn-gamma] {result['n_runs']} runs / {result['n_realizations']} realizations "
+        f"/ calibration={args.calibration_mode} / capacity={payload['capacity']} -> {args.out}"
     )
     return 0
 

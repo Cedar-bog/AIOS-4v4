@@ -1,0 +1,641 @@
+{
+  "calibration": {
+    "samples": 200,
+    "slope": -1.6179,
+    "intercepts": {
+      "32": 1396.1,
+      "128": 1892.5,
+      "2048": 10506.2
+    },
+    "bucket_of_flat_1600": 2048
+  },
+  "roots": {
+    "v3": {
+      "runs": {
+        "seed0/fifo": {
+          "label": "fifo",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 500.0,
+            "max": 10158.4,
+            "range": 9658.4,
+            "class_mean": {
+              "long": 7760.0,
+              "medium": 7758.4,
+              "short": 8347.9
+            }
+          },
+          "service": {
+            "mean": 7652.7,
+            "class_mean": {
+              "long": 10035.7,
+              "medium": 1070.3,
+              "short": 807.2
+            }
+          },
+          "spearman_pred_vs_service": -0.0539,
+          "mae_over_service": 0.4693,
+          "utilization": {
+            "requests": 80,
+            "span_s": 612.5,
+            "busy_s": 612.218,
+            "rho": 0.9995,
+            "mean_service_ms": 7652.7,
+            "arrival_rate_per_s": 0.1306
+          }
+        },
+        "seed0/hrrn_calibrated": {
+          "label": "hrrn_calibrated",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 515.6,
+            "max": 10726.4,
+            "range": 10210.8,
+            "class_mean": {
+              "long": 9718.3,
+              "medium": 1147.0,
+              "short": 913.7
+            }
+          },
+          "service": {
+            "mean": 7462.9,
+            "class_mean": {
+              "long": 9775.2,
+              "medium": 981.9,
+              "short": 946.0
+            }
+          },
+          "spearman_pred_vs_service": 0.6644,
+          "mae_over_service": 0.1177,
+          "utilization": {
+            "requests": 80,
+            "span_s": 597.625,
+            "busy_s": 597.031,
+            "rho": 0.999,
+            "mean_service_ms": 7462.9,
+            "arrival_rate_per_s": 0.1339
+          },
+          "prior": {
+            "min": 515.6,
+            "max": 10308.8,
+            "range": 9793.2,
+            "class_mean": {
+              "long": 9872.8,
+              "medium": 1212.4,
+              "short": 932.9
+            },
+            "visible_tokens_min": 116,
+            "visible_tokens_max": 1222
+          },
+          "shrinkage": {
+            "n_aligned": 80,
+            "n_prior_equals_observed": 0,
+            "mean_abs_delta_ms": 309.7,
+            "max_abs_delta_ms": 893.9
+          }
+        },
+        "seed0/hrrn_sliding": {
+          "label": "hrrn_sliding",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 500.0,
+            "max": 11546.0,
+            "range": 11046.0,
+            "class_mean": {
+              "long": 10134.5,
+              "medium": 3355.8,
+              "short": 2842.9
+            }
+          },
+          "service": {
+            "mean": 7850.6,
+            "class_mean": {
+              "long": 10278.9,
+              "medium": 1147.1,
+              "short": 869.6
+            }
+          },
+          "spearman_pred_vs_service": 0.571,
+          "mae_over_service": 0.1967,
+          "utilization": {
+            "requests": 80,
+            "span_s": 628.281,
+            "busy_s": 628.047,
+            "rho": 0.9996,
+            "mean_service_ms": 7850.6,
+            "arrival_rate_per_s": 0.1273
+          }
+        },
+        "seed0/shortest_calibrated": {
+          "label": "shortest_calibrated",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 515.6,
+            "max": 10270.4,
+            "range": 9754.8,
+            "class_mean": {
+              "long": 9868.0,
+              "medium": 1152.3,
+              "short": 917.4
+            }
+          },
+          "service": {
+            "mean": 7578.0,
+            "class_mean": {
+              "long": 9948.4,
+              "medium": 993.5,
+              "short": 817.8
+            }
+          },
+          "spearman_pred_vs_service": 0.5935,
+          "mae_over_service": 0.114,
+          "utilization": {
+            "requests": 80,
+            "span_s": 606.485,
+            "busy_s": 606.238,
+            "rho": 0.9996,
+            "mean_service_ms": 7578.0,
+            "arrival_rate_per_s": 0.1319
+          }
+        },
+        "seed1/fifo": {
+          "label": "fifo",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 500.0,
+            "max": 10438.0,
+            "range": 9938.0,
+            "class_mean": {
+              "long": 6876.3,
+              "medium": 6960.0,
+              "short": 7221.8
+            }
+          },
+          "service": {
+            "mean": 6732.6,
+            "class_mean": {
+              "long": 9844.4,
+              "medium": 1012.1,
+              "short": 863.5
+            }
+          },
+          "spearman_pred_vs_service": -0.1725,
+          "mae_over_service": 0.6141,
+          "utilization": {
+            "requests": 80,
+            "span_s": 564.375,
+            "busy_s": 538.612,
+            "rho": 0.9544,
+            "mean_service_ms": 6732.6,
+            "arrival_rate_per_s": 0.1417
+          }
+        },
+        "seed1/hrrn_calibrated": {
+          "label": "hrrn_calibrated",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 358.4,
+            "max": 10966.6,
+            "range": 10608.2,
+            "class_mean": {
+              "long": 9998.1,
+              "medium": 1196.4,
+              "short": 842.0
+            }
+          },
+          "service": {
+            "mean": 6688.3,
+            "class_mean": {
+              "long": 9817.6,
+              "medium": 952.2,
+              "short": 760.0
+            }
+          },
+          "spearman_pred_vs_service": 0.7215,
+          "mae_over_service": 0.1151,
+          "utilization": {
+            "requests": 80,
+            "span_s": 557.765,
+            "busy_s": 535.062,
+            "rho": 0.9593,
+            "mean_service_ms": 6688.3,
+            "arrival_rate_per_s": 0.1434
+          },
+          "prior": {
+            "min": 241.0,
+            "max": 10308.8,
+            "range": 10067.9,
+            "class_mean": {
+              "long": 9842.6,
+              "medium": 1295.6,
+              "short": 909.3
+            },
+            "visible_tokens_min": 116,
+            "visible_tokens_max": 1222
+          },
+          "shrinkage": {
+            "n_aligned": 80,
+            "n_prior_equals_observed": 0,
+            "mean_abs_delta_ms": 157.6,
+            "max_abs_delta_ms": 876.2
+          }
+        },
+        "seed1/hrrn_sliding": {
+          "label": "hrrn_sliding",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 500.0,
+            "max": 11938.0,
+            "range": 11438.0,
+            "class_mean": {
+              "long": 9735.2,
+              "medium": 2522.0,
+              "short": 2683.3
+            }
+          },
+          "service": {
+            "mean": 6718.6,
+            "class_mean": {
+              "long": 9802.6,
+              "medium": 972.4,
+              "short": 1019.9
+            }
+          },
+          "spearman_pred_vs_service": 0.6144,
+          "mae_over_service": 0.2491,
+          "utilization": {
+            "requests": 80,
+            "span_s": 564.828,
+            "busy_s": 537.485,
+            "rho": 0.9516,
+            "mean_service_ms": 6718.6,
+            "arrival_rate_per_s": 0.1416
+          }
+        },
+        "seed1/shortest_calibrated": {
+          "label": "shortest_calibrated",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 374.0,
+            "max": 10862.9,
+            "range": 10488.9,
+            "class_mean": {
+              "long": 9965.9,
+              "medium": 1180.3,
+              "short": 849.4
+            }
+          },
+          "service": {
+            "mean": 6842.2,
+            "class_mean": {
+              "long": 10054.8,
+              "medium": 918.9,
+              "short": 809.5
+            }
+          },
+          "spearman_pred_vs_service": 0.7479,
+          "mae_over_service": 0.1183,
+          "utilization": {
+            "requests": 80,
+            "span_s": 569.891,
+            "busy_s": 547.373,
+            "rho": 0.9605,
+            "mean_service_ms": 6842.2,
+            "arrival_rate_per_s": 0.1404
+          }
+        }
+      },
+      "scenario_identical_across_labels": {
+        "seed0": true,
+        "seed1": true
+      }
+    },
+    "v7": {
+      "runs": {
+        "seed0/fifo": {
+          "label": "fifo",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 500.0,
+            "max": 11851.5,
+            "range": 11351.5,
+            "class_mean": {
+              "long": 7644.4,
+              "medium": 7473.4,
+              "short": 8007.6
+            }
+          },
+          "service": {
+            "mean": 7395.1,
+            "class_mean": {
+              "long": 9712.1,
+              "medium": 933.6,
+              "short": 821.2
+            }
+          },
+          "spearman_pred_vs_service": -0.1846,
+          "mae_over_service": 0.4933,
+          "utilization": {
+            "requests": 80,
+            "span_s": 591.875,
+            "busy_s": 591.608,
+            "rho": 0.9995,
+            "mean_service_ms": 7395.1,
+            "arrival_rate_per_s": 0.1352
+          }
+        },
+        "seed0/hrrn_calibrated": {
+          "label": "hrrn_calibrated",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 7256.4,
+            "max": 10339.8,
+            "range": 3083.4,
+            "class_mean": {
+              "long": 8169.2,
+              "medium": 8368.6,
+              "short": 8484.5
+            }
+          },
+          "service": {
+            "mean": 7281.3,
+            "class_mean": {
+              "long": 9571.6,
+              "medium": 931.1,
+              "short": 734.3
+            }
+          },
+          "spearman_pred_vs_service": -0.0305,
+          "mae_over_service": 0.442,
+          "utilization": {
+            "requests": 80,
+            "span_s": 582.797,
+            "busy_s": 582.504,
+            "rho": 0.9995,
+            "mean_service_ms": 7281.3,
+            "arrival_rate_per_s": 0.1373
+          },
+          "prior": {
+            "min": 8529.1,
+            "max": 10318.5,
+            "range": 1789.4,
+            "class_mean": {
+              "long": 9872.8,
+              "medium": 9826.2,
+              "short": 10043.0
+            },
+            "visible_tokens_min": 116,
+            "visible_tokens_max": 1222
+          },
+          "shrinkage": {
+            "n_aligned": 80,
+            "n_prior_equals_observed": 0,
+            "mean_abs_delta_ms": 1731.6,
+            "max_abs_delta_ms": 2785.5
+          }
+        },
+        "seed0/hrrn_sliding": {
+          "label": "hrrn_sliding",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 500.0,
+            "max": 10672.0,
+            "range": 10172.0,
+            "class_mean": {
+              "long": 7167.9,
+              "medium": 7684.1,
+              "short": 7773.9
+            }
+          },
+          "service": {
+            "mean": 7181.3,
+            "class_mean": {
+              "long": 9432.0,
+              "medium": 939.9,
+              "short": 748.2
+            }
+          },
+          "spearman_pred_vs_service": -0.2762,
+          "mae_over_service": 0.4956,
+          "utilization": {
+            "requests": 80,
+            "span_s": 577.515,
+            "busy_s": 574.501,
+            "rho": 0.9948,
+            "mean_service_ms": 7181.3,
+            "arrival_rate_per_s": 0.1385
+          }
+        },
+        "seed1/fifo": {
+          "label": "fifo",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 500.0,
+            "max": 10203.0,
+            "range": 9703.0,
+            "class_mean": {
+              "long": 6594.3,
+              "medium": 6624.3,
+              "short": 6922.0
+            }
+          },
+          "service": {
+            "mean": 6474.0,
+            "class_mean": {
+              "long": 9501.8,
+              "medium": 949.4,
+              "short": 698.8
+            }
+          },
+          "spearman_pred_vs_service": -0.1419,
+          "mae_over_service": 0.6185,
+          "utilization": {
+            "requests": 80,
+            "span_s": 561.11,
+            "busy_s": 517.922,
+            "rho": 0.923,
+            "mean_service_ms": 6474.0,
+            "arrival_rate_per_s": 0.1426
+          }
+        },
+        "seed1/hrrn_calibrated": {
+          "label": "hrrn_calibrated",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 5904.0,
+            "max": 10319.6,
+            "range": 4415.5,
+            "class_mean": {
+              "long": 7710.4,
+              "medium": 7740.9,
+              "short": 7898.7
+            }
+          },
+          "service": {
+            "mean": 6616.0,
+            "class_mean": {
+              "long": 9511.2,
+              "medium": 1447.5,
+              "short": 917.5
+            }
+          },
+          "spearman_pred_vs_service": -0.0393,
+          "mae_over_service": 0.555,
+          "utilization": {
+            "requests": 80,
+            "span_s": 564.078,
+            "busy_s": 529.281,
+            "rho": 0.9383,
+            "mean_service_ms": 6616.0,
+            "arrival_rate_per_s": 0.1418
+          },
+          "prior": {
+            "min": 8529.1,
+            "max": 10318.5,
+            "range": 1789.4,
+            "class_mean": {
+              "long": 9842.6,
+              "medium": 9909.3,
+              "short": 10019.4
+            },
+            "visible_tokens_min": 116,
+            "visible_tokens_max": 1222
+          },
+          "shrinkage": {
+            "n_aligned": 80,
+            "n_prior_equals_observed": 0,
+            "mean_abs_delta_ms": 2143.0,
+            "max_abs_delta_ms": 4356.2
+          }
+        },
+        "seed1/hrrn_sliding": {
+          "label": "hrrn_sliding",
+          "n_requests": 80,
+          "observed_predicted": {
+            "min": 500.0,
+            "max": 11203.5,
+            "range": 10703.5,
+            "class_mean": {
+              "long": 6531.4,
+              "medium": 6892.2,
+              "short": 6967.1
+            }
+          },
+          "service": {
+            "mean": 6663.5,
+            "class_mean": {
+              "long": 9722.4,
+              "medium": 1011.0,
+              "short": 938.9
+            }
+          },
+          "spearman_pred_vs_service": -0.1044,
+          "mae_over_service": 0.6366,
+          "utilization": {
+            "requests": 80,
+            "span_s": 570.703,
+            "busy_s": 533.078,
+            "rho": 0.9341,
+            "mean_service_ms": 6663.5,
+            "arrival_rate_per_s": 0.1402
+          }
+        }
+      },
+      "scenario_identical_across_labels": {
+        "seed0": true,
+        "seed1": true
+      }
+    }
+  },
+  "h7_6_prereg_check": {
+    "v3": [
+      {
+        "field": "min",
+        "prereg": 515.6,
+        "recomputed": 515.6,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "max",
+        "prereg": 10308.8,
+        "recomputed": 10308.8,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "range",
+        "prereg": 9793.2,
+        "recomputed": 9793.2,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "class_mean.long",
+        "prereg": 9872.8,
+        "recomputed": 9872.8,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "class_mean.medium",
+        "prereg": 1212.4,
+        "recomputed": 1212.4,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "class_mean.short",
+        "prereg": 932.9,
+        "recomputed": 932.9,
+        "delta": 0.0,
+        "passed": true
+      }
+    ],
+    "v7": [
+      {
+        "field": "min",
+        "prereg": 8529.1,
+        "recomputed": 8529.1,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "max",
+        "prereg": 10318.5,
+        "recomputed": 10318.5,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "range",
+        "prereg": 1789.4,
+        "recomputed": 1789.4,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "class_mean.long",
+        "prereg": 9872.8,
+        "recomputed": 9872.8,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "class_mean.medium",
+        "prereg": 9826.2,
+        "recomputed": 9826.2,
+        "delta": 0.0,
+        "passed": true
+      },
+      {
+        "field": "class_mean.short",
+        "prereg": 10043.0,
+        "recomputed": 10043.0,
+        "delta": 0.0,
+        "passed": true
+      }
+    ]
+  },
+  "h7_6_reproduced": true
+}

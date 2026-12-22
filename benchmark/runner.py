@@ -211,7 +211,11 @@ def run_once(
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    sink = JsonlSink(str(out_dir / "events.jsonl"))
+    sink: Any = JsonlSink(str(out_dir / "events.jsonl"))
+    if os.environ.get("BENCH_HIRES") == "1":
+        from .hires import HighResSink
+
+        sink = HighResSink(sink)
     probe.set_sink(sink)
 
     scheduler: Optional[Any] = None

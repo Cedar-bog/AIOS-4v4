@@ -4,6 +4,8 @@
 
 本文是《实验报告.md》的补充。那篇报告的全部结论基于模拟后端；本文用真实 API 重做核心对照，回答三个问题：真实服务波动下，及时返回和持续补位是否仍然成立；真实负载下耗时估计是否变准，响应比选择是否因此有效。两组结论分开陈述，不互相替换。
 
+> **后续说明（2026-12-22 起）。** 本文记录的是最早的智谱 GLM 端点实验（2026-12-06，分支 `exp/real-*`），**不是**当前报告采用的那批真实数据。后续的 DeepSeek 端点实验（v2 五个条件、v3 跨总体、v7 档位消融）及其结论在《最终报告.md》的 5.6 / 5.7 / 5.12，结果在 `docs-4v4/results-v2/real*/`，复现命令在《最终报告.md》附录 A。两批数据的端点、并发上限、时间尺度都不同，**数字不可互相引用**；本文保留作审计留档，只有一处方法学结论被后续沿用并加强：真实 API 的**未配对现场比值不可引用**，因果结论必须来自同一份服务实现内的配对重放（见本文第十节）。
+
 ## 一、环境
 
 | 项目 | 取值 |
@@ -254,3 +256,21 @@ Q1 换成 `wt-real-baseline` / `wt-real-notify`，不传 `--max-concurrency`。Q
 图表：`python -m benchmark.plot --results results --out results/figures_real --experiments <实验目录名,逗号分隔>`。
 
 原始数据在 `results/real_*/`（gitignore，未入库）：每轮的 `events.jsonl`、`run_meta.json`，合并后的 `requests.csv`、`summary.json`、`comparison.json`、`status_codes.csv`。每个数字都可以从 `events.jsonl` 的事件时间戳重算。
+
+## 十、后续：DeepSeek 端点上的 v2 / v3 / v7（2026-12-22 起）
+
+本文之后，真实 API 实验换到蚂蚁数科 MaaS 端点（`https://maas-api.antdigital.com/v1`，模型 `deepseek-v4.1-flash-1214`，密钥只放在 `.env` 的 `DEEPSEEK_API_KEY`，从不写入代码、结果或日志），并改了方法学。三批数据的定位：
+
+| 批次 | 设计 | 结果目录 | 报告章节 |
+| --- | --- | --- | --- |
+| v2 | 5 个条件（`overload_policies/*`、`steady_mechanism/*`），0.15 req/s、长请求占比 0.75、条件间 65 s 冷却 | `docs-4v4/results-v2/real/` | 5.6 |
+| v3 | 2 种子 × 4 条件，跨总体检验（标定用 v2 的 200 条冻结观测） | `real-v3/`、`real-replay-v3/` | 5.7 |
+| v7 | 2 种子 × 3 条件，只把 `max_tokens` 抹成常数 1600（档位消融） | `real-v7/`、`real-replay-v7/` | 5.12 |
+
+与本文（GLM）相比有三处方法学改动，都写在《最终报告.md》里：
+
+1. **并发上限钉在 1**（v2/v3/v7 全部 `max_concurrency=1`），因为端点限流把可达到达率压到 0.15 req/s；因此全部真实结论落在 ρ > 1 的过载串行区间，不能与本文的 C=4 对照混用。
+2. **未配对现场比值不再用于因果判断**：同一场景的 4 份独立真实实现里，`fifo` 的重放响应均值极差占均值 42.1%，足以翻转结论方向。所有因果结论改用**同一份服务实现内的配对重放**（`benchmark/real_replay.py`，`--calibration-mode frozen --calibration-root docs-4v4/results-v2/real`）。本文第五节 Q3 的现场比值同样含这份实现噪声，只作方向性记录。
+3. **结论的可复现性由"独立核验"保证**：`benchmark/real_v7_verify.py` 不信任运行器自报的 verification 块，从 `events.jsonl` 的原始时间戳独立重建六段时长并与 `requests.csv`/`summary.json`/`compact.json` 三处比对（6 运行 × 18 项，0 项未通过）。
+
+两批数字**不可互相引用**：端点、模型、并发上限、时间尺度与限流行为都不同。本文保留作审计留档。

@@ -274,7 +274,7 @@ def run_once(
         "cold_start_ms": cold_start_ms,
         "predictor_window": predictor_window,
         "request_timeout": request_timeout,
-        "model_name": model_name,
+        "model_name": llm.llm_configs[0].name if getattr(llm, "llm_configs", None) else model_name,
         "llm": llm.describe() if hasattr(llm, "describe") else {"backend": "mock", "model": model_name},
         "temperature": temperature,
         "git_head": _git_head(),

@@ -35,6 +35,8 @@ METRIC_NAMES = [
     "slowdown",
     "pred_error_ms",
     "pred_abs_error_ms",
+    "pred_error_measured_ms",
+    "pred_abs_error_measured_ms",
 ]
 
 

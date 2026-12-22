@@ -24,6 +24,15 @@ AIOS is the AI Agent Operating System, which embeds large language model (LLM) i
 | `docs-4v4/真实API补充实验.md` | 真实 API 补充实验记录（含历史 GLM 数据不可与 DeepSeek 数据混用的说明） |
 | `docs-4v4/results-v2/AUDIT_v2.md` | 审计记录：核验、失败尝试、敏感性分析与负面结果 |
 | `docs-4v4/results-v2/PREREG_v2.md` | 预注册：每个实验的假设、判定标准与运行时机 |
+| `docs-4v4/results-v2/dispatch-reconstruction/` | 补充诊断 F：重建派发时刻口径（口径 R）与真实事件时间戳（口径 T）的逐运行对比 |
+
+> **已作废 / 需更正的指标列。** `results-v2/aging/`（E3）与 `results-v2/aging-repeat/`（E3b）归档中的
+> `overtake_pairs` / `overtaken_requests` / `max_overtaken` 三列由有缺陷的派发时刻重建产生，已整体作废；
+> `real-replay*/replay_fidelity.csv` 的 `measured_overtake_pairs` 只有 `real/steady_mechanism/batched`
+> 一行需要更正（归档 3 → 口径 T 下 0）。其余指标与保真度结论不受影响，详见报告 5.22 / 5.23。
+> 引用过这三列的聚合已按剔除后口径重算（补充诊断 A / G / H）：`aging-repeat/identity_noise_no_overtake.*`、
+> `aging-repeat/rejudge_no_overtake.*` 与 `aging/identity_diff_no_overtake.*`；原归档保留未改，
+> 计数与判定一律以剔除后为准（判定类别均未变化），详见报告 5.24 与 `AUDIT_v2.md` §Y8。
 
 真实 API 实验从环境变量 `DEEPSEEK_API_KEY`（或仓库根目录的 `.env`）读取密钥；`.env` 已被 `.gitignore` 排除，仓库中不含任何凭据。
 

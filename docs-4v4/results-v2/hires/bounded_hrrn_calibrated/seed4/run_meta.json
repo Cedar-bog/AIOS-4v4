@@ -1,0 +1,41 @@
+{
+  "events": "docs-4v4\\results-v2\\hires\\bounded_hrrn_calibrated\\seed4\\events.jsonl",
+  "event_count": 2340,
+  "batch_interval": 0.1,
+  "max_concurrency": 8,
+  "scheduler_kind": "bounded",
+  "selection_policy": "hrrn",
+  "predictor_mode": "calibrated",
+  "predictor_params": {
+    "calibration": {
+      "intercepts": {
+        "512": 428.49749095493286,
+        "128": 255.8558018725495,
+        "32": 120.14795797015529
+      },
+      "slope": 0.0017058276192565985,
+      "default_intercept": 284.33849271457586,
+      "samples": 180
+    }
+  },
+  "selection_params": {},
+  "cold_start_ms": 500.0,
+  "predictor_window": 32,
+  "request_timeout": null,
+  "model_name": "mock-model",
+  "llm": {
+    "backend": "mock",
+    "model": "mock-model"
+  },
+  "temperature": null,
+  "git_head": "10e80ca",
+  "started_wall": 1797962442.0162344,
+  "summary": {
+    "tasks": 180,
+    "requests": 180,
+    "delivered": 180,
+    "failed": 0,
+    "wall_ms": 7186.999999998079
+  },
+  "error": null
+}

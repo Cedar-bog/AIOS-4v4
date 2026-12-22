@@ -25,6 +25,7 @@ benchmark/
   real_replay.py / real_replay_mask.py / real_estimator_check.py   真实 API 离线重放与消融
   real_v3_report.py / real_v7_report.py                            真实 API 报告与假设检验
   clock_audit.py    打点时钟分辨率与量化伪影审计
+  hires.py / experiments_hires.py / experiments_isolation.py / paired_clock.py   双时钟高分辨率量测（E8 / E8b / E8c）
   plot.py / plot_v2.py / report_tables_v2.py / report_latex.py / report_docx.py   图表与报告
   configs/          场景配置
 ```
@@ -321,6 +322,40 @@ python -m benchmark.clock_audit \
 ```
 
 结论与处置见 `docs-4v4/results-v2/AUDIT_v2.md` §J。`trace_replay.py` 是纯离散事件仿真，不使用该时钟，不受影响。
+
+### 双时钟高分辨率量测（E8）
+
+`benchmark/hires.py` 的 `HighResSink` 包住 `JsonlSink`，在每条事件写入前补一个
+`ts_hr = time.perf_counter()`（QueryPerformanceCounter，1e-07 s）。**不改动 `aios/utils/probe.py`**，
+开关是环境变量 `BENCH_HIRES=1`，默认关闭，所以已归档结果与在跑的真实 API 运行逐位不变。
+
+两个时钟**纪元不同**：`ts_hr − ts` 的最小值实测 20.1219 ms 是纪元差，不是仪器延迟；段的差值
+两端带同一个偏移，因此无偏，只有 `ts_hr − ts` 的**宽度**才反映节拍相位与仪器抖动。
+
+```bash
+python -m benchmark.experiments_hires        # E8 ：5 变体 × 5 种子，每次独立子进程
+python -m benchmark.experiments_isolation    # E8b：进程隔离 + 同种子 3 次重复（60 次运行）
+python -m benchmark.experiments_isolation --aggregate-only  # 只重算汇总（含 E8b_post_hoc）
+python -m benchmark.paired_clock --repeats 10  # E8c：成对读钟分布补测（需安静窗口，不与其他实验并行）
+BENCH_HIRES=1 python -m benchmark.hires --variant bounded_fifo --seed 0 --out docs-4v4/results-v2/hires-smoke
+```
+
+E8 的实测值（合成稳态、900 请求/变体）：入队 0.085–0.106 ms、通知 0.127–0.147 ms、
+线程唤醒 0.11–0.24 ms、有界持续补位分发 0.88–0.94 ms、固定分批分发 1.96 ms（P95 16.3 ms），
+`original` 的组屏障等待 719.3 ms；被 ms 口径掩盖的"入队+通知+唤醒"合计中位 0.34–0.39 ms。
+这些量比策略效应小两个数量级，只能用于"开销量级"与"测量口径"两类陈述。
+
+E8b（60 次运行、0 次失败、关闭 `BENCH_HIRES`）测的是**可复现性**：把每格的 4 次运行
+（E8b 3 次 + E1 1 次）合并后，极差占均值的比例在有上限的 `batched` / `bounded_fifo` 上最大
+6.4% / 2.5%，在无上限的 `original` / `notify` 上达 48.0% / 44.1%。仪器偏差（H8.12 ≤4.09%）、
+进程状态累积与后端变慢（`service_ms_mean` 偏差 ≤0.9%）三种解释均被排除，因此凡以无上限
+变体为分母的百分比都带 ±5–18 pp 的不确定性。E8b 的数据**不得**用于改写 E1/E2/E3 的策略比较
+（预注册规则，未因结果调整）。
+
+E8c（10 次 × 2.0 s、51,039,566 次成对读钟）给出格点模型的实测形状：`(b − a) − min` 的
+P50 8.60–8.95、P95 15.59–15.80、P99 16.42–16.62、极差 17.40–17.94 ms，比纯单节拍均匀分布
+一致偏高 0.8–1.0 ms，所以"一个节拍"应读作"一个节拍 + 约 0.9 ms 系统分量 + 尾部到约 2.3 ms"。
+假设、判据与失败项见 `PREREG_v2.md` §E8/§E8b/§E8c 与 `AUDIT_v2.md` §K。
 
 ## 真实后端
 

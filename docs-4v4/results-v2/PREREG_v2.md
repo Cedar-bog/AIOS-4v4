@@ -1611,3 +1611,112 @@ D = analytic 均值比，则
 
 **实现范围的补充。** `CountingPredictor` 只覆盖 `predict()` 的计数，不改变返回值；自检已验证
 同一批 20 个样本下 `CountingPredictor` 与 `DurationPredictor` 的预测值逐位相同。
+
+### E18 估计器超参数扫描与离线校准先验（预注册；写于实现之前，未运行、未读取任何结果）
+
+**动机。** E15 的分解给出：在 `azure_code` 上，份额随 ρ 下降**全部来自估计器实现**
+（`share_info` 0.9910 → 0.9932 微升，`share_impl` 0.5883 → 0.4411）。这留下一个直接的问题：
+**这部分实现损失能不能靠把估计器调好拿回来？** E15 只用了 `DurationPredictor` 的默认超参
+（`token_bucket=256`、`window=32`、`cold_start_ms=500.0`）和一个不可部署的解析上界，
+没有回答"默认超参是否是一个好的选择"。E18 用一次**选择集 / 验证集分离**的扫描回答它，
+并附带一个离线校准先验的诊断臂。
+
+**设计。** 场景、档位语义、份额口径全部复用 E14/E15（`make_scenario`、`with_mode` 的 `tiered`、
+以 `fifo` 归一的逐种子比值、均值之比、分母 ≤ 0 记 null）。**只在预测器这一维变化，模式固定为
+`tiered`。** 规模沿用 E14/E15：2 trace × 4 ρ × 10 seed = 80 场景、每场景 500 请求、capacity 4。
+
+**配置（19 个，顺序即并列时的裁决顺序，不偏向默认配置）。**
+
+1. `DurationPredictor` 网格（15 个）：`token_bucket ∈ {64,128,256,512,1024}` × `window ∈ {8,32,128}`，
+   `cold_start_ms` 固定 500.0、`model_name` 固定 `default`。默认配置 `(256,32)` 在网格内，
+   记为 `dur_b256_w32`。ID 形如 `dur_b{bucket}_w{window}`，按 bucket 升序、window 升序排列。
+2. `CalibratedPredictor` 校准臂（3 个）：`(token_bucket=256, window=32)`，
+   `prior_strength ∈ {0.0, 4.0, 16.0}`，ID 形如 `calib_ps{strength}`，按 strength 升序。
+3. 错配臂（1 个）：与校准臂完全相同的拟合流程，但校准数据用**输出系数 ×1.25** 的代价模型生成，
+   `prior_strength=4.0`，ID `miscalib_ps4`。
+4. 参照：`ref_flat`（`flat` 模式 + 默认预测器，每个策略一次）、`ref_fifo`、`ref_oracle`
+   （与档位无关，各一次）。
+
+**策略。** `shortest` 用于选择与验证；`hrrn` **只作为报告，不参与选择、不参与任何判据**。
+这一条是为了避免"在两个策略上挑一个好看的"，代价是 E18 的结论只覆盖 `shortest`。
+
+**份额口径。** 对每个 (trace, ρ, policy, config)：以同一 (trace, ρ, seed) 的 `fifo`
+`mean_response_s` 归一得到逐种子比值，`share = (mean(ref_flat) − mean(config)) /
+(mean(ref_flat) − mean(ref_oracle))`，分母 ≤ 0 记 null。`ref_flat` 按策略取同一策略的 flat 行，
+`ref_oracle` 取 `oracle_shortest` 行（与策略无关）。这与 E15 的 `share_tiered` 是同一个定义，
+校验 2 会逐格验证。
+
+**离线校准（仅用于校准臂与错配臂）。**
+
+- **池。** 对每条 trace，取"被实验采样过的行"的补集。采样索引按 `random.Random(seed)
+  .sample(range(n), 500)` 重建（校验 3 证明它与 `make_scenario` 的实际采样逐位一致）。
+  若 trace 存在重复的 (context, output) 元组，则额外把**值**出现在采样并集中的行也一并排除
+  （保守超集），并报告重复行数与被额外排除的行数。
+- **校准数据。** 用与 `make_scenario` 同构的生成式在池上生成"历史服务时间"：
+  `rng = random.Random(校准种子)`；`order = rng.sample(pool, len(pool))`；逐行
+  `service_ms = (20.0 + 0.02·context + c_out·output) · lognormvariate(0.0, 0.15)`，
+  同形臂 `c_out = 5.0`，错配臂 `c_out = 6.25`。校准种子固定为 `{"azure_code.csv": 1000,
+  "azure_conv.csv": 1001}`，**不在实验种子 0..9 之内**。
+- **拟合。** 以**声明档位**（`ceil_pow2(output)`，即部署时预测器看得到的量）为分类变量、
+  `context` 为共享斜率，对 `service_ms` 做最小二乘：`service_ms ≈ a[档位] + b·context`。
+  `intercepts = {档位: a}`，`slope = b`，`default_intercept = mean(service_ms)`
+  （只对池里没有的档位生效）。拟合用 `numpy.linalg.lstsq`，不使用任何实验种子。
+- **诚实性约束（必须写进结论）。** 代价模型是本项目自己写的线性式，校准数据的确定性部分与它
+  同形。因此校准臂是**同形先验诊断**，不是"离线校准在生产上有效"的证据；它能回答的只是
+  "如果先验的函数形式恰好对，能拿回多少实现损失"，以及"错配 25% 输出系数后还剩多少"。
+
+**假设与判据。** 选择集 = `shortest` 在 ρ ∈ {0.65, 0.85} 的 4 个 cell；验证集 = `shortest`
+在 ρ ∈ {1.0, 1.5} 的 4 个 cell。选择指标 = 选择集 4 个 cell 的 `share` 均值（未舍入）。
+若某配置在选择集任一 cell 上 `share` 为 null，则该配置**不可选**并如实列出。比较时用
+`≥ 对方 − 1e-9`（避免逐位相同的配置因浮点噪声被判负）。
+
+- **H18.1（验证性）** 在选择集上按选择指标选出的 `cfg*`，在验证集**每一个** cell 上
+  `share(cfg*) ≥ share(默认)`。4/4 → 通过；否则不通过。
+  **预声明的退化情形：** 若 `cfg*` 就是 `dur_b256_w32`，H18.1 记为**不可判定（选中默认配置）**，
+  不记为通过，并如实报告。
+- **H18.2（探索性）** `cfg*` 的 `pred_mae_ms` 在验证集 4 个 cell 上都低于默认配置。4/4 → 通过。
+- **H18.3（探索性）** 至少存在一个校准臂配置（`calib_ps0/4/16`），在验证集 4 个 cell 上
+  `share ≥ share(默认)`。存在 → 通过。
+- **H18.4（探索性，机制）** 在选择集上，`token_bucket` 方向的 share 极差（先对每个 bucket 取
+  3 个 window 的均值，再取 5 个 bucket 之间的 max − min）大于 `window` 方向的 share 极差
+  （先对每个 window 取 5 个 bucket 的均值，再取 3 个 window 之间的 max − min）。成立 → 通过。
+  含义：键空间的粒度比滑窗长度更重要。
+- **H18.5（探索性，鲁棒性）** 错配臂 `miscalib_ps4` 在验证集 4 个 cell 上 `share ≥ share(默认)`。
+  4/4 → 通过；不通过则结论必须写"离线校准的收益依赖先验基本正确"，并给出 4 个 cell 的实际差值。
+
+**只报告、不作判据的量（预声明）。** 选择集与验证集上各配置的 share 均值；`cfg*` 的
+"赢家诅咒"幅度（选择集 share − 验证集 share，与默认配置的同一差值并列）；19 个配置的选择集
+排名与验证集排名的 Spearman；全部配置的 `hrrn` 结果；每个配置的计数器（键空间大小、键命中率、
+全局回退率、冷启动率；校准臂改报先验回退率）；拟合系数、每档位池内行数、池里缺失的档位；
+校准臂与 E15 `tiered_analytic` 的 share 差（读已归档的 `trace-tier-ceiling/summary.json`，
+该差值度量"不知道每输出 token 系数"的代价）。
+
+**校验（不通过即中止，不写出任何矩阵结果）。** 行数、格数一律以运行时日志为准，**不在文档里
+手写**（E15 两次行数笔误的教训）。
+
+1. **默认配置与 E14 逐位一致。** `ref_flat`、`dur_b256_w32`（对应 E14 的 `tiered`）、
+   `ref_fifo`、`ref_oracle` 的全部数值列与 `docs-4v4/results-v2/trace-tier/runs.csv` 逐行比对，
+   容差 1e-9。
+2. **份额口径与 E15 一致。** `dur_b256_w32` 的 share 与 E15 `summary.json` 的
+   `decomposition.rows[].share_tiered` 逐格比对（全部 trace × ρ × 策略），容差 1e-9。
+   这一条同时验证了 `fifo` 归一与 share 公式。
+3. **索引重建。** 每个 (trace, seed) 上，`random.Random(seed).sample(range(n), 500)` 得到的
+   pairs 序列与 `make_scenario` 实际返回的 (context, output) 序列逐位相同。
+4. **池与实验池不相交。** `|pool ∩ sampled_union| = 0`；报告 trace 行数、sampled_union 行数、
+   pool 行数、重复元组数、被额外排除的行数。
+5. **同形校准数据与 `make_scenario` 逐位一致。** 同一 pool、同一校准种子下，本模块生成的
+   pairs 与 `service` 与 `make_scenario(pool, 校准种子, len(pool), 1.0, 4)` 的结果逐位相同。
+6. **错配臂只差输出系数。** 同形臂与错配臂的噪声乘子序列（`service_ms / 确定性部分`）逐位相同。
+7. **拟合确定性。** 同一输入拟合两次，系数逐位相同。
+8. **预测器可见量口径。** 对每个场景的全部请求，`DurationPredictor._prompt_tokens(request)
+   == context` 且 `_max_tokens_bucket(max_new_tokens) == ceil_pow2(output)`。
+9. **配置数与运行数。** 报告 `configs` 与 `runs`（以日志为准）。
+
+**不做的事。** 不改判据、不重跑、不挑种子、不删异常；不因结果不利调整选择集/验证集划分或阈值；
+`hrrn` 不参与选择；不修改 `trace_replay.py`、`aios/scheduler/duration.py`、E14/E15 的任何代码或
+已归档产物；不把校准臂写成可部署结论。
+
+**运行时机。** E15 之后、E3 之前串行执行；纯虚拟时间模拟，不与 E3 并行。
+产物：`benchmark/experiments_estimator_sweep.py` →
+`docs-4v4/results-v2/estimator-sweep/{runs.csv,summary.json,summary.md}`，
+日志 `docs-4v4/results-v2/estimator_sweep_run.log`。

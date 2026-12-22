@@ -454,7 +454,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         "--calibration-mode", choices=["loocv", "frozen"], default="loocv",
         help="loocv：重放某条件时用其余四个条件标定；frozen：用全部五个条件标定",
     )
+    parser.add_argument(
+        "--calibration-root", type=Path, default=None,
+        help="标定观测所在目录，默认与 --root 相同；重放 real-v3/real-v7 时指向 "
+             "docs-4v4/results-v2/real（与线上运行用的是同一批冻结观测）",
+    )
     args = parser.parse_args(argv)
+    calibration_root = args.calibration_root or args.root
 
     runs = [load_run(args.root / name, name) for name in args.runs]
     groups: Dict[str, List[RealRun]] = {}
@@ -472,7 +478,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         realizations: Dict[str, Dict[str, Any]] = {}
         for run in members:
             requests = build_requests(run)
-            calibration = calibration_for(args.root, run.name, args.calibration_mode)
+            calibration = calibration_for(calibration_root, run.name, args.calibration_mode)
 
             # 保真度 1：按实测派发顺序重放；保真度 2：按原策略重放（仅 bounded 调度器）。
             measured = measured_metrics(run, requests)
@@ -695,6 +701,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "runs": args.runs,
         "capacity": args.capacity,
         "calibration_mode": args.calibration_mode,
+        "calibration_root": str(calibration_root),
         "criteria": {
             "mean_ratio_max": round(1.0 - WIN_MEAN_IMPROVEMENT, 2),
             "p95_ratio_max": WIN_P95_TOLERANCE,

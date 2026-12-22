@@ -111,7 +111,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--capacity", type=int, default=DEFAULT_CAPACITY)
     parser.add_argument("--calibration-mode", choices=["loocv", "frozen"], default="loocv")
     parser.add_argument("--e5-runs", type=Path, default=E5_RUNS)
+    parser.add_argument(
+        "--calibration-root", type=Path, default=None,
+        help="标定观测所在目录，默认与 --root 相同",
+    )
     args = parser.parse_args(argv)
+    calibration_root = args.calibration_root or args.root
 
     args.out.mkdir(parents=True, exist_ok=True)
     e5_runs = _read_e5_runs(args.e5_runs)
@@ -126,7 +131,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         requests = build_requests(run)
         masked_tier = modal_max_tokens(requests)
         masked_tier_by_run[name] = masked_tier
-        calibration = calibration_for(args.root, run.name, args.calibration_mode)
+        calibration = calibration_for(calibration_root, run.name, args.calibration_mode)
         levels = {
             "full": requests,
             "masked": mask_requests(requests, masked_tier),
@@ -287,6 +292,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "runs": args.runs,
         "capacity": args.capacity,
         "calibration_mode": args.calibration_mode,
+        "calibration_root": str(calibration_root),
         "masked_max_tokens_by_run": masked_tier_by_run,
         "policies": [label for label, _policy, _mode, _params in POLICIES],
         "thresholds": {

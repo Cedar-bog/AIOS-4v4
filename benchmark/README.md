@@ -16,6 +16,16 @@ benchmark/
   compare.py        按请求配对比较两轮实验
   ab.py             交替运行两个 worktree
   selftest.py       环境自检
+  predictors.py     耗时估计器（constant / global_mean / sliding / calibrated / noisy / oracle）
+  experiments_v2.py / experiments_info.py / experiments_aging.py   合成实验矩阵
+  aggregate_v2.py   多种子聚合与预设胜出标准判定
+  info_ceiling.py   准入信息量上界（离线求积）
+  trace_replay.py   公开 Azure trace 的纯离散事件重放
+  real_backend.py / real_v2.py / real_v3.py / real_v7.py           真实 API 运行
+  real_replay.py / real_replay_mask.py / real_estimator_check.py   真实 API 离线重放与消融
+  real_v3_report.py / real_v7_report.py                            真实 API 报告与假设检验
+  clock_audit.py    打点时钟分辨率与量化伪影审计
+  plot.py / plot_v2.py / report_tables_v2.py / report_latex.py / report_docx.py   图表与报告
   configs/          场景配置
 ```
 
@@ -300,6 +310,27 @@ service_ms = base_ms
 - `results/` 目录不建议提交到仓库。
 - 假后端用 `time.sleep` 模拟阻塞调用，适合比较调度行为，不代表真实模型的耗时分布。真实 API 验证见下一节和 `docs-4v4/真实API补充实验.md`。
 
+## 打点时钟与可测性
+
+所有时间戳取自 `time.monotonic()`（`aios/utils/probe.py`）。在 Windows 上它是 `GetTickCount64()`：按 15.625 ms 的系统节拍前进并只返回整数毫秒，所以每个实测时长都是节拍的整数倍（外加整数毫秒取整的残差）。两条直接后果：
+
+- 低于一个节拍的开销一律记为 0。实测 `response − service` 在合成 E2 里 29.47% 的请求恰好为 0，入队开销在真实 API 的 200 个请求上全部为 0；因此"某段开销为 0"只能读作"低于 15.625 ms"。
+- `slowdown ≥ 1` 由取整的单调性保证，不是测量证据，自检里对应的断言永远不会失败。
+
+时钟分辨率、误差模型、对各判定指标的影响（蒙特卡洛）与逐条判定的阈值余量都可以复算：
+
+```bash
+python -m benchmark.clock_audit \
+  --requests docs-4v4/results-v2/info/requests.csv \
+  --events docs-4v4/results-v2/real-v3/seed0/fifo/events.jsonl \
+  --runs docs-4v4/results-v2/raw/mock_runs.csv \
+  --winners docs-4v4/results-v2/mock_winners.csv \
+  --aggregate docs-4v4/results-v2/mock_aggregate.csv \
+  --draws 200 --out docs-4v4/results-v2/clock_audit.md --csv docs-4v4/results-v2/clock_audit.csv
+```
+
+结论与处置见 `docs-4v4/results-v2/AUDIT_v2.md` §J。`trace_replay.py` 是纯离散事件仿真，不使用该时钟，不受影响。
+
 ## 真实后端
 
 `--backend real` 把最底层的一次模型调用换成真实 API，其余路径不变。密钥只从环境变量读，不要写进配置文件。
@@ -318,4 +349,4 @@ python -m benchmark.runner --config benchmark/configs/real_mixed.yaml --out resu
 - 场景的 `service_ms` 不再有意义，只供假后端使用。`pred_error_measured_ms` 是对实测服务时间的预测误差，原来的 `pred_error_ms` 仍是对计划值的。
 - 长短请求用 `classes` 配置块声明（`prompt_class`），`compare.py` 据此分组；配对差值的置信区间见 `comparison.json` 的 `delta_median_ci95`。
 - 并发上限要先探测供应商的限制再定，给周边调用留一个余量。
-- Windows 上 `time.monotonic()` 分辨率 15.6 ms，毫秒级指标有量化噪声。
+- Windows 上 `time.monotonic()` 是 15.625 ms 节拍时钟，毫秒级指标有量化噪声，低于一个节拍的开销记为 0（见上一节）。

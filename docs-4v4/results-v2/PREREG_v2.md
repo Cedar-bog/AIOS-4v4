@@ -1417,3 +1417,44 @@ P95，差异不超过 1e-9）；不通过说明场景生成或模拟被改动，
 
 **运行时机。** E2a 与 clock_audit 之后、E3 之前串行执行。本实验是纯虚拟时间模拟，不占用
 计时敏感资源，但仍不与 E3 并行。
+
+### E14 运行前修订（2026-12-23；写于实现之前，E14 尚未运行、未读取任何结果）
+
+1. **H14.2 的"逐格"按策略分别判定。** 正文没有写明可达份额是针对 `shortest` 还是 `hrrn`。
+   两者都跑，因此判定按策略分别给出：`shortest` 4 格、`hrrn` 4 格，各自要求
+   ρ ∈ {1.0, 1.5} 的 4 个格（2 trace × 2 ρ）份额 ≥ 0.5。两条判定都如实报告，不合并、
+   不取较有利的一条。
+2. **方向一致性的量化。** 正文只写"逐种子配对差的方向一致性"。定为：10 个种子里 `tiered`
+   的均值比**严格低于** `flat` 的个数，要求 ≥ 8；同时报告实际个数与逐种子差值分布
+   （不只报均值）。门槛在此写死，看到结果后不修改。
+3. **可达份额的定义细节。** 份额 = (flat 均值比 − tiered 均值比) / (flat 均值比 − oracle 均值比)，
+   其中均值比 = 该策略的平均响应 ÷ 同 (trace, ρ, seed) 下 `fifo` 的平均响应，**先逐种子求比
+   再对 10 个种子取均值**（不是先平均再相除）。分母 ≤ 0 时该格记为 `null` 并如实报告，
+   不改用别的分母。
+4. **档位噪声的随机源。** 噪声乘子必须与场景生成用的 `random.Random(seed)` 完全独立，
+   否则会改变到达序列与服务时间、破坏配对。定为
+   `random.Random(int.from_bytes(sha256(f"e14:{trace}:{seed}:{mode}").digest(), "big"))`，
+   按请求 index 升序逐个抽取；因此同一条 (trace, seed, mode) 在所有 ρ 与所有策略下得到
+   同一份档位取值，`flat` 与 `tiered` 不抽随机数。
+5. **档位无关策略的行。** `fifo` 与 `oracle_shortest` 各只跑一次，`mode` 字段写
+   `tier_independent`；另对全部 80 个场景在 4 个档位模式下各重跑一次这两个策略，要求全部
+   指标逐位相同（作为"档位只影响预测器、不影响模拟"的机器验证，结果写进 summary，
+   不进入 runs.csv）。
+6. **预测器诊断的口径。** 用**派发时刻**的预测值（`DurationPredictor.predict` 是纯函数，
+   派发后立即重算与选择时用的值相同）。逐运行记录 `pred_mae_ms`（对实测服务时间的平均
+   绝对误差）与 `pred_spearman`（并列取平均秩）。`fifo` 不产生预测值，两列留空；
+   `oracle_shortest` 的"预测值"就是真实服务时间，仅作上界参照，不作为档位信息质量的证据。
+7. **回归校验的口径。** 与已归档的逐种子文件 `trace_code.csv` / `trace_conv.csv` 比对
+   （正文写的是 `trace_aggregate.csv`，但它按 (trace, ρ, policy) 聚合、不含种子，无法做
+   "同种子"比对；逐种子比对严格强于聚合比对）。范围是 `flat` 模式下的全部 7 个策略
+   （E14 矩阵只用到其中 4 个，多跑 3 个策略只为把模拟器整体校验一遍），`mean_response_s`
+   与 `p95_response_s` 的容差 1e-9；其余数值列同时报告最大绝对差（只报告、不作为通过条件）。
+   不通过则中止，不写出任何矩阵结果。
+8. **产物。** `runs.csv`（800 行 = 2 trace × 4 ρ × 10 seed × (2 档位无关策略 + 2 策略 × 4 模式)）、
+   `requests.csv`（逐请求：trace, utilization, seed, policy, mode, index, arrival_s, wait_s,
+   response_s, service_ms, predicted_ms, max_new_tokens；400000 行，按运行流式写出）、
+   `summary.json`、`summary.md`。
+
+**实现范围。** 只对 `benchmark/trace_replay.py` 做两处向后兼容的最小改动：`Request` 增加带
+默认值的 `max_new_tokens` 字段（默认 `MAX_TOKENS`），`replay()` 增加可选的 `records` 形参。
+默认调用路径必须逐位不变——回归校验就是用来证明这一点的。

@@ -1,0 +1,1770 @@
+{
+  "mean_ratio": {
+    "azure_code.csv|0.65|oracle_shortest|tier_independent": 0.9477,
+    "azure_code.csv|0.65|shortest|flat": 0.9952,
+    "azure_code.csv|0.65|hrrn|flat": 0.9957,
+    "azure_code.csv|0.65|shortest|tiered": 0.9676,
+    "azure_code.csv|0.65|hrrn|tiered": 0.9811,
+    "azure_code.csv|0.65|shortest|tiered_noisy_0.3": 0.9712,
+    "azure_code.csv|0.65|hrrn|tiered_noisy_0.3": 0.9827,
+    "azure_code.csv|0.65|shortest|tiered_noisy_1.0": 0.982,
+    "azure_code.csv|0.65|hrrn|tiered_noisy_1.0": 0.991,
+    "azure_code.csv|0.85|oracle_shortest|tier_independent": 0.7639,
+    "azure_code.csv|0.85|shortest|flat": 0.9459,
+    "azure_code.csv|0.85|hrrn|flat": 0.9856,
+    "azure_code.csv|0.85|shortest|tiered": 0.842,
+    "azure_code.csv|0.85|hrrn|tiered": 0.92,
+    "azure_code.csv|0.85|shortest|tiered_noisy_0.3": 0.8597,
+    "azure_code.csv|0.85|hrrn|tiered_noisy_0.3": 0.9332,
+    "azure_code.csv|0.85|shortest|tiered_noisy_1.0": 0.9033,
+    "azure_code.csv|0.85|hrrn|tiered_noisy_1.0": 0.9579,
+    "azure_code.csv|1.0|oracle_shortest|tier_independent": 0.5362,
+    "azure_code.csv|1.0|shortest|flat": 0.9453,
+    "azure_code.csv|1.0|hrrn|flat": 0.9645,
+    "azure_code.csv|1.0|shortest|tiered": 0.7068,
+    "azure_code.csv|1.0|hrrn|tiered": 0.8384,
+    "azure_code.csv|1.0|shortest|tiered_noisy_0.3": 0.7418,
+    "azure_code.csv|1.0|hrrn|tiered_noisy_0.3": 0.8618,
+    "azure_code.csv|1.0|shortest|tiered_noisy_1.0": 0.8438,
+    "azure_code.csv|1.0|hrrn|tiered_noisy_1.0": 0.9188,
+    "azure_code.csv|1.5|oracle_shortest|tier_independent": 0.2811,
+    "azure_code.csv|1.5|shortest|flat": 0.9419,
+    "azure_code.csv|1.5|hrrn|flat": 0.9463,
+    "azure_code.csv|1.5|shortest|tiered": 0.6524,
+    "azure_code.csv|1.5|hrrn|tiered": 0.7536,
+    "azure_code.csv|1.5|shortest|tiered_noisy_0.3": 0.6734,
+    "azure_code.csv|1.5|hrrn|tiered_noisy_0.3": 0.7694,
+    "azure_code.csv|1.5|shortest|tiered_noisy_1.0": 0.7876,
+    "azure_code.csv|1.5|hrrn|tiered_noisy_1.0": 0.8521,
+    "azure_conv.csv|0.65|oracle_shortest|tier_independent": 0.9537,
+    "azure_conv.csv|0.65|shortest|flat": 0.9648,
+    "azure_conv.csv|0.65|hrrn|flat": 0.9774,
+    "azure_conv.csv|0.65|shortest|tiered": 0.9581,
+    "azure_conv.csv|0.65|hrrn|tiered": 0.9724,
+    "azure_conv.csv|0.65|shortest|tiered_noisy_0.3": 0.9625,
+    "azure_conv.csv|0.65|hrrn|tiered_noisy_0.3": 0.9765,
+    "azure_conv.csv|0.65|shortest|tiered_noisy_1.0": 0.9656,
+    "azure_conv.csv|0.65|hrrn|tiered_noisy_1.0": 0.9774,
+    "azure_conv.csv|0.85|oracle_shortest|tier_independent": 0.8354,
+    "azure_conv.csv|0.85|shortest|flat": 0.873,
+    "azure_conv.csv|0.85|hrrn|flat": 0.918,
+    "azure_conv.csv|0.85|shortest|tiered": 0.8532,
+    "azure_conv.csv|0.85|hrrn|tiered": 0.9013,
+    "azure_conv.csv|0.85|shortest|tiered_noisy_0.3": 0.8709,
+    "azure_conv.csv|0.85|hrrn|tiered_noisy_0.3": 0.9124,
+    "azure_conv.csv|0.85|shortest|tiered_noisy_1.0": 0.8727,
+    "azure_conv.csv|0.85|hrrn|tiered_noisy_1.0": 0.9201,
+    "azure_conv.csv|1.0|oracle_shortest|tier_independent": 0.643,
+    "azure_conv.csv|1.0|shortest|flat": 0.7378,
+    "azure_conv.csv|1.0|hrrn|flat": 0.8363,
+    "azure_conv.csv|1.0|shortest|tiered": 0.6824,
+    "azure_conv.csv|1.0|hrrn|tiered": 0.801,
+    "azure_conv.csv|1.0|shortest|tiered_noisy_0.3": 0.7092,
+    "azure_conv.csv|1.0|hrrn|tiered_noisy_0.3": 0.8154,
+    "azure_conv.csv|1.0|shortest|tiered_noisy_1.0": 0.7312,
+    "azure_conv.csv|1.0|hrrn|tiered_noisy_1.0": 0.8345,
+    "azure_conv.csv|1.5|oracle_shortest|tier_independent": 0.4558,
+    "azure_conv.csv|1.5|shortest|flat": 0.586,
+    "azure_conv.csv|1.5|hrrn|flat": 0.7103,
+    "azure_conv.csv|1.5|shortest|tiered": 0.5213,
+    "azure_conv.csv|1.5|hrrn|tiered": 0.6539,
+    "azure_conv.csv|1.5|shortest|tiered_noisy_0.3": 0.5395,
+    "azure_conv.csv|1.5|hrrn|tiered_noisy_0.3": 0.6731,
+    "azure_conv.csv|1.5|shortest|tiered_noisy_1.0": 0.5702,
+    "azure_conv.csv|1.5|hrrn|tiered_noisy_1.0": 0.7015
+  },
+  "share_rows": [
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered",
+      "flat_ratio": 0.9952,
+      "mode_ratio": 0.9676,
+      "oracle_ratio": 0.9477,
+      "share": 0.5805,
+      "share_seed_median": 0.6142,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9952,
+      "mode_ratio": 0.9712,
+      "oracle_ratio": 0.9477,
+      "share": 0.5046,
+      "share_seed_median": 0.4897,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9952,
+      "mode_ratio": 0.982,
+      "oracle_ratio": 0.9477,
+      "share": 0.2786,
+      "share_seed_median": 0.2059,
+      "seeds_better_than_flat": 7,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "flat_ratio": 0.9957,
+      "mode_ratio": 0.9811,
+      "oracle_ratio": 0.9477,
+      "share": 0.3046,
+      "share_seed_median": 0.3137,
+      "seeds_better_than_flat": 9,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9957,
+      "mode_ratio": 0.9827,
+      "oracle_ratio": 0.9477,
+      "share": 0.2713,
+      "share_seed_median": 0.2161,
+      "seeds_better_than_flat": 8,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9957,
+      "mode_ratio": 0.991,
+      "oracle_ratio": 0.9477,
+      "share": 0.0987,
+      "share_seed_median": 0.0,
+      "seeds_better_than_flat": 4,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered",
+      "flat_ratio": 0.9459,
+      "mode_ratio": 0.842,
+      "oracle_ratio": 0.7639,
+      "share": 0.5708,
+      "share_seed_median": 0.5807,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9459,
+      "mode_ratio": 0.8597,
+      "oracle_ratio": 0.7639,
+      "share": 0.4737,
+      "share_seed_median": 0.509,
+      "seeds_better_than_flat": 9,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9459,
+      "mode_ratio": 0.9033,
+      "oracle_ratio": 0.7639,
+      "share": 0.2345,
+      "share_seed_median": 0.2567,
+      "seeds_better_than_flat": 8,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "flat_ratio": 0.9856,
+      "mode_ratio": 0.92,
+      "oracle_ratio": 0.7639,
+      "share": 0.2957,
+      "share_seed_median": 0.3138,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9856,
+      "mode_ratio": 0.9332,
+      "oracle_ratio": 0.7639,
+      "share": 0.2362,
+      "share_seed_median": 0.2677,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9856,
+      "mode_ratio": 0.9579,
+      "oracle_ratio": 0.7639,
+      "share": 0.1249,
+      "share_seed_median": 0.1102,
+      "seeds_better_than_flat": 9,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered",
+      "flat_ratio": 0.9453,
+      "mode_ratio": 0.7068,
+      "oracle_ratio": 0.5362,
+      "share": 0.583,
+      "share_seed_median": 0.634,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9453,
+      "mode_ratio": 0.7418,
+      "oracle_ratio": 0.5362,
+      "share": 0.4974,
+      "share_seed_median": 0.4901,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9453,
+      "mode_ratio": 0.8438,
+      "oracle_ratio": 0.5362,
+      "share": 0.2482,
+      "share_seed_median": 0.2045,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "flat_ratio": 0.9645,
+      "mode_ratio": 0.8384,
+      "oracle_ratio": 0.5362,
+      "share": 0.2945,
+      "share_seed_median": 0.3077,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9645,
+      "mode_ratio": 0.8618,
+      "oracle_ratio": 0.5362,
+      "share": 0.2397,
+      "share_seed_median": 0.2589,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9645,
+      "mode_ratio": 0.9188,
+      "oracle_ratio": 0.5362,
+      "share": 0.1068,
+      "share_seed_median": 0.0851,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered",
+      "flat_ratio": 0.9419,
+      "mode_ratio": 0.6524,
+      "oracle_ratio": 0.2811,
+      "share": 0.4381,
+      "share_seed_median": 0.4489,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9419,
+      "mode_ratio": 0.6734,
+      "oracle_ratio": 0.2811,
+      "share": 0.4064,
+      "share_seed_median": 0.3957,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9419,
+      "mode_ratio": 0.7876,
+      "oracle_ratio": 0.2811,
+      "share": 0.2335,
+      "share_seed_median": 0.2848,
+      "seeds_better_than_flat": 7,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "flat_ratio": 0.9463,
+      "mode_ratio": 0.7536,
+      "oracle_ratio": 0.2811,
+      "share": 0.2898,
+      "share_seed_median": 0.2952,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9463,
+      "mode_ratio": 0.7694,
+      "oracle_ratio": 0.2811,
+      "share": 0.2659,
+      "share_seed_median": 0.2843,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9463,
+      "mode_ratio": 0.8521,
+      "oracle_ratio": 0.2811,
+      "share": 0.1416,
+      "share_seed_median": 0.1291,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered",
+      "flat_ratio": 0.9648,
+      "mode_ratio": 0.9581,
+      "oracle_ratio": 0.9537,
+      "share": 0.5972,
+      "share_seed_median": 0.5252,
+      "seeds_better_than_flat": 8,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9648,
+      "mode_ratio": 0.9625,
+      "oracle_ratio": 0.9537,
+      "share": 0.2066,
+      "share_seed_median": 0.25,
+      "seeds_better_than_flat": 6,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9648,
+      "mode_ratio": 0.9656,
+      "oracle_ratio": 0.9537,
+      "share": -0.0752,
+      "share_seed_median": 0.0195,
+      "seeds_better_than_flat": 5,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "flat_ratio": 0.9774,
+      "mode_ratio": 0.9724,
+      "oracle_ratio": 0.9537,
+      "share": 0.2133,
+      "share_seed_median": 0.1808,
+      "seeds_better_than_flat": 9,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.9774,
+      "mode_ratio": 0.9765,
+      "oracle_ratio": 0.9537,
+      "share": 0.0403,
+      "share_seed_median": -0.0198,
+      "seeds_better_than_flat": 4,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.9774,
+      "mode_ratio": 0.9774,
+      "oracle_ratio": 0.9537,
+      "share": 0.0016,
+      "share_seed_median": -0.0119,
+      "seeds_better_than_flat": 4,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered",
+      "flat_ratio": 0.873,
+      "mode_ratio": 0.8532,
+      "oracle_ratio": 0.8354,
+      "share": 0.5253,
+      "share_seed_median": 0.4237,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.873,
+      "mode_ratio": 0.8709,
+      "oracle_ratio": 0.8354,
+      "share": 0.0543,
+      "share_seed_median": 0.0789,
+      "seeds_better_than_flat": 7,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.873,
+      "mode_ratio": 0.8727,
+      "oracle_ratio": 0.8354,
+      "share": 0.0089,
+      "share_seed_median": 0.0001,
+      "seeds_better_than_flat": 5,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "flat_ratio": 0.918,
+      "mode_ratio": 0.9013,
+      "oracle_ratio": 0.8354,
+      "share": 0.2021,
+      "share_seed_median": 0.2042,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.918,
+      "mode_ratio": 0.9124,
+      "oracle_ratio": 0.8354,
+      "share": 0.0672,
+      "share_seed_median": 0.0737,
+      "seeds_better_than_flat": 7,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.918,
+      "mode_ratio": 0.9201,
+      "oracle_ratio": 0.8354,
+      "share": -0.0252,
+      "share_seed_median": -0.0559,
+      "seeds_better_than_flat": 4,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered",
+      "flat_ratio": 0.7378,
+      "mode_ratio": 0.6824,
+      "oracle_ratio": 0.643,
+      "share": 0.5848,
+      "share_seed_median": 0.5835,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.7378,
+      "mode_ratio": 0.7092,
+      "oracle_ratio": 0.643,
+      "share": 0.3014,
+      "share_seed_median": 0.3342,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.7378,
+      "mode_ratio": 0.7312,
+      "oracle_ratio": 0.643,
+      "share": 0.0693,
+      "share_seed_median": 0.0925,
+      "seeds_better_than_flat": 5,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "flat_ratio": 0.8363,
+      "mode_ratio": 0.801,
+      "oracle_ratio": 0.643,
+      "share": 0.1825,
+      "share_seed_median": 0.1869,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.8363,
+      "mode_ratio": 0.8154,
+      "oracle_ratio": 0.643,
+      "share": 0.1079,
+      "share_seed_median": 0.1279,
+      "seeds_better_than_flat": 9,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.8363,
+      "mode_ratio": 0.8345,
+      "oracle_ratio": 0.643,
+      "share": 0.0091,
+      "share_seed_median": 0.0002,
+      "seeds_better_than_flat": 5,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered",
+      "flat_ratio": 0.586,
+      "mode_ratio": 0.5213,
+      "oracle_ratio": 0.4558,
+      "share": 0.4966,
+      "share_seed_median": 0.4949,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.586,
+      "mode_ratio": 0.5395,
+      "oracle_ratio": 0.4558,
+      "share": 0.3571,
+      "share_seed_median": 0.3994,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.586,
+      "mode_ratio": 0.5702,
+      "oracle_ratio": 0.4558,
+      "share": 0.1212,
+      "share_seed_median": 0.1348,
+      "seeds_better_than_flat": 7,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "flat_ratio": 0.7103,
+      "mode_ratio": 0.6539,
+      "oracle_ratio": 0.4558,
+      "share": 0.2216,
+      "share_seed_median": 0.2142,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "flat_ratio": 0.7103,
+      "mode_ratio": 0.6731,
+      "oracle_ratio": 0.4558,
+      "share": 0.1462,
+      "share_seed_median": 0.1534,
+      "seeds_better_than_flat": 10,
+      "seeds": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "flat_ratio": 0.7103,
+      "mode_ratio": 0.7015,
+      "oracle_ratio": 0.4558,
+      "share": 0.0344,
+      "share_seed_median": 0.0294,
+      "seeds_better_than_flat": 7,
+      "seeds": 10
+    }
+  ],
+  "direction": {
+    "azure_code.csv|0.65|shortest": 10,
+    "azure_code.csv|0.65|hrrn": 9,
+    "azure_code.csv|0.85|shortest": 10,
+    "azure_code.csv|0.85|hrrn": 10,
+    "azure_code.csv|1.0|shortest": 10,
+    "azure_code.csv|1.0|hrrn": 10,
+    "azure_code.csv|1.5|shortest": 10,
+    "azure_code.csv|1.5|hrrn": 10,
+    "azure_conv.csv|0.65|shortest": 8,
+    "azure_conv.csv|0.65|hrrn": 9,
+    "azure_conv.csv|0.85|shortest": 10,
+    "azure_conv.csv|0.85|hrrn": 10,
+    "azure_conv.csv|1.0|shortest": 10,
+    "azure_conv.csv|1.0|hrrn": 10,
+    "azure_conv.csv|1.5|shortest": 10,
+    "azure_conv.csv|1.5|hrrn": 10
+  },
+  "predictor": [
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "flat",
+      "pred_mae_ms": 134.361,
+      "pred_spearman": 0.2208,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "pred_mae_ms": 78.966,
+      "pred_spearman": 0.7962,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 86.87,
+      "pred_spearman": 0.7236,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 115.951,
+      "pred_spearman": 0.4301,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "flat",
+      "pred_mae_ms": 134.504,
+      "pred_spearman": 0.2206,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered",
+      "pred_mae_ms": 78.956,
+      "pred_spearman": 0.7966,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 86.883,
+      "pred_spearman": 0.7236,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 115.924,
+      "pred_spearman": 0.4303,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "flat",
+      "pred_mae_ms": 133.653,
+      "pred_spearman": 0.2215,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "pred_mae_ms": 79.22,
+      "pred_spearman": 0.7968,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 87.123,
+      "pred_spearman": 0.7238,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 115.783,
+      "pred_spearman": 0.4292,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "flat",
+      "pred_mae_ms": 134.128,
+      "pred_spearman": 0.219,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered",
+      "pred_mae_ms": 79.165,
+      "pred_spearman": 0.7963,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 86.917,
+      "pred_spearman": 0.7236,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 115.247,
+      "pred_spearman": 0.4294,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "flat",
+      "pred_mae_ms": 133.322,
+      "pred_spearman": 0.2191,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "pred_mae_ms": 79.139,
+      "pred_spearman": 0.7964,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 87.134,
+      "pred_spearman": 0.721,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 115.903,
+      "pred_spearman": 0.429,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "flat",
+      "pred_mae_ms": 134.262,
+      "pred_spearman": 0.2193,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered",
+      "pred_mae_ms": 79.248,
+      "pred_spearman": 0.7965,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 87.332,
+      "pred_spearman": 0.7211,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 116.282,
+      "pred_spearman": 0.4275,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "flat",
+      "pred_mae_ms": 134.132,
+      "pred_spearman": 0.2242,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "pred_mae_ms": 80.434,
+      "pred_spearman": 0.7901,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 87.808,
+      "pred_spearman": 0.7156,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 116.635,
+      "pred_spearman": 0.4212,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "flat",
+      "pred_mae_ms": 130.136,
+      "pred_spearman": 0.2282,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered",
+      "pred_mae_ms": 81.649,
+      "pred_spearman": 0.7804,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 89.078,
+      "pred_spearman": 0.7062,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 115.505,
+      "pred_spearman": 0.4089,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "flat",
+      "pred_mae_ms": 344.88,
+      "pred_spearman": 0.6674,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "pred_mae_ms": 237.543,
+      "pred_spearman": 0.8158,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 286.781,
+      "pred_spearman": 0.7785,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 383.114,
+      "pred_spearman": 0.6612,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "flat",
+      "pred_mae_ms": 345.191,
+      "pred_spearman": 0.6669,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered",
+      "pred_mae_ms": 237.759,
+      "pred_spearman": 0.8155,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 286.416,
+      "pred_spearman": 0.7789,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 383.209,
+      "pred_spearman": 0.6611,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "flat",
+      "pred_mae_ms": 345.408,
+      "pred_spearman": 0.6672,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "pred_mae_ms": 238.035,
+      "pred_spearman": 0.8137,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 287.293,
+      "pred_spearman": 0.7767,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 383.432,
+      "pred_spearman": 0.6588,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "flat",
+      "pred_mae_ms": 346.045,
+      "pred_spearman": 0.6655,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered",
+      "pred_mae_ms": 238.305,
+      "pred_spearman": 0.8137,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 286.935,
+      "pred_spearman": 0.7772,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 384.197,
+      "pred_spearman": 0.6589,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "flat",
+      "pred_mae_ms": 345.977,
+      "pred_spearman": 0.6653,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "pred_mae_ms": 237.585,
+      "pred_spearman": 0.8143,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 286.606,
+      "pred_spearman": 0.7772,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 382.564,
+      "pred_spearman": 0.659,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "flat",
+      "pred_mae_ms": 346.349,
+      "pred_spearman": 0.6651,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered",
+      "pred_mae_ms": 237.771,
+      "pred_spearman": 0.8135,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 286.777,
+      "pred_spearman": 0.7775,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 383.19,
+      "pred_spearman": 0.6579,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "flat",
+      "pred_mae_ms": 344.291,
+      "pred_spearman": 0.6647,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "pred_mae_ms": 231.168,
+      "pred_spearman": 0.821,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 280.34,
+      "pred_spearman": 0.7823,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 374.264,
+      "pred_spearman": 0.6612,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "flat",
+      "pred_mae_ms": 343.365,
+      "pred_spearman": 0.665,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered",
+      "pred_mae_ms": 227.672,
+      "pred_spearman": 0.8283,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "pred_mae_ms": 273.687,
+      "pred_spearman": 0.7882,
+      "runs_with_diagnostics": 10
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "pred_mae_ms": 371.281,
+      "pred_spearman": 0.6643,
+      "runs_with_diagnostics": 10
+    }
+  ],
+  "regression": [
+    {
+      "trace": "azure_code.csv",
+      "rows_checked": 280,
+      "missing_rows": 0,
+      "required_columns": [
+        "mean_response_s",
+        "p95_response_s"
+      ],
+      "required_max_abs_diff": 0.0,
+      "other_max_abs_diff": 0.0,
+      "other_worst": null,
+      "passed": true
+    },
+    {
+      "trace": "azure_conv.csv",
+      "rows_checked": 280,
+      "missing_rows": 0,
+      "required_columns": [
+        "mean_response_s",
+        "p95_response_s"
+      ],
+      "required_max_abs_diff": 0.0,
+      "other_max_abs_diff": 0.0,
+      "other_worst": null,
+      "passed": true
+    }
+  ],
+  "tier_independence": {
+    "comparisons": 480,
+    "mismatches": [],
+    "passed": true
+  },
+  "verdicts": {
+    "H14.1": [
+      {
+        "trace": "azure_code.csv",
+        "policy": "shortest",
+        "gaps": [
+          {
+            "utilization": 0.65,
+            "gap": 0.0276
+          },
+          {
+            "utilization": 0.85,
+            "gap": 0.1039
+          },
+          {
+            "utilization": 1.0,
+            "gap": 0.2385
+          },
+          {
+            "utilization": 1.5,
+            "gap": 0.2895
+          }
+        ],
+        "all_tiered_better": true,
+        "gap_grows_with_rho": true
+      },
+      {
+        "trace": "azure_code.csv",
+        "policy": "hrrn",
+        "gaps": [
+          {
+            "utilization": 0.65,
+            "gap": 0.0146
+          },
+          {
+            "utilization": 0.85,
+            "gap": 0.0656
+          },
+          {
+            "utilization": 1.0,
+            "gap": 0.1261
+          },
+          {
+            "utilization": 1.5,
+            "gap": 0.1927
+          }
+        ],
+        "all_tiered_better": true,
+        "gap_grows_with_rho": true
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "shortest",
+        "gaps": [
+          {
+            "utilization": 0.65,
+            "gap": 0.0067
+          },
+          {
+            "utilization": 0.85,
+            "gap": 0.0198
+          },
+          {
+            "utilization": 1.0,
+            "gap": 0.0554
+          },
+          {
+            "utilization": 1.5,
+            "gap": 0.0647
+          }
+        ],
+        "all_tiered_better": true,
+        "gap_grows_with_rho": true
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "hrrn",
+        "gaps": [
+          {
+            "utilization": 0.65,
+            "gap": 0.005
+          },
+          {
+            "utilization": 0.85,
+            "gap": 0.0167
+          },
+          {
+            "utilization": 1.0,
+            "gap": 0.0353
+          },
+          {
+            "utilization": 1.5,
+            "gap": 0.0564
+          }
+        ],
+        "all_tiered_better": true,
+        "gap_grows_with_rho": true
+      }
+    ],
+    "H14.2": [
+      {
+        "policy": "shortest",
+        "cells": [
+          {
+            "trace": "azure_code.csv",
+            "utilization": 1.0,
+            "share": 0.583,
+            "seeds_better_than_flat": 10
+          },
+          {
+            "trace": "azure_code.csv",
+            "utilization": 1.5,
+            "share": 0.4381,
+            "seeds_better_than_flat": 10
+          },
+          {
+            "trace": "azure_conv.csv",
+            "utilization": 1.0,
+            "share": 0.5848,
+            "seeds_better_than_flat": 10
+          },
+          {
+            "trace": "azure_conv.csv",
+            "utilization": 1.5,
+            "share": 0.4966,
+            "seeds_better_than_flat": 10
+          }
+        ],
+        "all_cells_ge_0.5": false,
+        "all_cells_direction_ge_threshold": true
+      },
+      {
+        "policy": "hrrn",
+        "cells": [
+          {
+            "trace": "azure_code.csv",
+            "utilization": 1.0,
+            "share": 0.2945,
+            "seeds_better_than_flat": 10
+          },
+          {
+            "trace": "azure_code.csv",
+            "utilization": 1.5,
+            "share": 0.2898,
+            "seeds_better_than_flat": 10
+          },
+          {
+            "trace": "azure_conv.csv",
+            "utilization": 1.0,
+            "share": 0.1825,
+            "seeds_better_than_flat": 10
+          },
+          {
+            "trace": "azure_conv.csv",
+            "utilization": 1.5,
+            "share": 0.2216,
+            "seeds_better_than_flat": 10
+          }
+        ],
+        "all_cells_ge_0.5": false,
+        "all_cells_direction_ge_threshold": true
+      }
+    ],
+    "H14.3": [
+      {
+        "trace": "azure_code.csv",
+        "policy": "shortest",
+        "utilization": 0.65,
+        "share_tiered": 0.5805,
+        "share_noisy_1.0": 0.2786,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_code.csv",
+        "policy": "shortest",
+        "utilization": 0.85,
+        "share_tiered": 0.5708,
+        "share_noisy_1.0": 0.2345,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_code.csv",
+        "policy": "shortest",
+        "utilization": 1.0,
+        "share_tiered": 0.583,
+        "share_noisy_1.0": 0.2482,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_code.csv",
+        "policy": "shortest",
+        "utilization": 1.5,
+        "share_tiered": 0.4381,
+        "share_noisy_1.0": 0.2335,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_code.csv",
+        "policy": "hrrn",
+        "utilization": 0.65,
+        "share_tiered": 0.3046,
+        "share_noisy_1.0": 0.0987,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_code.csv",
+        "policy": "hrrn",
+        "utilization": 0.85,
+        "share_tiered": 0.2957,
+        "share_noisy_1.0": 0.1249,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_code.csv",
+        "policy": "hrrn",
+        "utilization": 1.0,
+        "share_tiered": 0.2945,
+        "share_noisy_1.0": 0.1068,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_code.csv",
+        "policy": "hrrn",
+        "utilization": 1.5,
+        "share_tiered": 0.2898,
+        "share_noisy_1.0": 0.1416,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "shortest",
+        "utilization": 0.65,
+        "share_tiered": 0.5972,
+        "share_noisy_1.0": -0.0752,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": false
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "shortest",
+        "utilization": 0.85,
+        "share_tiered": 0.5253,
+        "share_noisy_1.0": 0.0089,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "shortest",
+        "utilization": 1.0,
+        "share_tiered": 0.5848,
+        "share_noisy_1.0": 0.0693,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "shortest",
+        "utilization": 1.5,
+        "share_tiered": 0.4966,
+        "share_noisy_1.0": 0.1212,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "hrrn",
+        "utilization": 0.65,
+        "share_tiered": 0.2133,
+        "share_noisy_1.0": 0.0016,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "hrrn",
+        "utilization": 0.85,
+        "share_tiered": 0.2021,
+        "share_noisy_1.0": -0.0252,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": false
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "hrrn",
+        "utilization": 1.0,
+        "share_tiered": 0.1825,
+        "share_noisy_1.0": 0.0091,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      },
+      {
+        "trace": "azure_conv.csv",
+        "policy": "hrrn",
+        "utilization": 1.5,
+        "share_tiered": 0.2216,
+        "share_noisy_1.0": 0.0344,
+        "noisy_below_tiered": true,
+        "noisy_above_flat": true
+      }
+    ],
+    "H14.4": [
+      {
+        "trace": "azure_code.csv",
+        "utilization": 0.65,
+        "fifo_long_p99_wait_s": 0.4121,
+        "tiered_shortest_long_p99_wait_s": 0.624,
+        "long_p99_ratio": 1.5143,
+        "fifo_jain": 0.7246,
+        "tiered_shortest_jain": 0.8056,
+        "jain_delta": 0.081,
+        "tail_worse_than_fifo": true,
+        "fairness_worse_than_fifo": false
+      },
+      {
+        "trace": "azure_code.csv",
+        "utilization": 0.85,
+        "fifo_long_p99_wait_s": 0.8714,
+        "tiered_shortest_long_p99_wait_s": 2.27,
+        "long_p99_ratio": 2.6049,
+        "fifo_jain": 0.5609,
+        "tiered_shortest_jain": 0.5769,
+        "jain_delta": 0.0159,
+        "tail_worse_than_fifo": true,
+        "fairness_worse_than_fifo": false
+      },
+      {
+        "trace": "azure_code.csv",
+        "utilization": 1.0,
+        "fifo_long_p99_wait_s": 1.6914,
+        "tiered_shortest_long_p99_wait_s": 5.7605,
+        "long_p99_ratio": 3.4058,
+        "fifo_jain": 0.5559,
+        "tiered_shortest_jain": 0.4224,
+        "jain_delta": -0.1335,
+        "tail_worse_than_fifo": true,
+        "fairness_worse_than_fifo": true
+      },
+      {
+        "trace": "azure_code.csv",
+        "utilization": 1.5,
+        "fifo_long_p99_wait_s": 7.8394,
+        "tiered_shortest_long_p99_wait_s": 19.3222,
+        "long_p99_ratio": 2.4648,
+        "fifo_jain": 0.5925,
+        "tiered_shortest_jain": 0.2766,
+        "jain_delta": -0.3158,
+        "tail_worse_than_fifo": true,
+        "fairness_worse_than_fifo": true
+      },
+      {
+        "trace": "azure_conv.csv",
+        "utilization": 0.65,
+        "fifo_long_p99_wait_s": 2.1056,
+        "tiered_shortest_long_p99_wait_s": 2.391,
+        "long_p99_ratio": 1.1355,
+        "fifo_jain": 0.6028,
+        "tiered_shortest_jain": 0.7925,
+        "jain_delta": 0.1896,
+        "tail_worse_than_fifo": true,
+        "fairness_worse_than_fifo": false
+      },
+      {
+        "trace": "azure_conv.csv",
+        "utilization": 0.85,
+        "fifo_long_p99_wait_s": 3.7163,
+        "tiered_shortest_long_p99_wait_s": 8.1049,
+        "long_p99_ratio": 2.1809,
+        "fifo_jain": 0.443,
+        "tiered_shortest_jain": 0.6695,
+        "jain_delta": 0.2265,
+        "tail_worse_than_fifo": true,
+        "fairness_worse_than_fifo": false
+      },
+      {
+        "trace": "azure_conv.csv",
+        "utilization": 1.0,
+        "fifo_long_p99_wait_s": 7.5265,
+        "tiered_shortest_long_p99_wait_s": 29.7841,
+        "long_p99_ratio": 3.9572,
+        "fifo_jain": 0.4408,
+        "tiered_shortest_jain": 0.5753,
+        "jain_delta": 0.1345,
+        "tail_worse_than_fifo": true,
+        "fairness_worse_than_fifo": false
+      },
+      {
+        "trace": "azure_conv.csv",
+        "utilization": 1.5,
+        "fifo_long_p99_wait_s": 45.5532,
+        "tiered_shortest_long_p99_wait_s": 98.3696,
+        "long_p99_ratio": 2.1594,
+        "fifo_jain": 0.4033,
+        "tiered_shortest_jain": 0.3484,
+        "jain_delta": -0.0548,
+        "tail_worse_than_fifo": true,
+        "fairness_worse_than_fifo": true
+      }
+    ]
+  },
+  "design": {
+    "traces": [
+      "azure_code.csv",
+      "azure_conv.csv"
+    ],
+    "utilizations": [
+      0.65,
+      0.85,
+      1.0,
+      1.5
+    ],
+    "seeds": 10,
+    "requests_per_run": 500,
+    "capacity": 4,
+    "modes": [
+      "flat",
+      "tiered",
+      "tiered_noisy_0.3",
+      "tiered_noisy_1.0"
+    ],
+    "tier_policies": [
+      "shortest",
+      "hrrn"
+    ],
+    "tier_independent_policies": [
+      "fifo",
+      "oracle_shortest"
+    ],
+    "runs": 800,
+    "request_rows": 400000
+  }
+}

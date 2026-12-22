@@ -2095,3 +2095,153 @@ D3 只规定了「用噪声带判据重判」，此处把该判据写成可执�
   可分辨且方向相反的种子 → 记为**方向冲突**；否则保留原 verdict class 并标注可分辨种子数。
 - **不可判定不覆盖原判据。** 原判据（逐位相等 / 阈值 / 方向一致性）的结果一律保留在 AUDIT
   中；重判只作为附加诊断，且不得修改 E3 的任何原始归档。
+
+## E3b-3 实盘框架的时间保真度测量（预注册；写于实现之前，未运行、未读取任何结果）
+
+**动机。** AUDIT §Y3 第 8 条把 E3 的 run-to-run 噪声归因于「每请求 δ 毫秒级的时间抖动 +
+过载放大」，该推断只有量级自洽，没有直接测量。要把 E3c（确定性重放）的假设从「假设」
+变成「实测」，必须先量出实盘框架在四个环节上偏离计划值的幅度：调用方入队、采集线程
+打戳、派发到真正开始执行、假后端睡眠。
+
+**已测得的机器事实（不属于本实验结果，写于预注册之前）。** 在本机 venv（CPython 3.11.17，
+Windows）上实测 `time.monotonic()` 的取值粒度：0.6 s 内 1,903,133 次采样只得到 25 个不同
+取值，相邻取值差 15–16 ms，且每个取值都是 1 ms 的整数倍（即 `ts * 1000` 为整数）。因此
+`aios/utils/probe.py` 写出的所有 `ts` **天然被量化到约 15.6 ms 的系统时钟节拍**，无需任何
+代码舍入。这条事实对 E3/E3b/E8b 一律成立，单独记录，不作为本实验的产出。
+
+**实验设计。**
+
+- 场景 `v2_continuous_overload`（与 E3 主场景同配置），种子 {0, 1}，条件 {`fifo`,
+  `shortest`}，每个 (种子, 条件) 跑 1 次，共 4 次运行；顺序交错（seed0-fifo,
+  seed0-shortest, seed1-fifo, seed1-shortest）。
+- 标定与 E3 完全一致：`fit_calibration(generate(seed + 1000))`。
+- **不修改任何生产代码。** 为了读到策略实际使用的等待基准，脚本用 `benchmark.runner.
+  build_scheduler` 构造**同一个** `BoundedScheduler`，但把 `selection` 包一层只读观察器：
+  每次选择调用时记录 `(now, [(request_id, _scheduler_enqueue_monotonic)])`，随后原样委托给
+  `make_selection` 得到的真实策略函数。除此之外（探针 sink、估计器、syscall 执行器、
+  `run_scenario`、`analyze`）与 `run_once` 完全一致。
+- 保留每次运行的 `events.jsonl` 到临时目录，抽取为紧凑的逐请求表后删除临时目录；产物
+  只写 `docs-4v4/results-v2/aging-fidelity/`。
+
+**测量量（逐请求）。**
+
+| 名称 | 定义 | 用途 |
+| --- | --- | --- |
+| `enqueue_gap_ms` | `enqueue − arrive` | 调用方到全局队列的延迟 |
+| `collector_delay_ms` | `_scheduler_enqueue_monotonic − enqueue` | 策略等待基准相对指标排队时长的偏移 δ_c |
+| `sched_wait_ms` | `exec_start − batch` | 派发到真正开始执行的延迟 Δ_w |
+| `sleep_overshoot_ms` | `(backend_done − backend_start) − planned_service_ms` | 假后端睡眠保真度 |
+| `service_error_ms` | `(backend_done − exec_start) − planned_service_ms` | 指标口径服务时间的偏差 |
+| `observe_error_ms` | `(release − batch) − planned_service_ms` | 喂给 `predictor.observe` 的偏差 |
+| `notify_lag_ms` | `notify − backend_done` | 写回延迟 |
+| `wakeup_gap_ms` | `return − notify` | 调用方唤醒延迟 |
+| `policy_wait_ms` | 观察器记录的 `now − stamp`（被选中请求） | 与 `queue_wait_ms` 的差即 δ_c + Δ_w 的净效果 |
+
+**预注册判据。**
+
+- **P1-A（服务保真）**：若 `sleep_overshoot_ms` 的中位数 ≥ 1 ms 或 p95 ≥ 10 ms → 记「实盘
+  服务时间系统性偏离计划值」，E3c 必须显式声明其使用计划值，并给出以实测中位超额的
+  敏感性变体；否则记「服务时间在实盘可视为计划值」。
+- **P1-B（等待基准）**：若 `collector_delay_ms` 的中位数 > 0 且 p95 > 1 ms → 记「策略等待
+  基准系统性晚于指标排队起点」，E3c 必须给出 δ_c 敏感性变体；否则 δ_c 视为 0。
+- **P1-C（派发延迟）**：报告 `sched_wait_ms` 的中位数与 p95；若中位数 ≥ 1 ms，E3c 的
+  「派发即执行」假设需在文档中标注为乐观假设。
+- **P1-D（量化下限）**：报告「全部事件 `ts` 是否为 1 ms 整数倍」与「相邻不同 `ts` 的最小
+  间隔」，把实盘时间分辨率下限写成一个数字；若该下限 ≥ 15 ms，则**任何小于它的单请求
+  差异在实盘不可观测**，E3/E3b/E8b 中小于该下限的比较一律不得读作效应。
+
+**排除规则。** 4 次运行不允许因结果不利而重跑；仅当出现实现错误（事件缺失、通知次数
+异常、`delivered ≠ requests`）时重跑该次并记录原因。测量值只取中位数与分位数，**不得**
+为了得到更好看的 E3c 参数而改用其它统计量。
+
+**产物。** `benchmark/experiments_aging_fidelity.py` →
+`docs-4v4/results-v2/aging-fidelity/{fidelity.csv,summary.json,summary.md}`。
+
+## E3c E3 老化/比值扫描的确定性虚拟时间重放（预注册；写于实现之前，未运行、未读取任何结果）
+
+**性质。** E3c 是**确定性模型实验**，不是实盘复测。它把 E3 的策略选择与估计器换成同一份
+代码，但把线程、墙钟与 `time.sleep` 换成虚拟时间事件循环。它能回答「在零框架噪声下这些
+策略做什么」，**不能**回答「实盘上这些策略差多少」；后者已由 E3b-2 / identity_noise /
+noise_power 判定为在当前框架与种子数下不可判定。
+
+**模型（写定后不再修改）。**
+
+- 场景行：`generate(config)`，config 与 E3 完全相同（`v2_continuous_overload` /
+  `v2_continuous_long_heavy`，`seed` 逐个取用）。E3 场景全为单步，若出现
+  `step_index > 0` 的行直接报错，不做静默近似。
+- 标定：`fit_calibration(generate(seed + 1000))`，与 E3 完全相同。
+- 请求对象：真实 `BenchLLMQuery`，`messages` 由 `benchmark.workload._build_messages` 构造
+  （与实盘同一函数），因此 `CalibratedPredictor.predict` 走与实盘相同的代码路径。
+- 估计器：真实 `make_predictor("calibrated", model_name="mock-model", window=32,
+  params={"calibration": ...})`（`prior_strength` 用默认 4.0，与 E3 一致）。
+- 选择函数：真实 `make_selection(policy, predictor, params)`。
+- 容量：`max_concurrency = 8`（与配置一致）。
+- **时间模型 R0**：
+  - `t_arrive = arrival_offset_ms`；`t_enqueue = t_arrive`；策略等待基准
+    `_scheduler_enqueue_monotonic = t_enqueue`（δ_c = 0）。
+  - 决策点 = 任意到达或完成时刻；同刻时**先处理完成再处理到达**（与
+    `metrics._peak_concurrency` 的排序一致，也符合「先释放名额再接纳」）。
+  - 每次决策固定 `now = t`，循环 `while waiting and in_flight < C:` 取
+    `selection(waiting, now)`、弹出、记 `in_flight[syscall] = now`，依次发出 `batch`、
+    `admit(in_flight=len(in_flight))`、`predict(predicted_ms=round(predict, 3))`
+    ——与 `BoundedScheduler._dispatch_requests` 同名同字段。
+  - 执行：`t_exec_start = now`，`t_backend_start = t_exec_start`，
+    `t_backend_done = t_exec_start + service_ms`，`t_notify = t_backend_done`，
+    `t_return = t_backend_done`，`status_code = 200`、`error = None`。
+  - 释放：`predictor.observe(syscall, elapsed_ms = service_ms)`（实盘的
+    `elapsed_ms = release − dispatch_now`），随后发出 `release(in_flight=...)`。
+  - 事件 `ts` 用秒、保留 6 位小数，**不做量化**。
+- 指标：把事件写成 `events.jsonl`、场景写成 `scenario.jsonl`，调用
+  `benchmark.metrics.analyze(job_dir)`，再复用 E3 的 `_prediction_accuracy`、
+  `_overtaking`、`_extract_row`，得到与 E3 **完全同列**的 `RUN_COLUMNS` 行。
+
+**变体（参数只允许取 E3b-3 的实测中位数，不得手工调参）。**
+
+| 变体 | 改动 | 目的 |
+| --- | --- | --- |
+| R0 | δ_c = 0、Δ_w = 0、service = 计划值、不量化 | 基线确定性模型 |
+| R1 | 策略等待基准 = `t_arrive + δ_c`（δ_c 取 E3b-3 实测中位） | 采集延迟敏感性 |
+| R2 | service = 计划值 + E3b-3 实测中位 `sleep_overshoot_ms` | 服务保真敏感性 |
+| R3 | 所有事件 `ts` 量化到 15.625 ms 栅格、相位 0 | 时间戳量化敏感性 |
+| R3b | 同 R3、相位 7.8125 ms | 量化相位敏感性 |
+
+若 E3b-3 测得对应中位数为 0，则该变体与 R0 等价，**仍然照跑并如实报告等价**。
+
+**规模。** 12 个条件（与 E3 完全相同）× 变体 × 种子：
+
+- **主集**（与 E3 逐种子对齐）：`v2_continuous_overload` 种子 0–4、
+  `v2_continuous_long_heavy` 种子 0–2。全部 5 个变体都跑主集。
+- **扩展集**（仅 R0）：`v2_continuous_overload` 种子 5–19、`v2_continuous_long_heavy`
+  种子 3–12。扩展集只用于稳定均值，**不得**用于挑选种子或替换主集结论。
+
+**预注册假设与判据。**
+
+- **H3c-1（`ratio_0` ≡ `hrrn`）**：R0 下两者全部数值列逐位相等 → 记「模型内恒等」；
+  出现任何不等则报告首个 (场景, 种子, 列) 并记为实现层浮点差异。
+- **H3c-2（`ratio_inf` ≡ `shortest`）**：判据同 H3c-1。
+- **H3c-3（老化触发）**：对 `aging_θ` 统计老化分支触发次数（包装 selection 计数
+  `wait(oldest) ≥ θ`）与被选中请求数。θ = 5.0 在主集上触发次数为 0 → 记「模型内 θ=5 s
+  永不触发，`aging_5.0` 与 `shortest` 决策恒等」；否则列出触发次数。
+- **H3c-4（k 的方向性）**：R0 主集上 `ratio_*` 的 `response_mean` 随 k 增大而不增
+  （k=0 ≡ HRRN，k→∞ ≡ SPT）。判据：逐种子统计相邻 k 的「下降 / 持平 / 上升」对数与
+  Spearman(k, response_mean)。这是**方向性假设**，不成立必须如实报告，不得改写为「无差异」。
+- **H3c-5（θ 的方向性）**：R0 主集上 `aging_θ` 的 `long_p99_queue_wait_ms` 随 θ 增大而
+  增大（老化越强，长请求越少被拖）。判据同 H3c-4 的计数口径，不预设结论。
+- **H3c-6（与 E3 的排序一致性）**：对每个场景，R0 主集 12 条件的 `response_mean` 均值
+  与 E3 归档 12 条件均值的 Spearman ρ。判据：ρ ≥ 0.7 → 「模型可复现 E3 的条件排序」；
+  0.3 ≤ ρ < 0.7 → 「部分一致」；ρ < 0.3 → 「不一致，E3 的条件差异不能由该确定性模型解释」。
+  只读 E3 归档，不修改。
+- **H3c-7（模型内阈值重判）**：R0 下用 v2 四个胜出阈值重判 12 条件，报告 verdict class。
+  必须同时写明：模型内的阈值判定**不能**迁移到实盘，因为实盘 MDE 为 0.16–0.28
+  （`aging-repeat/noise_power.md`），且模型使用计划服务时间与零延迟。
+- **H3c-8（保真自检）**：① `fifo` 的 `overtake_pairs == 0`；② `delivered == requests`；
+  ③ `peak_concurrency ≤ 8`；④ `notify_missing == notify_duplicate == 0`；
+  ⑤ 同一 (变体, 场景, 种子, 条件) 在**两个独立进程**中重跑，全部数值列逐位相同。
+  任一不满足 → 该变体结果作废并在报告中写明作废原因。
+
+**明确不做的事。** 不修改 E3 / E3b 的任何归档；不重跑 E3；不把模型结论写成实盘结论；
+不因为结果不利而调整 δ_c / Δ_w / 超额 / 相位（只取 E3b-3 实测值）；不在扩展集上挑种子。
+
+**产物。** `benchmark/experiments_aging_replay.py` →
+`docs-4v4/results-v2/aging-replay/{raw_runs.csv,summary.json,summary.md,identity.md,monotone.md,crosscheck.md}`，
+日志 `docs-4v4/results-v2/aging_replay_run.log`。

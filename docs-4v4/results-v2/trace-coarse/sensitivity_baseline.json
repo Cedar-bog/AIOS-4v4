@@ -1,0 +1,2048 @@
+{
+  "check_archived": {
+    "cells_compared": 160,
+    "rows_archived": 160,
+    "max_abs_diff": 4.917280828409254e-05,
+    "mismatched": [],
+    "tolerance": 0.0001,
+    "passed": true
+  },
+  "check_e15": {
+    "cells_compared": 16,
+    "max_abs_diff": 4.7072670305625675e-05,
+    "mismatched": [],
+    "tolerance": 0.0001,
+    "passed": true
+  },
+  "verdicts_a": {
+    "H16.1": {
+      "cells": 16,
+      "hits": 10,
+      "threshold": 12,
+      "passed": false,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3": 0.3653,
+          "share_tiered": 0.3046,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3": 0.6204,
+          "share_tiered": 0.5805,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3": 0.3209,
+          "share_tiered": 0.2957,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3": 0.5958,
+          "share_tiered": 0.5708,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3": 0.2927,
+          "share_tiered": 0.2945,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3": 0.5108,
+          "share_tiered": 0.583,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3": 0.3515,
+          "share_tiered": 0.2898,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3": 0.5764,
+          "share_tiered": 0.4381,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3": 0.1078,
+          "share_tiered": 0.2133,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3": 0.452,
+          "share_tiered": 0.5972,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3": 0.1856,
+          "share_tiered": 0.2021,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3": 0.2088,
+          "share_tiered": 0.5253,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3": 0.1583,
+          "share_tiered": 0.1825,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3": 0.2885,
+          "share_tiered": 0.5848,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3": 0.2062,
+          "share_tiered": 0.2216,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3": 0.3462,
+          "share_tiered": 0.4966,
+          "hit": true
+        }
+      ]
+    },
+    "H16.1_shortest_only": {
+      "cells": 8,
+      "hits": 5,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    },
+    "H16.2": {
+      "cells": 16,
+      "hits": 0,
+      "threshold": 12,
+      "passed": false,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3": 0.3653,
+          "share_coarse3_perm": 0.3653,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3": 0.6204,
+          "share_coarse3_perm": 0.6204,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3": 0.3209,
+          "share_coarse3_perm": 0.3209,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3": 0.5958,
+          "share_coarse3_perm": 0.5958,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3": 0.2927,
+          "share_coarse3_perm": 0.2927,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3": 0.5108,
+          "share_coarse3_perm": 0.5108,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3": 0.3515,
+          "share_coarse3_perm": 0.3515,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3": 0.5764,
+          "share_coarse3_perm": 0.5764,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3": 0.1078,
+          "share_coarse3_perm": 0.1078,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3": 0.452,
+          "share_coarse3_perm": 0.452,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3": 0.1856,
+          "share_coarse3_perm": 0.1856,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3": 0.2088,
+          "share_coarse3_perm": 0.2088,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3": 0.1583,
+          "share_coarse3_perm": 0.1583,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3": 0.2885,
+          "share_coarse3_perm": 0.2885,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3": 0.2062,
+          "share_coarse3_perm": 0.2062,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3": 0.3462,
+          "share_coarse3_perm": 0.3462,
+          "hit": false
+        }
+      ]
+    },
+    "H16.2_shortest_only": {
+      "cells": 8,
+      "hits": 0,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    },
+    "H16.3": {
+      "cells": 16,
+      "hits": 11,
+      "threshold": 8,
+      "passed": true,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "delta_default": -0.0607,
+          "delta_b1024": 0.0255,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "delta_default": -0.0399,
+          "delta_b1024": 0.0877,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "delta_default": -0.0252,
+          "delta_b1024": 0.0628,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "delta_default": -0.025,
+          "delta_b1024": 0.1329,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "delta_default": 0.0017,
+          "delta_b1024": 0.0668,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "delta_default": 0.0722,
+          "delta_b1024": 0.1605,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "delta_default": -0.0617,
+          "delta_b1024": 0.0205,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "delta_default": -0.1384,
+          "delta_b1024": -0.0359,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "delta_default": 0.1054,
+          "delta_b1024": 0.0419,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "delta_default": 0.1452,
+          "delta_b1024": 0.1311,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "delta_default": 0.0164,
+          "delta_b1024": 0.0315,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "delta_default": 0.3165,
+          "delta_b1024": 0.1477,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "delta_default": 0.0242,
+          "delta_b1024": 0.0324,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "delta_default": 0.2964,
+          "delta_b1024": 0.237,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "delta_default": 0.0154,
+          "delta_b1024": 0.0266,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "delta_default": 0.1503,
+          "delta_b1024": 0.096,
+          "hit": false
+        }
+      ]
+    },
+    "H16.3_shortest_only": {
+      "cells": 8,
+      "hits": 4,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    },
+    "H16.4": {
+      "cells": 16,
+      "hits": 0,
+      "threshold": 8,
+      "passed": false,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.3653,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.6204,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.3209,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.5958,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.2927,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.5108,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.3515,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.5764,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.1078,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.452,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.1856,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.2088,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.1583,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.2885,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.2062,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.3462,
+          "hit": false
+        }
+      ]
+    },
+    "H16.4_shortest_only": {
+      "cells": 8,
+      "hits": 0,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    },
+    "H16.5": {
+      "cells": 16,
+      "hits": 16,
+      "threshold": 12,
+      "passed": true,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.842807,
+          "key_hit_rate_tiered": 0.756457,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.839963,
+          "key_hit_rate_tiered": 0.749486,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.846246,
+          "key_hit_rate_tiered": 0.750827,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.84729,
+          "key_hit_rate_tiered": 0.731854,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.865658,
+          "key_hit_rate_tiered": 0.769951,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.88515,
+          "key_hit_rate_tiered": 0.751738,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.903851,
+          "key_hit_rate_tiered": 0.787987,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.943187,
+          "key_hit_rate_tiered": 0.756608,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.92543,
+          "key_hit_rate_tiered": 0.892203,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.928041,
+          "key_hit_rate_tiered": 0.894938,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.934272,
+          "key_hit_rate_tiered": 0.899784,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.939124,
+          "key_hit_rate_tiered": 0.90945,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.946604,
+          "key_hit_rate_tiered": 0.915406,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.959841,
+          "key_hit_rate_tiered": 0.937131,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.967418,
+          "key_hit_rate_tiered": 0.94421,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.989558,
+          "key_hit_rate_tiered": 0.986013,
+          "hit": true
+        }
+      ]
+    },
+    "H16.5_shortest_only": {
+      "cells": 8,
+      "hits": 8,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    }
+  },
+  "verdicts_b": {
+    "H16.1": {
+      "cells": 16,
+      "hits": 10,
+      "threshold": 12,
+      "passed": false,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3": 0.3653,
+          "share_tiered": 0.3046,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3": 0.6204,
+          "share_tiered": 0.5805,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3": 0.3209,
+          "share_tiered": 0.2957,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3": 0.5958,
+          "share_tiered": 0.5708,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3": 0.2927,
+          "share_tiered": 0.2945,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3": 0.5108,
+          "share_tiered": 0.583,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3": 0.3515,
+          "share_tiered": 0.2898,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3": 0.5764,
+          "share_tiered": 0.4381,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3": 0.1078,
+          "share_tiered": 0.2133,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3": 0.452,
+          "share_tiered": 0.5972,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3": 0.1856,
+          "share_tiered": 0.2021,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3": 0.2088,
+          "share_tiered": 0.5253,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3": 0.1583,
+          "share_tiered": 0.1825,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3": 0.2885,
+          "share_tiered": 0.5848,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3": 0.2062,
+          "share_tiered": 0.2216,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3": 0.3462,
+          "share_tiered": 0.4966,
+          "hit": true
+        }
+      ]
+    },
+    "H16.1_shortest_only": {
+      "cells": 8,
+      "hits": 5,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    },
+    "H16.2": {
+      "cells": 16,
+      "hits": 0,
+      "threshold": 12,
+      "passed": false,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3": 0.3653,
+          "share_coarse3_perm": 0.3653,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3": 0.6204,
+          "share_coarse3_perm": 0.6204,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3": 0.3209,
+          "share_coarse3_perm": 0.3209,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3": 0.5958,
+          "share_coarse3_perm": 0.5958,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3": 0.2927,
+          "share_coarse3_perm": 0.2927,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3": 0.5108,
+          "share_coarse3_perm": 0.5108,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3": 0.3515,
+          "share_coarse3_perm": 0.3515,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3": 0.5764,
+          "share_coarse3_perm": 0.5764,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3": 0.1078,
+          "share_coarse3_perm": 0.1078,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3": 0.452,
+          "share_coarse3_perm": 0.452,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3": 0.1856,
+          "share_coarse3_perm": 0.1856,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3": 0.2088,
+          "share_coarse3_perm": 0.2088,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3": 0.1583,
+          "share_coarse3_perm": 0.1583,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3": 0.2885,
+          "share_coarse3_perm": 0.2885,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3": 0.2062,
+          "share_coarse3_perm": 0.2062,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3": 0.3462,
+          "share_coarse3_perm": 0.3462,
+          "hit": false
+        }
+      ]
+    },
+    "H16.2_shortest_only": {
+      "cells": 8,
+      "hits": 0,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    },
+    "H16.3": {
+      "cells": 16,
+      "hits": 14,
+      "threshold": 8,
+      "passed": true,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "delta_default": -0.0607,
+          "delta_b1024": 0.0268,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "delta_default": -0.0399,
+          "delta_b1024": 0.0827,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "delta_default": -0.0252,
+          "delta_b1024": 0.0638,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "delta_default": -0.025,
+          "delta_b1024": 0.1219,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "delta_default": 0.0017,
+          "delta_b1024": 0.0678,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "delta_default": 0.0722,
+          "delta_b1024": 0.1352,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "delta_default": -0.0617,
+          "delta_b1024": 0.0206,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "delta_default": -0.1384,
+          "delta_b1024": -0.0333,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "delta_default": 0.1054,
+          "delta_b1024": 0.0504,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "delta_default": 0.1452,
+          "delta_b1024": 0.1904,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "delta_default": 0.0164,
+          "delta_b1024": 0.0438,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "delta_default": 0.3165,
+          "delta_b1024": 0.2523,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "delta_default": 0.0242,
+          "delta_b1024": 0.043,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "delta_default": 0.2964,
+          "delta_b1024": 0.3558,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "delta_default": 0.0154,
+          "delta_b1024": 0.0379,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "delta_default": 0.1503,
+          "delta_b1024": 0.1518,
+          "hit": true
+        }
+      ]
+    },
+    "H16.3_shortest_only": {
+      "cells": 8,
+      "hits": 7,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    },
+    "H16.4": {
+      "cells": 16,
+      "hits": 0,
+      "threshold": 8,
+      "passed": false,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.3653,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.6204,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.3209,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.5958,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.2927,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.5108,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.3515,
+          "hit": false
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.5764,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.1078,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.452,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.1856,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.2088,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.1583,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.2885,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "share_coarse3_perm": 0.2062,
+          "hit": false
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "share_coarse3_perm": 0.3462,
+          "hit": false
+        }
+      ]
+    },
+    "H16.4_shortest_only": {
+      "cells": 8,
+      "hits": 0,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    },
+    "H16.5": {
+      "cells": 16,
+      "hits": 16,
+      "threshold": 12,
+      "passed": true,
+      "detail": [
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.842807,
+          "key_hit_rate_tiered": 0.756457,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.839963,
+          "key_hit_rate_tiered": 0.749486,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.846246,
+          "key_hit_rate_tiered": 0.750827,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.84729,
+          "key_hit_rate_tiered": 0.731854,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.865658,
+          "key_hit_rate_tiered": 0.769951,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.88515,
+          "key_hit_rate_tiered": 0.751738,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.903851,
+          "key_hit_rate_tiered": 0.787987,
+          "hit": true
+        },
+        {
+          "trace": "azure_code.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.943187,
+          "key_hit_rate_tiered": 0.756608,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.92543,
+          "key_hit_rate_tiered": 0.892203,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.65,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.928041,
+          "key_hit_rate_tiered": 0.894938,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.934272,
+          "key_hit_rate_tiered": 0.899784,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 0.85,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.939124,
+          "key_hit_rate_tiered": 0.90945,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.946604,
+          "key_hit_rate_tiered": 0.915406,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.0,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.959841,
+          "key_hit_rate_tiered": 0.937131,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "hrrn",
+          "key_hit_rate_coarse3": 0.967418,
+          "key_hit_rate_tiered": 0.94421,
+          "hit": true
+        },
+        {
+          "trace": "azure_conv.csv",
+          "utilization": 1.5,
+          "policy": "shortest",
+          "key_hit_rate_coarse3": 0.989558,
+          "key_hit_rate_tiered": 0.986013,
+          "hit": true
+        }
+      ]
+    },
+    "H16.5_shortest_only": {
+      "cells": 8,
+      "hits": 8,
+      "note": "只报告的敏感性（shortest 单策略的 8 格），不改变预注册门槛"
+    }
+  },
+  "b1024_rows": [
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "coarse3",
+      "share_a": 0.4385062168349297,
+      "share_b": 0.409067664828235
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "coarse3_perm",
+      "share_a": 0.4385062168349297,
+      "share_b": 0.409067664828235
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "share_a": 0.46395902520269094,
+      "share_b": 0.43585493823428595
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.4734352682495033,
+      "share_b": 0.4458280111341185
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.1730598098655637,
+      "share_b": 0.1297041708120466
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "coarse3",
+      "share_a": 0.6503593462608226,
+      "share_b": 0.6701049965190046
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "coarse3_perm",
+      "share_a": 0.6503593462608226,
+      "share_b": 0.6701049965190046
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered",
+      "share_a": 0.7380314460396328,
+      "share_b": 0.7528258911072302
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.7259262596560153,
+      "share_b": 0.74140433454207
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.3568718262581927,
+      "share_b": 0.39319192763679883
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "coarse3",
+      "share_a": 0.3723508271917159,
+      "share_b": 0.3627790535020155
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "coarse3_perm",
+      "share_a": 0.3723508271917159,
+      "share_b": 0.3627790535020155
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "share_a": 0.43515998368508957,
+      "share_b": 0.42654606202107676
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.38279854840996697,
+      "share_b": 0.3733861045296675
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.20063057020785874,
+      "share_b": 0.18844002872717655
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "coarse3",
+      "share_a": 0.6121365051441289,
+      "share_b": 0.644182509373668
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "coarse3_perm",
+      "share_a": 0.6121365051441289,
+      "share_b": 0.644182509373668
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered",
+      "share_a": 0.745061268976355,
+      "share_b": 0.7661247816838166
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.6959586444083244,
+      "share_b": 0.7210791073971556
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.3735697280060668,
+      "share_b": 0.4253265636249708
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "coarse3",
+      "share_a": 0.33496399965078777,
+      "share_b": 0.32508900142550684
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "coarse3_perm",
+      "share_a": 0.33496399965078777,
+      "share_b": 0.32508900142550684
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "share_a": 0.4017948021151376,
+      "share_b": 0.3929121622815573
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.3608237111910752,
+      "share_b": 0.3513326991040372
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.1851096358936954,
+      "share_b": 0.1730094775637362
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "coarse3",
+      "share_a": 0.5484242904578868,
+      "share_b": 0.6194609172071679
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "coarse3_perm",
+      "share_a": 0.5484242904578868,
+      "share_b": 0.6194609172071679
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered",
+      "share_a": 0.708891344584108,
+      "share_b": 0.7546851648921847
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.6293373210149684,
+      "share_b": 0.6876456529747342
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.2900775005610132,
+      "share_b": 0.40175423282967165
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "coarse3",
+      "share_a": 0.377620118927886,
+      "share_b": 0.37419222491938975
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "coarse3_perm",
+      "share_a": 0.377620118927886,
+      "share_b": 0.37419222491938975
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "share_a": 0.3980881347356319,
+      "share_b": 0.39477297282354007
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.3944827590028649,
+      "share_b": 0.39114773969137984
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.20808372222162264,
+      "share_b": 0.20372206924024577
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "coarse3",
+      "share_a": 0.5585918131058082,
+      "share_b": 0.5902623594566874
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "coarse3_perm",
+      "share_a": 0.5585918131058082,
+      "share_b": 0.5902623594566874
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered",
+      "share_a": 0.5227253949200449,
+      "share_b": 0.5569693168749984
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.5310923542410615,
+      "share_b": 0.564735956172826
+    },
+    {
+      "trace": "azure_code.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.24262176979452696,
+      "share_b": 0.29696281524192136
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "coarse3",
+      "share_a": 0.3499392770367903,
+      "share_b": 0.21738265760303008
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "coarse3_perm",
+      "share_a": 0.3499392770367903,
+      "share_b": 0.21738265760303008
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "share_a": 0.3918070529442003,
+      "share_b": 0.2677878680014801
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.23720322523333168,
+      "share_b": 0.08165812274331781
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.0782022088448515,
+      "share_b": -0.10976546045232766
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "coarse3",
+      "share_a": 0.6222607204373429,
+      "share_b": 0.4512883303741456
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "coarse3_perm",
+      "share_a": 0.6222607204373429,
+      "share_b": 0.4512883303741456
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered",
+      "share_a": 0.7533585421375684,
+      "share_b": 0.6417236610941301
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.5818070006205052,
+      "share_b": 0.39252444389410174
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.65,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.11029652104168437,
+      "share_b": -0.2924011555705062
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "coarse3",
+      "share_a": 0.40956654470386095,
+      "share_b": 0.17827724490631622
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "coarse3_perm",
+      "share_a": 0.40956654470386095,
+      "share_b": 0.17827724490631622
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "share_a": 0.4410271491499715,
+      "share_b": 0.2220618481168579
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.3766835599102409,
+      "share_b": 0.13251307517991645
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.10726298651125837,
+      "share_b": -0.24244707293921688
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "coarse3",
+      "share_a": 0.5644223086775959,
+      "share_b": 0.256341893174352
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "coarse3_perm",
+      "share_a": 0.5644223086775959,
+      "share_b": 0.256341893174352
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered",
+      "share_a": 0.7121711429453684,
+      "share_b": 0.5085922277672263
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.5441852111122895,
+      "share_b": 0.22179126773398158
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 0.85,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.33907181325921015,
+      "share_b": -0.12839710088725423
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "coarse3",
+      "share_a": 0.37592046262925544,
+      "share_b": 0.17155686565677128
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "coarse3_perm",
+      "share_a": 0.37592046262925544,
+      "share_b": 0.17155686565677128
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "share_a": 0.40833866906570976,
+      "share_b": 0.21459086844293768
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.3399042890191004,
+      "share_b": 0.12374669088585688
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.13377358898345298,
+      "share_b": -0.14988439777528026
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "coarse3",
+      "share_a": 0.515034571366428,
+      "share_b": 0.27187751995254844
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "coarse3_perm",
+      "share_a": 0.515034571366428,
+      "share_b": 0.27187751995254844
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered",
+      "share_a": 0.7519991574519242,
+      "share_b": 0.6276538947554539
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.5666332324155623,
+      "share_b": 0.34934725868440053
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.0,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.32697503102026193,
+      "share_b": -0.01047328451457877
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "coarse3",
+      "share_a": 0.4502728390981328,
+      "share_b": 0.2151584247092099
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "coarse3_perm",
+      "share_a": 0.4502728390981328,
+      "share_b": 0.2151584247092099
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered",
+      "share_a": 0.47685120484651783,
+      "share_b": 0.25310416930075463
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.4010477814214238,
+      "share_b": 0.14488015840090768
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "hrrn",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.17189203440800482,
+      "share_b": -0.1822838790788686
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "coarse3",
+      "share_a": 0.589970910657567,
+      "share_b": 0.3515114038971133
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "coarse3_perm",
+      "share_a": 0.589970910657567,
+      "share_b": 0.3515114038971133
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered",
+      "share_a": 0.685952544784129,
+      "share_b": 0.5033128169778651
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_0.3",
+      "share_a": 0.5941002311455912,
+      "share_b": 0.3580422021154351
+    },
+    {
+      "trace": "azure_conv.csv",
+      "utilization": 1.5,
+      "policy": "shortest",
+      "mode": "tiered_noisy_1.0",
+      "share_a": 0.14380306800658146,
+      "share_b": -0.35413306237965697
+    }
+  ],
+  "limits": [
+    "本节只做口径重算，不新增任何仿真；所有原始行来自已归档的 runs.csv。",
+    "口径 B 与 E14/E15/E18 一致；口径 A 是 E16 的原始实现。两者都如实保留。",
+    "H16.1 / H16.2 / H16.4 / H16.5 的判据只用 default 臂，其 flat 基线在两种口径下相同，因此命中数不变；H16.3 是跨臂比较，命中数可能变化。",
+    "门槛 12/16、8/16 与 12/16 未因结果修改；若某假设在口径 B 下翻转，按翻转如实报告。",
+    "报告 5.17 中引用的 b1024 绝对份额依赖基线，需按第四节改写。"
+  ]
+}

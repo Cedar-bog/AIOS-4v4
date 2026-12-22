@@ -14,6 +14,7 @@
 | A4 | 真实运行的 `run_meta.json` 把模型名写成 `mock-model` | `run_once` 直接写入 `model_name` 形参（默认 `"mock-model"`），而 `llm.describe()` 正确记录 `deepseek-v4.1-flash-1214` | 元数据自相矛盾，容易被误读为假后端 | 真实后端时写实际模型名，假后端保留 `mock-model` |
 | A5 | `scenario_stats.json` 的两个真实配置已过期 | 其中 `v2_real_continuous` / `v2_real_overload` 记为 60 请求、`max_concurrency=4`、档位 32/128/512；实际配置为 40 请求、C=3/C=1、类别 short/medium/long | 报告"逐配置统计冻结在该文件"与实际不符 | 按最终配置重新生成真实部分 |
 | A6 | 预测器训练标签与评估口径不同 | 训练标签是 `release − admit`（`bounded_scheduler._run_worker` 的 `elapsed_ms`），评估口径是 `service_ms = backend_done − exec_start` | 理论上会引入系统性偏差 | 已量化：真实 API 五个条件中标签比 `service_ms` 平均高 2.3~3.5 ms、最大 31 ms，相对 8 s 量级服务时间可忽略；记录为已知差异，不改实现 |
+| A7 | 打点时钟的分辨率只有 15.625 ms，所有派生时长都被量化 | `aios/utils/probe.py` 用 `time.monotonic()`；本机 CPython 3.11.17 上 `time.get_clock_info("monotonic")` 为 `GetTickCount64()`、分辨率 0.015625 s；`real-v3/seed0/fifo/events.jsonl` 的 1040 个时间戳相对该栅格只有 8 个相位；`requests.csv` 中所有时长都是整数毫秒 | 任意两个时间点之差带三角分布（±15.625 ms，标准差 6.38 ms）的量化误差，逐请求口径在 16 ms 以下不可分辨 | 记录为已知测量局限（详见 §J）；不改打点代码以保持与已归档结果可比；用蒙特卡洛给出各判定指标受影响的上界并在报告局限中披露 |
 
 补充：`scenario_stats.json` 重新生成后，两个真实配置的服务时间统计（如均值 365.9 ms）仍然来自合成服务模型，只描述场景文件里的计划值，不代表真实 API 观测；真实观测见 `docs-4v4/results-v2/real/`。该文件的分位数用线性插值，`benchmark/metrics.py` 用最近秩，两者不可混用。
 
@@ -462,4 +463,96 @@ E6 中 `hrrn_calibrated` 从 5/5 严格胜出掉到 0/5 的结果。
 口径与 v2 结论不同，且没有"已被 `最终报告.md` 取代"的提示。
 
 处置：加顶部提示。
+
+## J 打点时钟分辨率与量化伪影（新增，2026-12-22）
+
+### J1 事实与机制
+
+`aios/utils/probe.py` 的所有时间戳取自 `time.monotonic()`。在本机（Windows，CPython 3.11.17）上
+该时钟的实现是 `GetTickCount64()`，`time.get_clock_info("monotonic").resolution = 0.015625 s`；
+连续 4000 次调用只返回同一个值。同一解释器里 `time.perf_counter()`（`QueryPerformanceCounter`）
+的标称分辨率是 1e-7 s，但打点没有用它。
+
+于是每个时间戳被量化到 15.625 ms 的栅格上，任意两个时间点之差满足
+`D_rec = D_true + (e2 − e1)`，其中 `e ~ U(−7.8125, +7.8125) ms`，即三角分布，标准差
+`15.625/√6 ≈ 6.38 ms`。另外 `GetTickCount64()` 返回整数毫秒，所以 `requests.csv` 里的所有时长
+都是整数毫秒（`real-v3/seed0/fifo/requests.csv` 的 `response_ms` 只有"整数"与"整数+1"两种小数部分，
+后者是浮点误差）。
+
+事件时间戳栅格核对（`real-v3/seed0/fifo/events.jsonl`，1040 个事件、跨度 612.5 s）：相对
+15.625 ms 栅格只有 8 个不同相位，残差中位数 0.375 ms、最大 0.875 ms（即毫秒取整本身）。
+
+### J2 误差模型被数据验证
+
+用 E2 已完成的 44 个运行（`docs-4v4/results-v2/info/requests.csv`，7920 条逐请求记录，场景
+`v2_continuous_steady`）核对 `service_ms − planned_service_ms`：均值 +1.02 ms、中位 +0.99 ms、
+P10 −7.6 ms、P90 +9.4 ms、min −15.1 ms、max +17.0 ms；85.5% 的请求 |差值| > 1 ms、45.1% > 5 ms。
+
+理论预测（三角分布 ±15.625 ms 叠加约 1 ms 真实开销：线程启动与 sleep 取整）给出
+P10 = −7.6 ms、P90 = +9.6 ms，与实测的 −7.6 / +9.4 在 0.2 ms 内吻合，**误差模型成立**。
+
+分桶核对：按计划耗时分成 [20,40)、[40,80)、[80,160)、[160,320)、[320,640)、[640,+inf) 六桶，
+各桶差值均值都在 +0.7~+1.1 ms、P10 在 −6.9~−10.0 ms、P90 在 +7.3~+11.2 ms，与计划耗时无关。
+说明差异来自时间戳量化，而不是假后端对不同耗时 behave 不同；最短的计划耗时是 26 ms，
+数据中没有出现短 sleep 系统性早退的迹象。
+
+### J3 影响范围
+
+受影响（真实线程 + 假后端，计时来自 `time.monotonic()`）：冻结合成实验 E1、E2 信息矩阵、
+E3 老化实验、真实 API v2/v3/v7，以及 `benchmark/real_replay.py` 的离线重放——重放把记录到的
+服务时间再交给假后端 sleep，因此在已量化一层之上又叠加一层量化。
+
+不受影响：`benchmark/trace_replay.py` 是纯离散事件仿真（`heapq` 事件循环，时间是解析量，
+不调用 `time.monotonic()`）；`benchmark/info_ceiling.py` 等离线求积同理。因此 §5 节的
+Azure trace 结论与本节无关。
+
+量级：合成实验计划耗时 26~1868 ms、均值 234.9 ms，伪影标准差 6.38 ms 相当于服务均值的 2.7%；
+真实 API 服务时间 0.59~12.8 s，伪影相当于 0.05%~1.1%。
+
+### J4 对 A3 的处置：两种口径的 MAE 差异已量化
+
+报告"对计划服务时间的 MAE 与对实测服务时间的 MAE 几乎相同"现在有了证据。在 E2 的 7920 条
+逐请求记录上，六个非 oracle 估计器的两种口径 MAE 差异为 0.002%~0.267%：
+
+| 估计器 | MAE(计划) | MAE(实测) | 差异 |
+| --- | --- | --- | --- |
+| sliding | 139.535 | 139.455 | 0.057% |
+| calibrated | 124.979 | 124.997 | 0.014% |
+| global_mean | 144.557 | 144.349 | 0.144% |
+| noisy_0.3 | 59.807 | 59.878 | 0.119% |
+| noisy_0.6 | 126.203 | 126.540 | 0.267% |
+| noisy_1.0 | 267.507 | 267.513 | 0.002% |
+
+**附带新发现**：oracle 的"零误差"只是对计划服务时间为 0；对实测服务时间其 MAE 为 5.057 ms、
+绝对误差 P95 12.1 ms、相对服务均值 2.18%。这 5.06 ms 全部是量化伪影（oracle 预测的就是计划值），
+所以 oracle 的真实预测误差仍是 0，但报告里"oracle 将误差降为 0"必须改写为"对计划服务时间为 0；
+对实测服务时间受打点量化限制约为 5 ms（服务均值的 2.2%）"。
+
+处置：报告 §5.6 的相应句子改为同时给出两个口径；`docs-4v4/results-v2/raw/mock_runs.csv` 与
+`mock_aggregate.csv` 仍是计划口径（未重跑 E1），在报告中标注为计划口径；E2 完成后用完整数据复核。
+
+### J5 对已报告结论的影响与待办
+
+- 均值类指标：伪影零均值且逐请求独立，单次运行（n=200）均值的标准差约 0.45 ms，10 个种子约
+  0.14 ms，不影响任何均值结论。
+- 分位数类指标：单次运行 P95/P99 的偏移上界是 ±15.625 ms。稳态 P95 667 ms → ±2.3%，
+  稳态长请求 P99 排队 275 ms → ±5.7%，过载 P95 2004 ms → ±0.8%。预设胜出标准的容差是
+  P95 5%、长 P99 20%，伪影不足以翻转远离容差的判定；贴近容差的判定需要逐条核对。
+- Jain：`slowdown = response/service` 的两个分量各带独立量化误差，会增加离散度从而系统性压低
+  Jain。这一项对所有策略同向，但压低幅度与真实离散度有关（分布越集中压低越多），因此策略之间
+  的 Jain 差可能被轻微扭曲。报告里 Jain 的变化量是 0.05~0.5，远大于预期的伪影量级，但需要
+  蒙特卡洛确认。
+- 逐请求口径的结论在 16 ms 以下不可分辨；合成实验里最小的均值差是稳态 `shortest` 的 9.9 ms，
+  它是 10 种子 × 200 请求的均值，伪影已在种子间方差里，不受此限。
+
+待办（都不与真实 API 运行并行）：
+
+1. E2 完成后运行
+   `python -m benchmark.clock_audit --requests docs-4v4/results-v2/info/requests.csv --draws 200 --out docs-4v4/results-v2/clock_audit.md --csv docs-4v4/results-v2/clock_audit.csv`，
+   覆盖 steady 与 overload 两个场景，给出各判定指标受影响的上界。
+2. 报告"局限"一节写入本节结论，并同步 LaTeX。
+3. 不修改 `probe.py`：已归档结果与正在进行的真实 API 运行必须保持同一套打点代码，
+   否则 v3 与 E7 之间会引入不可比因素。若将来要做高分辨率对照，应作为独立实验预注册，
+   同时记录 `time.monotonic()` 与 `time.perf_counter()` 两个时间戳并配对比较。
+
 

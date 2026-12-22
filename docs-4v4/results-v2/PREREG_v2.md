@@ -381,6 +381,57 @@ E7 用一次真实 API 运行把这两条缺口补上：**同一批请求、同�
 因此一律是"跨总体、冻结标定"，`loocv` 只在 `--root` 与 `--calibration-root` 相同时
 （v2 重放）才有意义。
 
+### E7 运行后记录（2026-12-23，6 个运行全部完成、独立核验通过）
+
+**运行与核验。** `real-v7/seed{0,1}/{fifo,hrrn_sliding,hrrn_calibrated}` 共 6 个运行，
+每个 80 请求、状态码全 200、429/408/超时/重试均为 0、`clean=True`。
+`benchmark/real_v7_verify` 不信任运行器自报的 verification 块，从 `events.jsonl` 的原始
+时间戳独立重建时长并与 `requests.csv`/`summary.json`/`compact.json` 三处比对：
+6 个运行 × 18 项 = **108 项检查，0 项未通过**；`durations_match_events` 的六个时长段
+最大绝对差全部为 0.0 ms；`notify_exactly_once`、`concurrency_le_1`（扫掠峰值 1）、
+`status_all_200` 全部通过。场景核验 `scenario_diff_only_max_tokens`：v7 与 v3 的
+`scenario.jsonl` 逐行只差 `max_tokens` 一个字段（seed0 有 21/80 行不同、seed1 有 28/80 行
+不同——其余行在 v3 里本来就是 1600，即长请求档位）。运行日志扫描 18 行，429/408/timeout/retry
+各 0 次。已知的 `release`/`return` 线程竞态（3 个请求）不影响任何时长口径，见 `verify_v7.md`。
+
+**判定（阈值全部沿用运行前写定的值）。**
+
+| 假设 | 类型 | 判定 | 关键数字 |
+| --- | --- | --- | --- |
+| H7.1a 未配对比值落在 [0.97, 1.03] 且无严格胜出 | 对照（预注册降级） | **False** | 均值比 1.0632 / 0.7445 / 0.9345 / 1.0634，2/4 判为 strict_win |
+| H7.1b 配对均值比全部落在 [0.97, 1.03] 且无严格胜出 | 主判定，确认性 | **通过** | 6 份服务实现 0.9996~1.0046，严格胜出 0/6 |
+| H7.2 负载仍然异质（操纵检验） | 确认性 | **通过** | 服务 CV 0.5436~0.6547（阈值 0.40）；long/short 10.355~13.597（阈值 5.0） |
+| H7.3 估计器精度塌陷 | 确认性 | **通过** | MAE/服务 0.442 / 0.555，是 v3 同种子（0.1177 / 0.1151）的 3.755 / 4.822 倍 |
+| H7.4 调度机会仍在 | 确认性 | **通过** | `oracle_shortest` 配对均值比 0.7499~0.8193，全部 ≤ 0.90 |
+| H7.5 阳性对照：v3 档位可见时收益存在 | 确认性 | **通过** | v3 的 `hrrn_calibrated` 配对均值比 0.833~0.865，8/8 ≤ 0.97 |
+| H7.6 先验数字的逐位复现 | 探索性 | 复现 | 12 个先验数字（v3/v7 的 min/max/极差与三类别均值）差均为 0.0 |
+
+H7.2 与 H7.5 同时成立，因此 H7.1b 的"无收益"可以归因于**档位信息缺失**，而不是负载变同质
+（H7.2）或"档位拿掉并没有改变收益"（H7.5）。
+
+**E7 的机制链（运行后按预注册的 H7.6 读数）**：`max_tokens` 抹平 → 标定估计器的先验区分度
+从 9793.2 ms 压到 1789.4 ms → 实测预测值与服务时间的秩相关从 v3 的 0.6644 / 0.7215 掉到
+v7 的 **−0.0305 / −0.0393** → HRRN 的得分被等待时长主导 → 配对均值比回到 1.0。
+这条链在 v7 的 `hrrn_calibrated` 分类别读数上可以直接看到：v7 seed0 的实测预测均值
+long/medium/short = 8169.2 / 8368.6 / 8484.5 ms（三类几乎相同，且方向与真实服务时间
+9571.6 / 931.1 / 734.3 ms 相反），而 v3 seed0 是 9718.3 / 1147.0 / 913.7 ms。
+
+**一处必须写明的残余差异。** 抹平 `max_tokens` 同时也改动了后端的截断上限，因此 v7 的
+**实测服务时间**与 v3 并不逐位相同：seed0 的 `hrrn_calibrated` 三类别服务均值为
+9571.6 / 931.1 / 734.3 ms，v3 为 9775.2 / 981.9 / 946.0 ms（short 类轻 22%）。这个差异
+不改变判定，理由有两条：H7.2 的异质性阈值仍以大幅余量通过；H7.4 的上界几乎不变——
+`oracle_shortest` 的配对均值比 v3 为 0.7725（0.7306~0.8057）、v7 为 0.7926
+（0.7499~0.8193），**可达上界只少了 2.1 个百分点（22.8% → 20.7%），而实际拿到的收益
+从 14.9% 掉到 0.06%**。上界损失解释不了收益的消失。
+
+**H7.1a 判 False 的处理。** 按运行前的口径修订，H7.1a 只作对照，不推翻 H7.1b。它的作用
+是再次演示 5.7 的结论：在同一批 v7 实现上，未配对比值跨越 0.7445~1.0634，而配对比值
+全部落在 1.000±0.005 以内。
+
+**没有做的事。** 没有改档位常数、没有换种子、没有重跑、没有因为 H7.1a 不成立而调整主判定
+口径。E7 与 v3 共用"条件顺序固定"的设计，因此现场比值同样无法区分策略效应与时间漂移
+（见 5.7），全部因果结论来自配对重放。
+
 ## E8 高分辨率双时钟开销量测（预注册于 2026-12-23，尚未运行）
 
 **动机**：AUDIT_v2.md §J1/J2 证明 Windows 上 `time.monotonic()` 即 `GetTickCount64()`，
@@ -1071,4 +1122,238 @@ E11 共用同一批服务时间，因此 180 次严格胜出**不是独立证据
 
 **独立确认需要什么。** 新的服务时间实现（不是新的 γ 网格），以及在看到任何 γ 结果之前
 就固定的 γ 网格与阈值。E7 完成后新增的实现可以提供一个弱的样本外检查，但不能替代前者。
+
+## E13 口径对齐复算：E11/E12 与 E5/E6/E7 是否逐位一致（离线、确定性；验证性）
+
+**动机（运行前写定，2026-12-23）。** 准备 E7 的写入时发现两族实验的重放口径并不相同，而
+两族的数字都被写进同一份报告：
+
+- **容量。** E5/E6/E7（`benchmark/real_replay.py`）在 `--capacity 1` 下重放；E11/E12
+  （`benchmark/experiments_rank_scale.py`、`benchmark/experiments_hrrn_gamma.py`）在每个
+  实现自身的实测并发上限下重放（v2 的 `steady_mechanism/*` 为 3，其余为 1）。
+- **标定。** E5 对 v2 用 loocv、对 v3/v7 用 v2 的冻结标定，全部经由
+  `real_replay.calibration_for`；E11/E12 用"同 root 内留一实现"，走自己的行加载器加
+  `predictors.fit_calibration`。
+
+E5 一侧的口径在 `AUDIT_v2.md` F1/F2 里有记录（"重放（C=1）"、"策略扫描全部在 C=1 的
+bounded 语义下进行"），E11/E12 一侧没有任何记录；两族数字此前从未逐格比对过。E13 就是
+把这条未记录的差异变成可核对的数字。
+
+**做法。** 给 E11/E12 增加两个开关，不改默认行为：
+
+- `--calibration-mode {pool,replay}`。`pool` 是原口径；`replay` 逐位沿用
+  `real_replay.calibration_for`（`--loocv-roots` 里的 root 走 loocv，其余 root 走
+  frozen），连行顺序都与 E5 相同，因此可以逐位比对。
+- `--capacity N`，覆盖各实现自身的源容量；默认不覆盖。
+
+重跑四组，输出到新目录，既有 `rank-scale/`、`hrrn-gamma/` 保留不动：
+
+| 组 | 口径 | 实现数 | 输出目录 |
+| --- | --- | --- | --- |
+| A | pool + 源容量（原口径） | 18 | `rank-scale-18/`、`hrrn-gamma-18/` |
+| B | pool + 源容量（原口径） | 19 | `rank-scale-19/`、`hrrn-gamma-19/` |
+| C | replay + C=1（E5 口径） | 18 | `rank-scale-e5-18/`、`hrrn-gamma-e5-18/` |
+| D | replay + C=1（E5 口径） | 19 | `rank-scale-e5/`、`hrrn-gamma-e5/` |
+
+18 实现的集合用 `--exclude real-v7/seed1/hrrn_calibrated` 复现（即 E11/E12 首次运行时的
+实现集合）。注意 B 组与 A 组在 `real-v7` 上**不**逐格相同：pool 口径下第 19 个实现会进入
+同 root 的留一池，改变其余 5 个 `real-v7` 实现的标定；因此 A 组必须单独跑，不能用 B 组
+截取。
+
+A 组是回归校验：与既有输出逐格相同才算通过，否则说明改动破坏了原口径。
+
+**假设与判据。**
+
+- **H13.1（验证性）** 在 E5 口径（组 C/D）下，E11 的 identity 变换格与 E12 的 γ=1.0 格、
+  参考格，与 E5/E6/E7 的 `replay_runs.csv` 在重叠单元上逐位相同。
+  判据：重叠单元的 `response_mean` 差为 0（两边的 CSV 都按 3 位小数取整），
+  `overtake_pairs` 相同。重叠单元的映射固定为：
+  `(calibrated, shortest)`↔`shortest_calibrated`、`(calibrated, hrrn)`↔`hrrn_calibrated`、
+  `(sliding, hrrn)`↔`hrrn_sliding`、`(oracle, shortest)`↔`oracle_shortest`、
+  `(calibrated, ratio_1)`↔`ratio_1`、`(calibrated, ratio_4)`↔`ratio_4`、
+  `(sliding, aging_1)`↔`aging_1`、E12 参考 `(任意基线, fifo)`↔`fifo`。
+  若不成立，必须先查明差异来源，再决定哪一族的数字可以写进报告。
+- **H13.2（验证性）** 口径从（pool，源容量）换成（replay，C=1）后，E11 的
+  H11.1/H11.2/H11.3/H11.5 与 E12 的 H12.1/H12.3 判定不变。判据：六个布尔判定全部相同。
+  若有改变，按新口径改写结论并说明改变了哪一条。
+- **H13.3（验证性）** 加入第 19 个实现（`real-v7/seed1/hrrn_calibrated`，E12 首次运行时
+  尚无 `summary.json`）不改变上述判定。
+- **H13.4（探索性）** 口径变化对 E12 各 γ 的严格胜出计数与 `best_gamma` 的影响；
+  只报告，不判定通过与否。
+
+**判定与排除规则。** 不挑实现、不重跑、不因结果修改判据。E13 与 E11/E12 共用同一批服务
+时间实现，因此 H13.2/H13.3 只是口径稳健性检查，不构成独立确认；E11/E12 的结论仍受
+`PREREG_v2.md` 中 E11/E12 各节"独立确认需要什么"的限制。
+
+### E13 运行后记录（2026-12-23，八组重跑 + 离线核对，全部完成）
+
+**运行。** 全部离线、确定性，不发起网络调用。
+
+```bash
+# A 组：原口径（pool + 源容量），18 个实现 = E11/E12 首次运行时的实现集合
+python -m benchmark.experiments_rank_scale  --out docs-4v4/results-v2/rank-scale-18  --exclude real-v7/seed1/hrrn_calibrated
+python -m benchmark.experiments_hrrn_gamma   --out docs-4v4/results-v2/hrrn-gamma-18   --exclude real-v7/seed1/hrrn_calibrated
+# B 组：原口径，19 个实现
+python -m benchmark.experiments_rank_scale  --out docs-4v4/results-v2/rank-scale-19
+python -m benchmark.experiments_hrrn_gamma   --out docs-4v4/results-v2/hrrn-gamma-19
+# C 组：E5 口径（replay 标定 + C=1），18 个实现
+python -m benchmark.experiments_rank_scale  --out docs-4v4/results-v2/rank-scale-e5-18 --calibration-mode replay --loocv-roots real --capacity 1 --exclude real-v7/seed1/hrrn_calibrated
+python -m benchmark.experiments_hrrn_gamma   --out docs-4v4/results-v2/hrrn-gamma-e5-18  --calibration-mode replay --loocv-roots real --capacity 1 --exclude real-v7/seed1/hrrn_calibrated
+# D 组：E5 口径，19 个实现
+python -m benchmark.experiments_rank_scale  --out docs-4v4/results-v2/rank-scale-e5 --calibration-mode replay --loocv-roots real --capacity 1
+python -m benchmark.experiments_hrrn_gamma   --out docs-4v4/results-v2/hrrn-gamma-e5  --calibration-mode replay --loocv-roots real --capacity 1
+# 核对（只读已写出的 CSV，不重放）
+python -m benchmark.cross_impl_check
+```
+
+E11 四组分别为 4536 / 4788 / 4536 / 4788 次重放，E12 四组为 486 / 513 / 486 / 513 次；
+`scale_summary.json` / `gamma_summary.json` 里记录了每组的 `calibration`
+（`{mode, root, loocv_roots}`）与 `capacity`（`source` 或 `1`）。
+
+**H13.1（验证性）通过。** 比对单元 304 个（19 个实现 × 16 个映射单元：E11 的 8 个 identity 格、
+E12 的 2 个 γ=1.0 格与 6 个参考格），重放侧缺失 0，实际比对 304，**不一致 0**，
+`response_mean` 最大绝对差 **0.0 ms**；`response_p95` / `response_p99` / `queue_mean` 与
+`overtake_pairs` 同样逐位相同。结论：在 E5 口径下，E11/E12 与 E5/E6/E7 的重放是**同一条
+计算**，两族数字此前从未逐格比对过这件事现在闭合了。
+
+**A 组回归校验通过。** A 组与既有 `rank-scale/`、`hrrn-gamma/` 逐格比对：E11 左 4536 行、
+右 4536 行、配对 4536、仅左 0、仅右 0、`response_mean` 改变 **0** 格、最大差 0.0 ms；
+E12 486/486、改变 0 格、最大差 0.0 ms。给 E11/E12 加开关没有改动默认行为。
+
+**H13.2 / H13.3（验证性）通过。**
+
+| 组 | 口径 | 容量 | 实现数 | 判定 |
+| --- | --- | --- | --- | --- |
+| A 原口径 18 / E11 | pool | source | 18 | H11.1=H11.2=H11.3=H11.5=True |
+| B 原口径 19 / E11 | pool | source | 19 | H11.1=H11.2=H11.3=H11.5=True |
+| C E5 口径 18 / E11 | replay | 1 | 18 | H11.1=H11.2=H11.3=H11.5=True |
+| D E5 口径 19 / E11 | replay | 1 | 19 | H11.1=H11.2=H11.3=H11.5=True |
+| A–D / E12 | pool / replay | source / 1 | 18 / 19 | H12.1=H12.3=True |
+
+六个布尔判定在四组之间完全一致（`h13_2_passed = True`）。因此 **E11/E12 的结论对口径与
+实现集合都不敏感**，这一点此前只能靠"两族各自自洽"间接支持，现在有逐格证据。
+
+**H13.4（探索性，只报告）。** 各 γ 的严格胜出计数：
+
+| 组 | 合计 | best_gamma | 0.0 | 0.25 | 0.5 | 0.75 | 1.0 | 1.5 | 2.0 | 3.0 | 4.0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A 原口径 18 | 180 | 0.5 | 0 | 23 | 35 | 34 | 30 | 21 | 18 | 13 | 6 |
+| B 原口径 19 | 184 | 0.5 | 0 | 23 | 36 | 35 | 31 | 22 | 18 | 13 | 6 |
+| C E5 口径 18 | 196 | 0.5 | 0 | 23 | 39 | 37 | 33 | 25 | 19 | 14 | 6 |
+| D E5 口径 19 | 200 | 0.5 | 0 | 23 | 40 | 38 | 34 | 26 | 19 | 14 | 6 |
+
+`best_gamma` 在四组里都是 0.5，曲线形状不变；E5 口径让总数从 180 升到 196（+9%），
+因为 C=1 让原本空转的格变得有信息（见下）。**口径改变的是证据量，不是结论方向。**
+
+**口径效应与实现集合效应（逐格 `response_mean` 差）。**
+
+| 比较 | 配对格 | 改变格 | 最大差 ms | 平均差 ms |
+| --- | --- | --- | --- | --- |
+| 口径效应 18 (A vs C) E11 | 4536 | 790 | 21400.022 | 2112.5825 |
+| 口径效应 18 (A vs C) E12 | 486 | 105 | 21400.022 | 2054.7305 |
+| 口径效应 19 (B vs D) E11 | 4788 | 818 | 21400.022 | 2012.3056 |
+| 口径效应 19 (B vs D) E12 | 513 | 109 | 21400.022 | 1947.6053 |
+| 实现集合效应 (A vs B) E11 | 4536 | 49 | 122.862 | 0.7725 |
+| 实现集合效应 (A vs B) E12 | 486 | 3 | 122.862 | 0.2894 |
+| **实现集合效应 (C vs D) E11** | 4536 | **0** | **0.0** | **0.0** |
+| **实现集合效应 (C vs D) E12** | 486 | **0** | **0.0** | **0.0** |
+
+分 root 的口径效应（A vs C，E11）：`real` 1260 格里 504 格改变（最大 21400.022 ms，
+平均 7534.92 ms，来自 v2 `steady_mechanism/*` 的容量 3→1）；`real-v3` 2016 格里 112 格
+（最大 313.675 ms，平均 3.61 ms，纯标定口径差）；`real-v7` 1260 格里 174 格
+（最大 2998.825 ms，平均 64.60 ms，纯标定口径差——pool 用 v7 自己的平档位观测拟合，
+replay 用 v2 的冻结标定）。
+
+**一条方法学结论：pool 口径对"加入新数据"不稳定，replay 口径稳定。** A vs B（pool）改变
+49 个 E11 格、最大 122.862 ms，因为第 19 个实现会进入同 root 的留一池，改变其余 5 个
+`real-v7` 实现的标定；C vs D（replay/frozen）改变 **0** 格。同一份实现的数据，在 pool 口径下
+会因为旁边多了一个实现而变，在 replay 口径下不会。这不是"哪个更准"的问题——它决定了
+一个数字能不能被独立复现。
+
+**口径归属（不做事后切换）。** E11/E12 的**主口径仍是预注册的原口径**（pool + 源容量），
+本节不替换它，也不用 E5 口径重写任何已报告的判定；E5 口径作为"与 E5/E6/E7 可逐格比对"
+的对齐变体一并报告。两者的六个判定相同，因此这个归属选择不影响任何结论。
+
+### E13b 退化格机制诊断（运行后追加，探索性；`benchmark/degenerate_cells.py`）
+
+**动机。** E12 的事后敏感性分析把"γ=1 与 FIFO 逐请求相同"的 8 个格统一解释为"低负载批次，
+队列里几乎没有可重排的请求"。E13 换口径后发现其中 6 个在 C=1 下变得有信息，因此这个
+解释需要重新检查。做法：在同一个确定性重放器上重放 γ=1，但在每次派发时记录候选数、
+候选预测值与等待时长，把退化格分成三类——`no_opportunity`（派发时候选数恒为 1）、
+`flat_score`（有候选可比但 FIFO 队首每次都赢）、`reorders`（至少一次选了非队首）。
+诊断与 E12 已写出的 CSV 交叉校验：两种口径各 54 格，`n_reorder == 0` 与
+`n_start_changed_vs_fifo == 0` **不一致的格 0 个**。
+
+**判据（先写判据，再看结果）。** `make_hrrn` 的得分是 `1 + w·1000/max(1,p)`，比较两侧的
+`+1` 与夹取都相同，所以"候选 i 胜过队首 h"**恰好等价于** `w_i/p_i > w_h/p_h`。因此本节
+把决定量定义为 `最强竞争者比值 = max_{i≠h} (w_i/p_i) / (w_h/p_h)`，>1 即出现重排；并在
+每次有 ≥2 个候选的派发上记录**派发内**的候选预测极差比与等待极差比。模块内自检：
+108 行里"比值 > 1"与"`n_reorder > 0`"不一致的格 **0 个**。
+
+**结果。**
+
+| 口径 | 估计器 | no_opportunity | flat_score | reorders |
+| --- | --- | --- | --- | --- |
+| pool/source | oracle / calibrated / sliding | 2 / 2 / 2 | 0 / 2 / 0 | 16 / 14 / 16 |
+| replay/C=1 | oracle / calibrated / sliding | 0 / 0 / 0 | 0 / 2 / 0 | 18 / 16 / 18 |
+
+- **6 个格是容量口径造成的。** `real/steady_mechanism/{batched,bounded_fifo}` × 3 个估计器
+  在源容量 C=3 下 **0 次派发**出现过第二个候选（平均候选数恰为 1.0），因此策略无从重排；
+  这两次真实运行的提供负载 ρ = Σservice/(span×capacity) = 0.407 / 0.406，C=3 下队列确实
+  从未积累。换成 C=1（ρ = 1.22）后这 6 个格各有 28~32 次带候选的派发、2~9 次重排
+  （oracle 9 / 7、calibrated 6 / 7、sliding 3 / 2，最强竞争者比值 5.42~8.72）。重放器在
+  源容量下是**忠实**的，所以"空转"不是负载的性质，而是**容量口径的性质**。
+- **剩下 2 个格是 E7 的平档位机制。** `real-v7/seed0/fifo` 与 `real-v7/seed0/hrrn_sliding`
+  的 `calibrated` 格在 C=1 下有 75 / 66 次带候选的派发（平均候选 3.45 / 2.56），但
+  **重排 0 次**：派发内预测极差中位只有 1.086 / 1.044（最大 1.257 / 1.203），而派发内
+  等待极差中位是 6.08 / 5.04；最强竞争者比值最高只到 **0.945 / 0.922**（replay 口径
+  0.970 / 0.985）——差 3%~8% 就会重排。这两格**不是**低负载：提供负载 ρ = 1.103 / 1.071。
+  预测值太平，HRRN 的得分被等待时长主导，于是退化成 FIFO。这正是 E7 在真实端点上测到
+  的机制。
+- **决定量是派发内比值，不是整轮预测极差。** 同一口径（C=1）下按 root × 估计器看
+  "格内最大比值"的范围与重排次数：
+
+  | root | 估计器 | 最强竞争者比值 | 重排次数 |
+  | --- | --- | --- | --- |
+  | real-v3 | oracle | 5.80~9.45 | 15~27 |
+  | real-v7 | oracle | 5.19~10.62 | 15~25 |
+  | real-v3 | calibrated | 5.08~11.18 | 15~22 |
+  | real-v7 | calibrated | 0.97~1.10 | 0~2 |
+  | real-v3 | sliding | 4.25~12.10 | 12~19 |
+  | real-v7 | sliding | 1.02~1.70 | 1~5 |
+
+  **机会没变，信息没了**：oracle 的比值在 v3/v7 基本相同（v7 甚至略高），而 calibrated
+  从 5~11 崩塌到阈值 1.0 附近，sliding 也从 4~12 掉到 1~1.7。真实服务时间的异质性仍在
+  （E7 的 H7.2：类别极差比 10.4~13.6），估计器看不见它。
+- **本节自身的一处更正。** 本节上一稿用**整轮**预测极差比解释重排，方向对但因果量用错：
+  整轮极差比在 v7 的 `sliding` 上仍有 21.3~28.7（并不平），重排却从 12~19 掉到 1~5。
+  原因在 `DurationPredictor.predict`：key 无样本且全局 deque 为空时返回冷启动 500 ms，
+  之后随完成样本爬升到 ~10 s 量级——这是**时间上的爬坡**，不是同一次派发里候选之间的
+  区分度；它的派发内预测极差中位只有 1.06~1.29。`CalibratedPredictor` 冷启动即有先验，
+  没有这段爬坡，所以整轮极差比直接是 1.33~1.77。整轮极差比此后只作描述量。
+
+**对既有记录的更正（只更正归因，不改任何判定）。** E12 事后敏感性分析里"证据量是 46 格"
+的**数字**在原口径下仍然成立（8 个退化格），但它的**解释**需要改写为：6 个来自容量口径
+（源容量 C=3 下从未排队），2 个来自平档位导致的预测值平坦。若改用 E5 口径，证据量是
+**52 格**（只有 2 个 `flat_score` 格）。两种口径下各 γ 的严格胜出排序与 `best_gamma = 0.5`
+都不变。
+
+**复现。** 离线、确定性，不发起网络调用。
+
+```bash
+python -m benchmark.degenerate_cells                      # -> docs-4v4/results-v2/cross-impl/degenerate_cells.{csv,json,md}
+# 上面这一步同时把 E12 的事后敏感性说明按更正后的归因重写（数字不变，只有 S1 的归因段落变）：
+python -m benchmark.experiments_hrrn_gamma_post --dir docs-4v4/results-v2/hrrn-gamma
+python -m benchmark.experiments_hrrn_gamma_post --dir docs-4v4/results-v2/hrrn-gamma-18
+python -m benchmark.experiments_hrrn_gamma_post --dir docs-4v4/results-v2/hrrn-gamma-19
+python -m benchmark.experiments_hrrn_gamma_post --dir docs-4v4/results-v2/hrrn-gamma-e5
+python -m benchmark.experiments_hrrn_gamma_post --dir docs-4v4/results-v2/hrrn-gamma-e5-18
+```
+
+五个目录重跑后的 `gamma_sensitivity.json` 与重跑前**逐字节相同**（只改了 `gamma_sensitivity.md`
+里 S1 的归因段落），所以 S2/S3/S4 的任何数字都没有被触动。
+
+**没有做的事。** 没有因为 E5 口径更"好看"（严格胜出 196 对 180）而切换主口径；
+没有重跑任何既有实验；没有改动任何预注册阈值；没有改动 E12/E13 的任何判定，本节只改
+归因与度量口径。
 

@@ -13,6 +13,9 @@
 | docs-4v4/results-v2/real-v3 | calibrated | shortest | 2 | 80.0 | 0.1162 | 0.6707 |
 | docs-4v4/results-v2/real-v3 | global_mean | fifo | 2 | 80.0 | 0.5417 | -0.1132 |
 | docs-4v4/results-v2/real-v3 | sliding | hrrn | 2 | 80.0 | 0.2229 | 0.5927 |
+| docs-4v4/results-v2/real-v7 | calibrated | hrrn | 2 | 80.0 | 0.4985 | -0.0349 |
+| docs-4v4/results-v2/real-v7 | global_mean | fifo | 2 | 80.0 | 0.5559 | -0.1633 |
+| docs-4v4/results-v2/real-v7 | sliding | hrrn | 2 | 80.0 | 0.5661 | -0.1903 |
 
 ## 逐运行明细
 
@@ -30,3 +33,9 @@
 | docs-4v4/results-v2/real-v3 | seed1/hrrn_calibrated | calibrated | hrrn | 80 | 80 | 6688.275 | 769.92 | 0.1151 | 0.7215 |
 | docs-4v4/results-v2/real-v3 | seed1/hrrn_sliding | sliding | hrrn | 80 | 80 | 6718.562 | 1673.611 | 0.2491 | 0.6144 |
 | docs-4v4/results-v2/real-v3 | seed1/shortest_calibrated | calibrated | shortest | 80 | 80 | 6842.163 | 809.438 | 0.1183 | 0.7479 |
+| docs-4v4/results-v2/real-v7 | seed0/fifo | global_mean | fifo | 80 | 80 | 7395.1 | 3647.673 | 0.4933 | -0.1846 |
+| docs-4v4/results-v2/real-v7 | seed0/hrrn_calibrated | calibrated | hrrn | 80 | 80 | 7281.3 | 3218.665 | 0.442 | -0.0305 |
+| docs-4v4/results-v2/real-v7 | seed0/hrrn_sliding | sliding | hrrn | 80 | 80 | 7181.262 | 3559.223 | 0.4956 | -0.2762 |
+| docs-4v4/results-v2/real-v7 | seed1/fifo | global_mean | fifo | 80 | 80 | 6474.025 | 4004.328 | 0.6185 | -0.1419 |
+| docs-4v4/results-v2/real-v7 | seed1/hrrn_calibrated | calibrated | hrrn | 80 | 80 | 6616.012 | 3672.051 | 0.555 | -0.0393 |
+| docs-4v4/results-v2/real-v7 | seed1/hrrn_sliding | sliding | hrrn | 80 | 80 | 6663.475 | 4242.013 | 0.6366 | -0.1044 |

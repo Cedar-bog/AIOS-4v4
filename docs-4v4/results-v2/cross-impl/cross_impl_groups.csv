@@ -1,0 +1,9 @@
+H11.1,H11.2,H11.3,H11.4_n_improved,H11.5,H12.1,H12.3,H12.4_n_pareto,best_gamma,calibration,capacity,determinism_ok,dir,group,kind,n_realizations,n_runs,strict_wins_by_gamma,total_strict_wins
+True,True,True,43,True,,,,,pool,source,True,docs-4v4/results-v2/rank-scale-18,A 原口径 18,E11,18,4536,,
+True,True,True,44,True,,,,,pool,source,True,docs-4v4/results-v2/rank-scale-19,B 原口径 19,E11,19,4788,,
+True,True,True,49,True,,,,,replay,1,True,docs-4v4/results-v2/rank-scale-e5-18,C E5 口径 18,E11,18,4536,,
+True,True,True,51,True,,,,,replay,1,True,docs-4v4/results-v2/rank-scale-e5,D E5 口径 19,E11,19,4788,,
+,,,,,True,True,13,0.5,pool,source,,docs-4v4/results-v2/hrrn-gamma-18,A 原口径 18,E12,18,486,"{'0.0': 0, '0.25': 23, '0.5': 35, '0.75': 34, '1.0': 30, '1.5': 21, '2.0': 18, '3.0': 13, '4.0': 6}",180
+,,,,,True,True,13,0.5,pool,source,,docs-4v4/results-v2/hrrn-gamma-19,B 原口径 19,E12,19,513,"{'0.0': 0, '0.25': 23, '0.5': 36, '0.75': 35, '1.0': 31, '1.5': 22, '2.0': 18, '3.0': 13, '4.0': 6}",184
+,,,,,True,True,13,0.5,replay,1,,docs-4v4/results-v2/hrrn-gamma-e5-18,C E5 口径 18,E12,18,486,"{'0.0': 0, '0.25': 23, '0.5': 39, '0.75': 37, '1.0': 33, '1.5': 25, '2.0': 19, '3.0': 14, '4.0': 6}",196
+,,,,,True,True,13,0.5,replay,1,,docs-4v4/results-v2/hrrn-gamma-e5,D E5 口径 19,E12,19,513,"{'0.0': 0, '0.25': 23, '0.5': 40, '0.75': 38, '1.0': 34, '1.5': 26, '2.0': 19, '3.0': 14, '4.0': 6}",200

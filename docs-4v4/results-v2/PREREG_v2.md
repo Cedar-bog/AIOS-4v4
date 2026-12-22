@@ -2245,3 +2245,38 @@ noise_power 判定为在当前框架与种子数下不可判定。
 **产物。** `benchmark/experiments_aging_replay.py` →
 `docs-4v4/results-v2/aging-replay/{raw_runs.csv,summary.json,summary.md,identity.md,monotone.md,crosscheck.md}`，
 日志 `docs-4v4/results-v2/aging_replay_run.log`。
+
+## 补充诊断 F：重建派发时刻口径的爆炸半径（预注册；只读、不发起任何运行）
+
+**动机。** 5.22 证明 `benchmark.experiments_aging._overtaking` 在实盘上把**计划到达**当作参考顺序、
+用 `queue_wait_ms` 重建派发时刻，两个时间基准不一致。但同一重建式
+`dispatch = arrival_offset_ms + queue_wait_ms` 还出现在 `benchmark/real_replay.py` 的
+`measured_metrics()`（E5 的 `measured_overtake_pairs`）与 `measured_order()`——后者是 E5
+`fixed_order` 保真度重放的**派发顺序**来源。E5 / E6 / E11 / E13 的归档都带 `overtake_pairs` 列。
+因此必须先量出该缺陷的影响范围，再决定哪些归档数字需要作废。本节在看到任何结果之前写定。
+
+**口径定义。** 对每个同时具备 `events.jsonl`（含 `enqueue` 与 `exec_start`，连接键 `bench_request_id`）、
+`requests.csv` 与 `scenario.jsonl` 的归档运行：
+
+- 口径 R（重建）：`dispatch_R = arrival_offset_ms + queue_wait_ms`，参考顺序 = 计划到达；
+- 口径 T（真实，即 5.22 的口径 C）：`enqueue_T = enqueue.ts_hr`（缺 `ts_hr` 时退回 `ts`），
+  `dispatch_T = exec_start.ts_hr`（同上），参考顺序 = 真实入队时刻。
+
+**假设与判据。**
+
+- **H-F1（验证性）**：至少一个运行上，口径 R 的派发顺序与口径 T 的派发顺序**不完全相同**。
+  判据：顺序不同的运行数 > 0 → 记「重建口径确实会改变顺序」；= 0 → 记「该缺陷只影响越位计数、
+  不影响顺序」，E5 的 `fixed_order` 保真度结论不受影响。
+- **H-F2（验证性）**：顺序不一致的运行中，不一致对数占全部 (i<j) 对的比例 < 1%。
+  判据：< 1% → 记「顺序影响是局部的」；≥ 1% → 必须用口径 T 重算 `fixed_order` 保真度并与归档值比较，
+  相对差 > 1% 的运行其 `fixed_order` 保真度数字作废。
+- **H-F3（验证性）**：存在至少一个运行，口径 R 与口径 T 的 `overtake_pairs` 之比 > 2 或 < 0.5。
+  判据：成立 → E5 / E6 / E11 / E13 归档中的全部越位列按「口径失效」处置（与 E3 的 H3.5 相同）；
+  不成立 → 记「越位伪差在真实 API 运行上可忽略」，仅保留警示。
+- **H-F4（探索性）**：伪差幅度（|R − T| / max(T,1)）与「计划到达 − 真实入队」偏差的标准差正相关。
+
+**明确不做的事。** 不修改任何归档；不重跑任何真实或合成运行；不因为结果不利而改口径定义；
+不在缺少 `events.jsonl` 的归档上外推（对它们本诊断不可判定）。
+
+**产物。** `benchmark/diagnostics_dispatch_reconstruction.py` →
+`docs-4v4/results-v2/dispatch-reconstruction/dispatch_reconstruction.md`（逐运行表 + 四个判据的结论）。

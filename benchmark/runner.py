@@ -22,13 +22,13 @@ os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 from aios.llm_core.adapter import LLMAdapter
 from aios.scheduler.bounded_scheduler import BoundedScheduler
-from aios.scheduler.duration import ConstantPredictor, DurationPredictor, OraclePredictor
 from aios.scheduler.fifo_scheduler import FIFOScheduler
 from aios.scheduler.policies import make_selection
 from aios.syscall.syscall import create_syscall_executor
 from aios.utils import probe
 
 from .metrics import analyze
+from .predictors import make_predictor
 from .real_backend import (
     DEFAULT_API_BASE,
     DEFAULT_BACKEND,
@@ -198,6 +198,7 @@ def run_once(
     predictor_mode: str = "sliding",
     cold_start_ms: float = 500.0,
     predictor_window: int = 32,
+    predictor_params: Optional[Dict[str, Any]] = None,
     request_timeout: Optional[float] = None,
     llm: Optional[LLMAdapter] = None,
     temperature: Optional[float] = None,
@@ -220,18 +221,13 @@ def run_once(
     try:
         if llm is None:  # 默认仍是假后端，与改动前一致
             llm = MockLLMAdapter(model_name=model_name)
-        if predictor_mode == "constant":
-            predictor = ConstantPredictor(cold_start_ms)
-        elif predictor_mode == "oracle":
-            predictor = OraclePredictor(cold_start_ms)
-        elif predictor_mode == "sliding":
-            predictor = DurationPredictor(
-                model_name=llm.llm_configs[0].name,
-                window=predictor_window,
-                cold_start_ms=cold_start_ms,
-            )
-        else:
-            raise ValueError(f"未知的估计器模式: {predictor_mode}")
+        predictor = make_predictor(
+            predictor_mode,
+            model_name=llm.llm_configs[0].name,
+            cold_start_ms=cold_start_ms,
+            window=predictor_window,
+            params=predictor_params,
+        )
         selection = make_selection(selection_policy, predictor) if scheduler_kind == "bounded" else None
         if scheduler_kind == "original":
             llm = _apply_group_barrier(llm)
@@ -271,6 +267,7 @@ def run_once(
         "scheduler_kind": scheduler_kind,
         "selection_policy": selection_policy,
         "predictor_mode": predictor_mode,
+        "predictor_params": predictor_params or {},
         "cold_start_ms": cold_start_ms,
         "predictor_window": predictor_window,
         "request_timeout": request_timeout,

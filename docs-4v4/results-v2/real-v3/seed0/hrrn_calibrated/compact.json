@@ -1,0 +1,111 @@
+{
+  "seed": 0,
+  "label": "hrrn_calibrated",
+  "policy": "hrrn",
+  "predictor_mode": "calibrated",
+  "overview": {
+    "requests": 80,
+    "delivered": 80,
+    "successful_requests": 80,
+    "failed_requests": 0,
+    "success_rate": 1.0,
+    "error_rate": 0.0,
+    "rate_429": 0.0,
+    "notify_missing": 0,
+    "notify_duplicate": 0,
+    "total_completion_ms": 597625.0,
+    "throughput_rps": 0.134,
+    "goodput_rps": 0.134,
+    "peak_concurrency": 1,
+    "batches": {
+      "count": 0,
+      "mean_size": null,
+      "max_size": null
+    },
+    "status_codes": {
+      "200": 80
+    },
+    "total_prompt_tokens": 68975,
+    "total_completion_tokens": 68433,
+    "jain_slowdown": 0.6848,
+    "jain_response": 0.7046,
+    "long_p99_queue_wait_ms": 57500.0,
+    "long_max_queue_wait_ms": 57500.0
+  },
+  "response_ms": {
+    "n": 80,
+    "mean": 25355.088,
+    "median": 23625.0,
+    "p50": 23625.0,
+    "p90": 47859.0,
+    "p95": 61312.0,
+    "p99": 69969.0,
+    "max": 69969.0
+  },
+  "queue_wait_ms": {
+    "n": 80,
+    "mean": 17891.6,
+    "median": 13922.0,
+    "p50": 13922.0,
+    "p90": 36984.0,
+    "p95": 52937.0,
+    "p99": 59078.0,
+    "max": 59078.0
+  },
+  "pred_abs_error_measured_ms": {
+    "mae": 878.455,
+    "bias": -20.805,
+    "abs_p95": 2629.954
+  },
+  "class_metrics": {
+    "long": {
+      "count": 59,
+      "response_mean": 31532.017,
+      "response_p95": 66265.0,
+      "queue_mean": 21756.322,
+      "queue_p95": 57500.0,
+      "service_mean": 9775.153
+    },
+    "short": {
+      "count": 9,
+      "response_mean": 7428.889,
+      "response_p95": 13546.0,
+      "queue_mean": 6481.111,
+      "queue_p95": 11656.0,
+      "service_mean": 946.0
+    },
+    "medium": {
+      "count": 12,
+      "response_mean": 8429.833,
+      "response_p95": 11953.0,
+      "queue_mean": 7447.917,
+      "queue_p95": 10843.0,
+      "service_mean": 981.917
+    }
+  },
+  "verification": {
+    "requests": 80,
+    "delivered": 80,
+    "success_rate": 1.0,
+    "status_codes": {
+      "200": 80
+    },
+    "rate_429": 0.0,
+    "notify_missing": 0,
+    "notify_duplicate": 0,
+    "backend_calls": 80,
+    "backend_errors": [],
+    "clean": true
+  },
+  "llm": {
+    "backend": "real",
+    "model": "deepseek-v4.1-flash-1214",
+    "llm_backend": "openai",
+    "api_base": "https://maas-api.antdigital.com/v1",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "timeout": 25,
+    "timeout_retries": 2,
+    "temperature": 0.0,
+    "thinking": "disabled"
+  }
+}

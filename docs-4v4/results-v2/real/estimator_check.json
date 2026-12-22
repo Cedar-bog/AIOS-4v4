@@ -2,6 +2,32 @@
   "prior_strength": 4.0,
   "conditions": {
     "steady_mechanism/batched": {
+      "service_stats": {
+        "n": 40,
+        "mean": 8178.275,
+        "std": 4128.724,
+        "cv": 0.5048,
+        "by_tier": {
+          "32": {
+            "n": 3,
+            "mean": 766.0,
+            "std": 210.885,
+            "cv": 0.2753
+          },
+          "128": {
+            "n": 5,
+            "mean": 975.0,
+            "std": 94.972,
+            "cv": 0.0974
+          },
+          "1600": {
+            "n": 32,
+            "mean": 9998.687,
+            "std": 2174.926,
+            "cv": 0.2175
+          }
+        }
+      },
       "calibration": {
         "slope": -1.613279,
         "default_intercept": 8717.936,
@@ -18,7 +44,8 @@
         "bias": -131.906,
         "abs_p95": 3133.329,
         "spearman": 0.6062,
-        "service_mean": 8178.275
+        "service_mean": 8178.275,
+        "mae_over_service_mean": 0.1446
       },
       "calibrated_online": {
         "n": 40,
@@ -26,7 +53,8 @@
         "bias": -234.198,
         "abs_p95": 2999.954,
         "spearman": 0.6084,
-        "service_mean": 8178.275
+        "service_mean": 8178.275,
+        "mae_over_service_mean": 0.1451
       },
       "calibrated_online_by_class": {
         "long": {
@@ -35,7 +63,8 @@
           "bias": -315.639,
           "abs_p95": 5996.941,
           "spearman": 0.2522,
-          "service_mean": 9998.687
+          "service_mean": 9998.687,
+          "mae_over_service_mean": 0.1399
         },
         "medium": {
           "n": 5,
@@ -43,7 +72,8 @@
           "bias": 133.313,
           "abs_p95": 712.866,
           "spearman": -0.2,
-          "service_mean": 975.0
+          "service_mean": 975.0,
+          "mae_over_service_mean": 0.3585
         },
         "short": {
           "n": 3,
@@ -51,11 +81,38 @@
           "bias": 21.997,
           "abs_p95": 437.302,
           "spearman": -1.0,
-          "service_mean": 766.0
+          "service_mean": 766.0,
+          "mae_over_service_mean": 0.4093
         }
       }
     },
     "steady_mechanism/bounded_fifo": {
+      "service_stats": {
+        "n": 40,
+        "mean": 8141.75,
+        "std": 3733.396,
+        "cv": 0.4585,
+        "by_tier": {
+          "32": {
+            "n": 3,
+            "mean": 723.667,
+            "std": 26.737,
+            "cv": 0.0369
+          },
+          "128": {
+            "n": 5,
+            "mean": 1097.0,
+            "std": 127.673,
+            "cv": 0.1164
+          },
+          "1600": {
+            "n": 32,
+            "mean": 9937.938,
+            "std": 1131.628,
+            "cv": 0.1139
+          }
+        }
+      },
       "calibration": {
         "slope": -1.475683,
         "default_intercept": 8669.79,
@@ -72,7 +129,8 @@
         "bias": -86.25,
         "abs_p95": 1687.718,
         "spearman": 0.7863,
-        "service_mean": 8141.75
+        "service_mean": 8141.75,
+        "mae_over_service_mean": 0.0821
       },
       "calibrated_online": {
         "n": 40,
@@ -80,7 +138,8 @@
         "bias": -40.159,
         "abs_p95": 1623.269,
         "spearman": 0.6659,
-        "service_mean": 8141.75
+        "service_mean": 8141.75,
+        "mae_over_service_mean": 0.087
       },
       "calibrated_online_by_class": {
         "long": {
@@ -89,7 +148,8 @@
           "bias": -52.768,
           "abs_p95": 1679.814,
           "spearman": 0.3647,
-          "service_mean": 9937.938
+          "service_mean": 9937.938,
+          "mae_over_service_mean": 0.0814
         },
         "medium": {
           "n": 5,
@@ -97,7 +157,8 @@
           "bias": -20.123,
           "abs_p95": 664.493,
           "spearman": -0.9,
-          "service_mean": 1097.0
+          "service_mean": 1097.0,
+          "mae_over_service_mean": 0.3835
         },
         "short": {
           "n": 3,
@@ -105,7 +166,8 @@
           "bias": 60.943,
           "abs_p95": 133.246,
           "spearman": 0.5,
-          "service_mean": 723.667
+          "service_mean": 723.667,
+          "mae_over_service_mean": 0.1566
         }
       },
       "sliding_recorded": {
@@ -114,7 +176,8 @@
         "bias": 424.637,
         "abs_p95": 7864.0,
         "spearman": 0.5258,
-        "service_mean": 8141.75
+        "service_mean": 8141.75,
+        "mae_over_service_mean": 0.2555
       },
       "sliding_recorded_by_class": {
         "long": {
@@ -123,7 +186,8 @@
           "bias": -601.587,
           "abs_p95": 7031.0,
           "spearman": 0.243,
-          "service_mean": 9937.938
+          "service_mean": 9937.938,
+          "mae_over_service_mean": 0.1459
         },
         "medium": {
           "n": 5,
@@ -131,7 +195,8 @@
           "bias": 5769.957,
           "abs_p95": 8228.0,
           "spearman": 0.1,
-          "service_mean": 1097.0
+          "service_mean": 1097.0,
+          "mae_over_service_mean": 5.3334
         },
         "short": {
           "n": 3,
@@ -139,11 +204,38 @@
           "bias": 2462.167,
           "abs_p95": 7473.0,
           "spearman": -0.5,
-          "service_mean": 723.667
+          "service_mean": 723.667,
+          "mae_over_service_mean": 3.482
         }
       }
     },
     "overload_policies/bounded_fifo": {
+      "service_stats": {
+        "n": 40,
+        "mean": 8017.975,
+        "std": 3698.459,
+        "cv": 0.4613,
+        "by_tier": {
+          "32": {
+            "n": 3,
+            "mean": 755.0,
+            "std": 84.491,
+            "cv": 0.1119
+          },
+          "128": {
+            "n": 5,
+            "mean": 1528.0,
+            "std": 1053.772,
+            "cv": 0.6896
+          },
+          "1600": {
+            "n": 32,
+            "mean": 9712.937,
+            "std": 1588.891,
+            "cv": 0.1636
+          }
+        }
+      },
       "calibration": {
         "slope": -1.615817,
         "default_intercept": 8759.068,
@@ -160,7 +252,8 @@
         "bias": 68.469,
         "abs_p95": 2533.167,
         "spearman": 0.6274,
-        "service_mean": 8017.975
+        "service_mean": 8017.975,
+        "mae_over_service_mean": 0.1473
       },
       "calibrated_online": {
         "n": 40,
@@ -168,7 +261,8 @@
         "bias": 39.188,
         "abs_p95": 2851.445,
         "spearman": 0.5149,
-        "service_mean": 8017.975
+        "service_mean": 8017.975,
+        "mae_over_service_mean": 0.1559
       },
       "calibrated_online_by_class": {
         "long": {
@@ -177,7 +271,8 @@
           "bias": 131.831,
           "abs_p95": 2851.679,
           "spearman": 0.0711,
-          "service_mean": 9712.937
+          "service_mean": 9712.937,
+          "mae_over_service_mean": 0.1434
         },
         "medium": {
           "n": 5,
@@ -185,7 +280,8 @@
           "bias": -554.293,
           "abs_p95": 2567.133,
           "spearman": -0.6,
-          "service_mean": 1528.0
+          "service_mean": 1528.0,
+          "mae_over_service_mean": 0.646
         },
         "short": {
           "n": 3,
@@ -193,7 +289,8 @@
           "bias": 40.137,
           "abs_p95": 275.342,
           "spearman": -1.0,
-          "service_mean": 755.0
+          "service_mean": 755.0,
+          "mae_over_service_mean": 0.2186
         }
       },
       "sliding_recorded": {
@@ -202,7 +299,8 @@
         "bias": 673.035,
         "abs_p95": 7761.2,
         "spearman": 0.3303,
-        "service_mean": 8017.975
+        "service_mean": 8017.975,
+        "mae_over_service_mean": 0.3099
       },
       "sliding_recorded_by_class": {
         "long": {
@@ -211,7 +309,8 @@
           "bias": -237.934,
           "abs_p95": 3937.0,
           "spearman": -0.1129,
-          "service_mean": 9712.937
+          "service_mean": 9712.937,
+          "mae_over_service_mean": 0.1908
         },
         "medium": {
           "n": 5,
@@ -219,7 +318,8 @@
           "bias": 5405.871,
           "abs_p95": 8218.571,
           "spearman": -0.1,
-          "service_mean": 1528.0
+          "service_mean": 1528.0,
+          "mae_over_service_mean": 4.2455
         },
         "short": {
           "n": 3,
@@ -227,11 +327,38 @@
           "bias": 2501.974,
           "abs_p95": 7396.923,
           "spearman": -0.5,
-          "service_mean": 755.0
+          "service_mean": 755.0,
+          "mae_over_service_mean": 3.3686
         }
       }
     },
     "overload_policies/bounded_hrrn": {
+      "service_stats": {
+        "n": 40,
+        "mean": 8020.675,
+        "std": 3810.526,
+        "cv": 0.4751,
+        "by_tier": {
+          "32": {
+            "n": 3,
+            "mean": 838.667,
+            "std": 143.095,
+            "cv": 0.1706
+          },
+          "128": {
+            "n": 5,
+            "mean": 934.4,
+            "std": 75.288,
+            "cv": 0.0806
+          },
+          "1600": {
+            "n": 32,
+            "mean": 9801.219,
+            "std": 1514.962,
+            "cv": 0.1546
+          }
+        }
+      },
       "calibration": {
         "slope": -2.014547,
         "default_intercept": 8924.374,
@@ -248,7 +375,8 @@
         "bias": 65.094,
         "abs_p95": 2892.796,
         "spearman": 0.582,
-        "service_mean": 8020.675
+        "service_mean": 8020.675,
+        "mae_over_service_mean": 0.1397
       },
       "calibrated_online": {
         "n": 40,
@@ -256,7 +384,8 @@
         "bias": -44.677,
         "abs_p95": 3142.364,
         "spearman": 0.428,
-        "service_mean": 8020.675
+        "service_mean": 8020.675,
+        "mae_over_service_mean": 0.1451
       },
       "calibrated_online_by_class": {
         "long": {
@@ -265,7 +394,8 @@
           "bias": -80.899,
           "abs_p95": 3343.342,
           "spearman": -0.099,
-          "service_mean": 9801.219
+          "service_mean": 9801.219,
+          "mae_over_service_mean": 0.1386
         },
         "medium": {
           "n": 5,
@@ -273,7 +403,8 @@
           "bias": 184.59,
           "abs_p95": 909.41,
           "spearman": -0.6156,
-          "service_mean": 934.4
+          "service_mean": 934.4,
+          "mae_over_service_mean": 0.571
         },
         "short": {
           "n": 3,
@@ -281,7 +412,8 @@
           "bias": -40.423,
           "abs_p95": 235.732,
           "spearman": 0.5,
-          "service_mean": 838.667
+          "service_mean": 838.667,
+          "mae_over_service_mean": 0.1663
         }
       },
       "sliding_recorded": {
@@ -290,7 +422,8 @@
         "bias": 670.427,
         "abs_p95": 7875.0,
         "spearman": 0.1878,
-        "service_mean": 8020.675
+        "service_mean": 8020.675,
+        "mae_over_service_mean": 0.3053
       },
       "sliding_recorded_by_class": {
         "long": {
@@ -299,7 +432,8 @@
           "bias": -365.769,
           "abs_p95": 4625.0,
           "spearman": -0.2546,
-          "service_mean": 9801.219
+          "service_mean": 9801.219,
+          "mae_over_service_mean": 0.1895
         },
         "medium": {
           "n": 5,
@@ -307,7 +441,8 @@
           "bias": 6151.788,
           "abs_p95": 8973.0,
           "spearman": 0.5643,
-          "service_mean": 934.4
+          "service_mean": 934.4,
+          "mae_over_service_mean": 6.5837
         },
         "short": {
           "n": 3,
@@ -315,11 +450,38 @@
           "bias": 2587.577,
           "abs_p95": 7357.231,
           "spearman": 0.5,
-          "service_mean": 838.667
+          "service_mean": 838.667,
+          "mae_over_service_mean": 3.0853
         }
       }
     },
     "overload_policies/bounded_aging_shortest": {
+      "service_stats": {
+        "n": 40,
+        "mean": 8005.075,
+        "std": 3810.688,
+        "cv": 0.476,
+        "by_tier": {
+          "32": {
+            "n": 3,
+            "mean": 880.0,
+            "std": 161.561,
+            "cv": 0.1836
+          },
+          "128": {
+            "n": 5,
+            "mean": 915.6,
+            "std": 127.33,
+            "cv": 0.1391
+          },
+          "1600": {
+            "n": 32,
+            "mean": 9780.781,
+            "std": 1543.037,
+            "cv": 0.1578
+          }
+        }
+      },
       "calibration": {
         "slope": -1.370133,
         "default_intercept": 8660.021,
@@ -336,7 +498,8 @@
         "bias": 84.594,
         "abs_p95": 2388.335,
         "spearman": 0.8308,
-        "service_mean": 8005.075
+        "service_mean": 8005.075,
+        "mae_over_service_mean": 0.1189
       },
       "calibrated_online": {
         "n": 40,
@@ -344,7 +507,8 @@
         "bias": 98.95,
         "abs_p95": 2204.621,
         "spearman": 0.698,
-        "service_mean": 8005.075
+        "service_mean": 8005.075,
+        "mae_over_service_mean": 0.1145
       },
       "calibrated_online_by_class": {
         "long": {
@@ -353,7 +517,8 @@
           "bias": 102.957,
           "abs_p95": 2453.315,
           "spearman": 0.4276,
-          "service_mean": 9780.781
+          "service_mean": 9780.781,
+          "mae_over_service_mean": 0.1097
         },
         "medium": {
           "n": 5,
@@ -361,7 +526,8 @@
           "bias": 201.302,
           "abs_p95": 714.341,
           "spearman": -0.2052,
-          "service_mean": 915.6
+          "service_mean": 915.6,
+          "mae_over_service_mean": 0.3821
         },
         "short": {
           "n": 3,
@@ -369,7 +535,8 @@
           "bias": -114.381,
           "abs_p95": 403.705,
           "spearman": -0.5,
-          "service_mean": 880.0
+          "service_mean": 880.0,
+          "mae_over_service_mean": 0.2242
         }
       },
       "sliding_recorded": {
@@ -378,7 +545,8 @@
         "bias": 883.915,
         "abs_p95": 7954.5,
         "spearman": 0.5088,
-        "service_mean": 8005.075
+        "service_mean": 8005.075,
+        "mae_over_service_mean": 0.2769
       },
       "sliding_recorded_by_class": {
         "long": {
@@ -387,7 +555,8 @@
           "bias": -56.362,
           "abs_p95": 4054.0,
           "spearman": 0.3346,
-          "service_mean": 9780.781
+          "service_mean": 9780.781,
+          "mae_over_service_mean": 0.1597
         },
         "medium": {
           "n": 5,
@@ -395,7 +564,8 @@
           "bias": 6036.586,
           "abs_p95": 8964.143,
           "spearman": -0.8721,
-          "service_mean": 915.6
+          "service_mean": 915.6,
+          "mae_over_service_mean": 6.7158
         },
         "short": {
           "n": 3,
@@ -403,10 +573,36 @@
           "bias": 2325.756,
           "abs_p95": 7461.769,
           "spearman": -1.0,
-          "service_mean": 880.0
+          "service_mean": 880.0,
+          "mae_over_service_mean": 3.01
         }
       }
     }
+  },
+  "tier_class_mapping": {
+    "tiers_per_class": {
+      "long": [
+        1600
+      ],
+      "medium": [
+        128
+      ],
+      "short": [
+        32
+      ]
+    },
+    "classes_per_tier": {
+      "32": [
+        "short"
+      ],
+      "128": [
+        "medium"
+      ],
+      "1600": [
+        "long"
+      ]
+    },
+    "tier_determines_class": true
   },
   "mae_ratio_online_over_sliding": 0.4331
 }

@@ -635,9 +635,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         row["p95_ok"] and row["long_ok"] and row["jain_ok"] for row in hrrn_rows
     )
     ratio_rows = [row for row in paired_rows if row["policy"].startswith("ratio_")]
-    ratio_strict = sorted({
-        row["policy"] for row in ratio_rows if row["verdict"] == "strict_win_over_fifo"
-    })
+    ratio_by_policy: Dict[str, List[Dict[str, Any]]] = {}
+    for row in ratio_rows:
+        ratio_by_policy.setdefault(row["policy"], []).append(row)
+    ratio_strict_all = sorted(
+        policy for policy, items in ratio_by_policy.items()
+        if items and all(item["verdict"] == "strict_win_over_fifo" for item in items)
+    )
+    ratio_strict_any = sorted(
+        policy for policy, items in ratio_by_policy.items()
+        if any(item["verdict"] == "strict_win_over_fifo" for item in items)
+    )
     aging_vs_fifo = [
         row for row in run_rows if row["policy"] == "aging_5"
     ]
@@ -713,7 +721,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             "H5.2_fixed_order_fidelity_le_2pct": h52,
             "H5.3_hrrn_mean_gain_all_realizations": h53,
             "H5.4_hrrn_tail_and_fairness_all_realizations": h54,
-            "H5.5_ratio_k_strict_win_all_realizations": ratio_strict,
+            "H5.5_ratio_k_strict_win_all_realizations": ratio_strict_all,
+            "H5.5_ratio_k_strict_win_any_realization": ratio_strict_any,
             "H5.5_aging5_identical_to_fifo": aging_identical,
         },
         "fidelity_max_abs_rel_err_pct": max(fidelity_errors) if fidelity_errors else None,
@@ -737,12 +746,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     lines.append("`all` 用全部服务实现；`src_capacity=N` 只用实测并发上限同为 N 的实现，")
     lines.append("避免把并发上限不同造成的系统性服务时间差异算进纯噪声。")
     lines.append("")
-    lines.append("| 口径 | 策略 | 指标 | 实现数 | min | max | 极差 | 极差% |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    lines.append("| 场景 | 口径 | 策略 | 指标 | 实现数 | min | max | 极差 | 极差% |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for row in noise_rows:
         lines.append(
-            f"| {row['scope']} | {row['policy']} | {row['metric']} | {row['n_realizations']} | "
-            f"{row['min']} | {row['max']} | {row['range']} | {row['range_pct']} |"
+            f"| {row.get('group', '-')} | {row['scope']} | {row['policy']} | {row['metric']} | "
+            f"{row['n_realizations']} | {row['min']} | {row['max']} | {row['range']} | {row['range_pct']} |"
         )
     lines.append("")
     lines.append("## 保真度（重放 vs 实测）")
@@ -798,6 +807,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         lines.append(
             f"- H5.2 未纳入的实现（非 bounded 调度器）：{summary['fidelity_not_applicable']}"
         )
+    lines.append("")
+    lines.append(
+        "H5.5 的预注册口径是“四项标准在全部服务实现上成立”，对应 `*_all_realizations`；"
+        "`*_any_realization` 只是探索性扫描，不作为结论。"
+    )
     lines.append("")
     (args.out / "replay_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

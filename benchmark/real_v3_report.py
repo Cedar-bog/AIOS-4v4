@@ -259,12 +259,19 @@ def _measurement_validity(
     if not path.exists():
         return None
     replay = json.loads(path.read_text(encoding="utf-8"))
-    noise = {
-        row["metric"]: row
+    noise = [
+        {
+            "group": row.get("group"),
+            "metric": row["metric"],
+            "n_realizations": row["n_realizations"],
+            "min": row["min"],
+            "max": row["max"],
+            "range_pct": row["range_pct"],
+        }
         for row in replay.get("noise", [])
         if row.get("policy") == REFERENCE and row.get("scope") == "all"
         and row.get("metric") in NOISE_METRICS
-    }
+    ]
     spread = {
         row["policy"]: row for row in replay.get("paired_spread", [])
     }
@@ -315,15 +322,7 @@ def _measurement_validity(
         "fidelity_realizations": realizations,
         "fidelity_applicable_rows": len(applicable),
         "fidelity_rows": len(fidelity),
-        "noise": {
-            metric: {
-                "n_realizations": row["n_realizations"],
-                "min": row["min"],
-                "max": row["max"],
-                "range_pct": row["range_pct"],
-            }
-            for metric, row in noise.items()
-        },
+        "noise": noise,
         "unpaired_vs_paired": rows,
     }
 
@@ -459,17 +458,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             "配对比值在**同一份**实测服务时间上比较两种策略。"
         )
         lines.append("")
-        lines.append("### 同一场景多次真实实现之间的噪声（fifo，全部请求）")
+        lines.append("### 同一场景多次真实实现之间的噪声（fifo，全部请求；按场景分组）")
         lines.append("")
-        lines.append("| 指标 | 实现数 | min | max | 极差占比 % |")
-        lines.append("| --- | --- | --- | --- | --- |")
-        for metric in NOISE_METRICS:
-            row = validity["noise"].get(metric)
-            if not row:
-                continue
+        lines.append("| 场景 | 指标 | 实现数 | min | max | 极差占比 % |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
+        for row in validity["noise"]:
             lines.append(
-                f"| {metric} | {row['n_realizations']} | {row['min']} | {row['max']} | "
-                f"{row['range_pct']} |"
+                f"| {row['group']} | {row['metric']} | {row['n_realizations']} | "
+                f"{row['min']} | {row['max']} | {row['range_pct']} |"
             )
         lines.append("")
         lines.append("### 未配对 vs 配对")

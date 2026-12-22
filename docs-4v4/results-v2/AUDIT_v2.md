@@ -325,16 +325,19 @@ F3 写"估计器质量是策略收益的一阶因素"，这句话需要限定：
 
 ### I2 已完成的真实 API 实验被写成"未运行"
 
-涉及位置：`最终报告.md` §5.5 末段、§7 局限 1、§8 结论 4、附录 A 注释；`benchmark/README.md` 第 306 行。
+涉及位置：`最终报告.md` §5.5 末段、§7 局限 1、§8 结论 4、附录 A 的复现注释。
 
 事实：`docs-4v4/results-v2/real/` 下五个条件全部完成且 `clean=true`——
 `steady_mechanism/{batched, bounded_fifo}` 与
 `overload_policies/{bounded_fifo, bounded_hrrn, bounded_aging_shortest}`；
-端点为 Ant MaaS `deepseek-v4.1-flash-1214`，密钥变量是 `DEEPSEEK_API_KEY`。
-`ZHIPUAI_API_KEY` 属于 2026-12-06 的 GLM 补充实验，与 v2/v3/v7 无关。
+端点为 Ant MaaS `deepseek-v4.1-flash-1214`，密钥变量是 `DEEPSEEK_API_KEY`
+（`v2_real_*.yaml` 的 `llm.api_key_env`）。`ZHIPUAI_API_KEY` 属于 2026-12-06 的 GLM 补充实验
+与 `benchmark/configs/real_mixed.yaml`，与 v2/v3/v7 无关。
 
 处置：删除"未运行"表述，改为指向新增的 §5.6 与 `docs-4v4/results-v2/real/`；
-附录 A 与 README 的环境变量注释改为 `DEEPSEEK_API_KEY`。
+附录 A 中 `python -m benchmark.real_v2` 的注释改为 `DEEPSEEK_API_KEY`。
+`benchmark/README.md` 第 306 行的 `ZHIPUAI_API_KEY` **不需要改**——该示例跑的是
+`real_mixed.yaml`，其 `llm.api_key_env` 确实是 `ZHIPUAI_API_KEY`。
 
 ### I3 §5.5 标题与内容错配，§4.2 的交叉引用断裂
 

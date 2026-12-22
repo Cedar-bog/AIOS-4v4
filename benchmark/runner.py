@@ -199,6 +199,7 @@ def run_once(
     cold_start_ms: float = 500.0,
     predictor_window: int = 32,
     predictor_params: Optional[Dict[str, Any]] = None,
+    selection_params: Optional[Dict[str, Any]] = None,
     request_timeout: Optional[float] = None,
     llm: Optional[LLMAdapter] = None,
     temperature: Optional[float] = None,
@@ -228,7 +229,11 @@ def run_once(
             window=predictor_window,
             params=predictor_params,
         )
-        selection = make_selection(selection_policy, predictor) if scheduler_kind == "bounded" else None
+        selection = (
+            make_selection(selection_policy, predictor, selection_params)
+            if scheduler_kind == "bounded"
+            else None
+        )
         if scheduler_kind == "original":
             llm = _apply_group_barrier(llm)
         scheduler = build_scheduler(
@@ -268,6 +273,7 @@ def run_once(
         "selection_policy": selection_policy,
         "predictor_mode": predictor_mode,
         "predictor_params": predictor_params or {},
+        "selection_params": selection_params or {},
         "cold_start_ms": cold_start_ms,
         "predictor_window": predictor_window,
         "request_timeout": request_timeout,

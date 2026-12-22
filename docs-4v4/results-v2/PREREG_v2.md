@@ -1458,3 +1458,148 @@ P95，差异不超过 1e-9）；不通过说明场景生成或模拟被改动，
 **实现范围。** 只对 `benchmark/trace_replay.py` 做两处向后兼容的最小改动：`Request` 增加带
 默认值的 `max_new_tokens` 字段（默认 `MAX_TOKENS`），`replay()` 增加可选的 `records` 形参。
 默认调用路径必须逐位不变——回归校验就是用来证明这一点的。
+
+## E15 trace 上的信息上界与估计器实现损失（2026-12-23；写于实现之前，E15 尚未运行、未读取任何结果）
+
+**动机。** E14 留下两个未闭合的问题：
+
+1. 唯一的验证性假设 H14.2 未通过（4 格中 2 格份额 < 0.5）。报告把机制归因为"oracle 差距在
+   ρ=1.5 扩张得比档位收益更快"，但这只是把现象重新描述了一遍，**没有测量**。
+2. §5.14 与 AUDIT §T6 明确记录了一个**未解释现象**：`azure_conv.csv` 上 `tiered_noisy_0.3`
+   相对 `tiered` 的份额坍缩（ρ=0.85 `shortest` 0.5253 → 0.0543）远大于 `azure_code.csv`
+   （0.5708 → 0.4737）。E14 给出两个候选机制（键空间碎片化 vs 噪声档位覆盖掉可用的上下文
+   信号），并写明本节的数据不能区分。
+
+E15 用两件事同时回答：把 oracle 差距拆成"准入可见信息用尽"与"估计器实现损失"两部分，
+并用带计数的预测器直接测量候选机制。
+
+**口径（与 E14 完全一致的部分）。** trace、种子、到达序列、服务时间、容量、请求数、
+`Request.query.max_new_tokens` 的构造方式、档位噪声的随机源（直接复用 E14 的 `mode_rng` /
+`with_mode`，不重新实现）、可达份额的定义（先逐种子求比、再对 10 个种子取均值、分母 ≤ 0
+记 `null`）、方向一致性门槛（≥ 8/10）全部与 E14 相同。E15 不改变 E14 的任何定义。
+
+**新增的模式。** 其余与 E14 逐位相同，只在"预测器"这一维上变化：
+
+1. `tiered_slack1`：`max_new_tokens = 2 × ceil_pow2(真实输出长度)`，即比 `tiered` 恰好松一个
+   2 的幂档位。因为 `_max_tokens_bucket(n) = 1 << (n-1).bit_length()` 恰好等于 n 的 2 的幂
+   上取整，所以 `tiered` 的档位桶 = `ceil_pow2(output)`，`tiered_slack1` 的档位桶 = 它的 2 倍。
+   这是"信息**系统性变粗一档**、但仍与真实长度单调同序"的构造。
+2. `tiered_analytic`：预测器换成无状态的 `AnalyticPredictor`，只用准入可见字段计算条件期望
+   服务时间 `predict = (20.0 + 0.02 × prompt_tokens + 5.0 × max_new_tokens) × exp(0.15²/2)` ms。
+   系数与 σ 直接取自 `make_scenario` 的代价模型，`observe()` 为空操作（不在线学习），
+   `max_new_tokens` 取 `tiered` 的真实输出长度。**这是上界构造，不是可部署设计**：它离线知道
+   真实代价模型的系数。它回答的是"如果估计器实现是完美的、只用准入可见字段，还剩多少"。
+3. 全部 `DurationPredictor` 模式改用 `CountingPredictor`（`DurationPredictor` 的子类，只在
+   `predict()` 里对"命中分组样本 / 回退全局均值 / 冷启动"三种出口计数，返回值与父类逐位相同），
+   以直接测量键空间碎片化与回退率。
+
+**运行范围。** 2 trace × 4 ρ × 10 seed = 80 个场景；每个场景 `fifo` + `oracle_shortest`
+（档位无关，各 1 次）+ 5 个 `DurationPredictor` 模式（`flat` / `tiered` / `tiered_slack1` /
+`tiered_noisy_0.3` / `tiered_noisy_1.0`）× 2 策略（`shortest` / `hrrn`）+ `tiered_analytic`
+× 2 策略 = 14 次运行，共 1120 行。不写逐请求 `requests.csv`（E14 已归档 400000 行逐请求记录；
+E15 的问题只需运行级统计，重复归档同量级数据没有新增证据）。
+
+**逐运行新增的计数列。** `predict_calls`、`key_hits`、`global_fallbacks`、`cold_starts`、
+`distinct_keys`（运行结束时至少有一个样本的分组键个数）、`observe_calls`。
+
+**份额分解（恒等式，机器校验）。** 记 A = flat 均值比、B = tiered 均值比、C = oracle 均值比、
+D = analytic 均值比，则
+
+    share_tiered = (A−B)/(A−C) = [(A−B)/(A−D)] × [(A−D)/(A−C)] = share_impl × share_info
+
+`share_info` = 准入可见信息用尽后能达到的 oracle 差距份额；`share_impl` = 现有
+`DurationPredictor` 已兑现的、相对于信息上界的比例。实现必须逐格校验
+`|share_info × share_impl − share_tiered| ≤ 1e-9`，不一致即中止。
+
+**假设与判据（阈值在此写死，看到结果后不修改）。**
+
+- **H15.1（验证性）信息上界。** `shortest` 在 ρ ∈ {1.0, 1.5} 的 4 格（2 trace × 2 ρ）上
+  `share_info ≥ 0.8`。判据：4 格全部 ≥ 0.8 → 通过。*这是理论预测而非数据猜测*：解析预测与
+  真实服务时间只差 `lognormvariate(0, 0.15)`，相对标准差 15%，而 `20 + 0.02×ctx + 5×out`
+  在两条 trace 上的跨请求离散度远大于 15%（E14 已测：oracle 差距本身达到 flat 的 13%~66%），
+  因此解析预测与真实服务时间的秩相关应接近 1，排序几乎不损失。若不通过，结论要写成
+  "准入信息之外还有不可约的服务时间噪声"，而不是"估计器不够好"。
+- **H15.2（探索性）实现损失。** 同一 4 格上 `share_impl ≥ 0.7`。判据：4 格全部 ≥ 0.7 →
+  现有分桶滑动均值已接近信息上界，`(1 − share_impl)` 不构成可改进的瓶颈；否则
+  `DurationPredictor` 的实现（256 token 输入分桶、2 的幂输出档位、32 样本窗口、冷启动）是
+  可改进的瓶颈，报告要用 H15.3 / H15.4 的计数区分具体机制。阈值 0.7 没有理论推导，只是
+  "大部分已兑现"的可辩护下界，写死不改。
+- **H15.3（探索性，机制）键空间碎片化。** 在 16 格（2 trace × 4 ρ × 2 策略）上，至少 12 格
+  同时满足 `distinct_keys(noisy_1.0) / distinct_keys(tiered) ≥ 1.5` **且**
+  `global_fallback_rate(noisy_1.0) ≥ 2 × global_fallback_rate(tiered)`，其中
+  `global_fallback_rate = global_fallbacks / predict_calls`。判据：≥ 12/16 → 碎片化是噪声档位
+  损失的必要机制；否则碎片化不足以解释，报告不得只写碎片化。
+- **H15.4（探索性，机制）"变粗一档"与"随机标错"的差别。** 在同样 16 格上，至少 12 格满足
+  `share(tiered_slack1) ≥ share(tiered_noisy_0.3)`。判据：≥ 12/16 → 噪声的损失主要来自
+  **随机错标**（破坏与真实长度的单调同序关系），而不是"信息变粗"本身；这会直接支持
+  "宁可让客户端声明一个偏保守的上限，也不要一个不准的上限"这一可操作结论。若不成立则两者
+  等价，报告不得给出上述可操作结论。
+- **H15.5（探索性）份额随过载下降的来源。** `shortest` 在两条 trace 上都满足
+  `share_info(ρ=1.5) < share_info(ρ=1.0)`。判据：两条 trace 都成立 → 通过。若成立，说明
+  E14 观察到的"份额随 ρ 下降"来自信息结构（过载时 oracle 差距扩张得比可见信息收益更快），
+  与估计器实现无关；若不成立，则来源在实现损失，报告必须把 §5.14 的机制句改写为实现侧解释。
+
+**校验（非假设，不通过即中止）。**
+
+1. **与 E14 逐位一致。** E15 中 `flat` / `tiered` / `tiered_noisy_0.3` / `tiered_noisy_1.0`
+   四个模式的 640 行（`shortest` / `hrrn`）以及 `fifo` / `oracle_shortest` 的 160 行，
+   全部数值列与 E14 的 `docs-4v4/results-v2/trace-tier/runs.csv` 逐行比对，容差 1e-9。
+   这一步同时证明"带计数的预测器没有改变行为"和"E15 的场景生成没有漂移"。
+
+   > **算术更正（2026-12-23，运行完成后、读到校验输出时发现）。** 本条预注册原文写的是
+   > "四个模式的 480 行"，正确值是 **640 行**（80 个场景 × 4 个模式 × 2 个策略）。
+   > 原文 480 是我把 80 × 4 × 2 误算成 60 × 4 × 2 得到的，与任何结果无关。
+   > 实际实现的 `cross_check` 比对的是全部 **800 行、18240 个数值**，覆盖范围比预注册
+   > 写的更广而不是更窄，因此这条校验本身没有被削弱；此处只更正数字，不改判据。
+   > 记录在 `docs-4v4/results-v2/AUDIT_v2.md` §U。
+2. **档位桶恒等式。** 对两条 trace 的全部样本校验
+   `_max_tokens_bucket(output) == ceil_pow2(output)`，证明 E14 的 `tiered` 物理含义确实是
+   "声明了一个恰好覆盖真实输出的 2 的幂上限"，以及 `tiered_slack1` 恰好松一档。
+3. **解析预测的无偏性。** 每个场景上校验 `|mean(analytic_predict_ms / service_ms) − 1| ≤ 0.05`；
+   超出说明解析预测的系数或 σ 与 `make_scenario` 的代价模型不一致，结论作废。
+4. **分解恒等式。** 见上。
+
+**不做的事。** 不改判据、不重跑、不挑种子、不因结果不利调整阈值；不把 `tiered_analytic`
+当作可部署策略写进结论（它是上界）；不在 E15 里改变任何 E14 的定义或已归档结果。
+
+**运行时机。** E14 之后、E3 之前串行执行。纯虚拟时间模拟（无墙钟依赖），但不与 E3 并行。
+
+**实现范围。** `benchmark/trace_replay.py` 只做一处向后兼容改动：`replay()` 增加可选的
+`predictor` 形参（默认 `None` → 现有构造逻辑不变）。默认调用路径必须逐位不变，校验 1 就是
+用来证明这一点的。新增 `benchmark/experiments_trace_tier_ceiling.py`，复用
+`benchmark/experiments_trace_tier.py` 的 `mode_rng` / `with_mode` / `diagnostics` / `spearman`，
+不重新实现噪声与档位语义。
+
+**产物。** `docs-4v4/results-v2/trace-tier-ceiling/{runs.csv（1120 行）, summary.json, summary.md}`；
+运行日志 `docs-4v4/results-v2/trace_tier_ceiling_run.log`（`*.log` 不入库，随快照归档）。
+
+### E15 运行前修订（2026-12-23；写于正式运行之前，正式矩阵尚未运行、未读取任何正式结果）
+
+正式运行前做了一次**不写出任何产物**的单元自检（`make_scenario` 60 请求 × 1 种子，临时脚本，
+不落盘、不进入 `runs.csv`）。它暴露了两件事，都在此如实记录，**没有修改任何假设、判据或阈值**。
+
+1. **`tiered_slack1` 构造退化。** 自检显示同一场景下 `tiered` 与 `tiered_slack1` 的
+   `mean_response_s`、预测 MAE、Spearman、`distinct_keys`、全局回退率**逐位相同**。
+   机制是数学上确定的：`_max_tokens_bucket(n) = 1 << (n-1).bit_length()` 恰好等于 n 的 2 的幂
+   上取整，因此 `n → ceil_pow2(n)` 与 `n → 2·ceil_pow2(n)` 是**桶标签上的双射**，
+   两者诱导的请求划分完全相同，预测值序列逐位相同，调度结果必然相同。
+   即：**在 2 的幂上取整的档位下，"把声明上限放宽一档"不损失任何信息**。
+   处理方式（不修改判据）：
+   - `tiered_slack1` 仍按预注册的定义进入矩阵（它是预注册构造，不能事后替换）；
+   - 增加一项机器校验 `slack1_equivalence`：对全部 80 场景 × 2 策略比对 `tiered` 与
+     `tiered_slack1` 的全部指标列，报告不一致次数；**只报告、不中止**（不改变预注册的中止条件）；
+   - **H15.4 的判据因此不可判定**：它的判据是 `share(slack1) ≥ share(noisy_0.3)`，
+     而 slack1 ≡ tiered 使它退化为 `share(tiered) ≥ share(noisy_0.3)`，这不是预注册要问的问题
+     （预注册要问的是"信息变粗"与"随机错标"谁更伤）。正式运行若确认退化，H15.4 记为
+     **不可判定（构造退化）**，并同时如实报告退化后的计数，**不记为通过**。
+   - "变粗 vs 错标"这个问题改由 **E16** 用非退化构造回答（匹配熵的粗分桶 vs 随机错标），
+     E16 单独预注册，不并入 E15。
+2. **解析预测无偏性的期望值不是 1。** 自检给出 `mean(analytic/service) ≈ 1.065`（60 请求）。
+   理论值是 `E[exp(σ²/2)/exp(σZ)] = exp(σ²) = exp(0.15²) ≈ 1.0228`，**不是 1**：
+   解析预测是服务时间的条件期望，而"期望的倒数"的期望不等于"倒数的期望"。因此
+   `|mean − 1| ≤ 0.05` 这个预注册判据实际检查的是"均值比落在 [0.95, 1.05]"，其理论值
+   距上界只有约 0.027 的余量。判据**保持预注册原样不修改**，正式运行如实报告观测值与理论值。
+   这条自检同时确认了 σ 与系数取自 `make_scenario`（若系数不一致，偏离会是系统性的、远超 5%）。
+
+**实现范围的补充。** `CountingPredictor` 只覆盖 `predict()` 的计数，不改变返回值；自检已验证
+同一批 20 个样本下 `CountingPredictor` 与 `DurationPredictor` 的预测值逐位相同。

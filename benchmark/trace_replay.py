@@ -137,10 +137,11 @@ def make_selector(policy, predictor, max_wait_seconds=5.0, aging_steps=4):
     return select
 
 
-def replay(requests, policy, capacity, records=None):
-    predictor = Oracle() if policy == "oracle_shortest" else DurationPredictor(
-        cold_start_ms=500.0, token_bucket=256
-    )
+def replay(requests, policy, capacity, records=None, predictor=None):
+    if predictor is None:
+        predictor = Oracle() if policy == "oracle_shortest" else DurationPredictor(
+            cold_start_ms=500.0, token_bucket=256
+        )
     choose = make_selector(policy, predictor)
     events = [(request.arrival, 1, request.index) for request in requests]
     heapq.heapify(events)

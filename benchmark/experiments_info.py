@@ -135,6 +135,7 @@ def _run_job(
     policy: str,
     predictor_mode: str,
     predictor_params: Dict[str, Any],
+    cold_start_ms: float = 500.0,
 ) -> Dict[str, Any]:
     if job_dir.exists():
         shutil.rmtree(job_dir)
@@ -151,6 +152,7 @@ def _run_job(
         selection_policy=policy,
         predictor_mode=predictor_mode,
         predictor_params=predictor_params,
+        cold_start_ms=cold_start_ms,
         scheduler_kind="bounded",
     )
     summary = analyze(str(job_dir))

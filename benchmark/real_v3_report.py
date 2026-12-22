@@ -6,6 +6,12 @@
 胜出判定沿用 v2（`benchmark/aggregate_v2.py` 的四个阈值），在多种子均值上计算比值；
 种子数只有 2 时 t 分布 95% 区间几乎没有信息量，因此同时给出逐种子差值并如实标注。
 "仅成功请求"口径只用于存在失败请求时的敏感性分析，全成功时与原始口径相同。
+
+现场比值是**未配对**的：真实 API 的服务时间由后端决定，同一种子不同条件拿到的是同一
+场景的独立服务实现。若存在 `real-replay-v3/replay_summary.json`（由
+`benchmark.real_replay` 生成的 E5 口径离线重放），本模块额外给出测量效度一节：
+同场景多次真实实现的噪声范围、重放保真度，以及在同一服务实现上配对得到的均值比。
+该节不改变上面按预注册阈值算出的判定，只用于说明判定幅度的可信程度。
 """
 
 import argparse
@@ -24,8 +30,13 @@ from .aggregate_v2 import (
 )
 
 DEFAULT_ROOT = Path("docs-4v4/results-v2/real-v3")
+REPLAY_SUMMARY = Path("docs-4v4/results-v2/real-replay-v3/replay_summary.json")
 REFERENCE = "fifo"
 CLASSES = ("short", "medium", "long")
+NOISE_METRICS = (
+    "response_mean", "response_p95", "queue_mean",
+    "long_p99_queue_wait_ms", "jain_slowdown",
+)
 
 
 def _mean(values: Sequence[Optional[float]]) -> Optional[float]:
@@ -236,9 +247,91 @@ def _paired(
     return rows
 
 
+def _measurement_validity(
+    path: Path, verdicts: Dict[str, Dict[str, Any]]
+) -> Optional[Dict[str, Any]]:
+    """把现场未配对比值和同服务实现上的配对重放放在一起。
+
+    现场比值 = 条件 A 的实测均值 / 条件 B 的实测均值，两者服务时间实现不同；
+    配对比值 = 在同一份实测服务时间上分别跑两种策略得到的均值之比。
+    两者之差就是"服务时间实现噪声"被误算进策略效应的部分。
+    """
+    if not path.exists():
+        return None
+    replay = json.loads(path.read_text(encoding="utf-8"))
+    noise = {
+        row["metric"]: row
+        for row in replay.get("noise", [])
+        if row.get("policy") == REFERENCE and row.get("scope") == "all"
+        and row.get("metric") in NOISE_METRICS
+    }
+    spread = {
+        row["policy"]: row for row in replay.get("paired_spread", [])
+    }
+    fidelity = replay.get("fidelity", [])
+    applicable = [row for row in fidelity if row.get("applicable")]
+    modes = sorted({row.get("mode") for row in fidelity if row.get("mode")})
+    realizations = sorted({row.get("realization") for row in fidelity if row.get("realization")})
+    rows: List[Dict[str, Any]] = []
+    for label, verdict in verdicts.items():
+        item = spread.get(label)
+        if not item or not item.get("mean_ratio"):
+            continue
+        ratio = item["mean_ratio"]
+        live = verdict.get("mean_response_ratio")
+        claimed = None if live is None else round(1.0 - live, 4)
+        paired_gain = round(1.0 - ratio["mean"], 4)
+        paired_strict_all = item["n_strict_win"] == item["n_realizations"]
+        live_strict = verdict.get("verdict") == "strict_win_over_fifo"
+        rows.append({
+            "condition": label,
+            "live_unpaired_mean_ratio": live,
+            "live_verdict": verdict.get("verdict"),
+            "paired_mean_ratio_min": ratio["min"],
+            "paired_mean_ratio_max": ratio["max"],
+            "paired_mean_ratio_mean": ratio["mean"],
+            "paired_n_realizations": item["n_realizations"],
+            "paired_n_strict_win": item["n_strict_win"],
+            "paired_n_mean_gain": item["n_mean_gain"],
+            "paired_n_p95_ok": item["n_p95_ok"],
+            "paired_n_long_ok": item["n_long_ok"],
+            "paired_n_jain_ok": item["n_jain_ok"],
+            "claimed_reduction": claimed,
+            "paired_reduction": paired_gain,
+            "reduction_overstatement": (
+                round(claimed / paired_gain, 4)
+                if claimed is not None and paired_gain > 0 else None
+            ),
+            "live_strict_win": live_strict,
+            "paired_strict_win_all": paired_strict_all,
+            "strict_verdict_conflict": paired_strict_all != live_strict,
+        })
+    return {
+        "source": str(path),
+        "calibration_mode": replay.get("calibration_mode"),
+        "fidelity_max_abs_rel_err_pct": replay.get("fidelity_max_abs_rel_err_pct"),
+        "fidelity_not_applicable": replay.get("fidelity_not_applicable"),
+        "fidelity_modes": modes,
+        "fidelity_realizations": realizations,
+        "fidelity_applicable_rows": len(applicable),
+        "fidelity_rows": len(fidelity),
+        "noise": {
+            metric: {
+                "n_realizations": row["n_realizations"],
+                "min": row["min"],
+                "max": row["max"],
+                "range_pct": row["range_pct"],
+            }
+            for metric, row in noise.items()
+        },
+        "unpaired_vs_paired": rows,
+    }
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--replay-summary", type=Path, default=REPLAY_SUMMARY)
     args = parser.parse_args(argv)
 
     runs = _load_runs(args.root)
@@ -276,6 +369,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             verdicts[label] = _verdict(row, reference)
 
     paired = _paired(by_condition)
+    validity = _measurement_validity(args.replay_summary, verdicts)
 
     table = {
         "root": str(args.root),
@@ -289,6 +383,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "aggregated": aggregated,
         "verdicts": verdicts,
         "paired": paired,
+        "measurement_validity": validity,
         "per_seed": {
             f"{label}/seed{seed}": metrics
             for label, per_seed in by_condition.items()
@@ -347,7 +442,84 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"{verdict['jain_slowdown']} | {verdict['verdict']} |"
         )
     lines.append("")
+    if validity:
+        lines.append("## 测量效度：现场未配对比值 vs 同服务实现配对重放")
+        lines.append("")
+        lines.append(
+            f"- 来源：`{validity['source']}`（标定方式 `{validity['calibration_mode']}`）；"
+            f"重放保真度最大绝对相对误差 "
+            f"{validity['fidelity_max_abs_rel_err_pct']}%，"
+            f"覆盖 {len(validity['fidelity_realizations'])} 个服务实现 × "
+            f"{len(validity['fidelity_modes'])} 种口径"
+            f"（{'、'.join(validity['fidelity_modes'])}），"
+            f"可重放 {validity['fidelity_applicable_rows']}/{validity['fidelity_rows']} 行"
+        )
+        lines.append(
+            "- 现场比值跨条件相除，两个条件拿到的是同一场景的**不同**真实服务时间实现；"
+            "配对比值在**同一份**实测服务时间上比较两种策略。"
+        )
+        lines.append("")
+        lines.append("### 同一场景多次真实实现之间的噪声（fifo，全部请求）")
+        lines.append("")
+        lines.append("| 指标 | 实现数 | min | max | 极差占比 % |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for metric in NOISE_METRICS:
+            row = validity["noise"].get(metric)
+            if not row:
+                continue
+            lines.append(
+                f"| {metric} | {row['n_realizations']} | {row['min']} | {row['max']} | "
+                f"{row['range_pct']} |"
+            )
+        lines.append("")
+        lines.append("### 未配对 vs 配对")
+        lines.append("")
+        lines.append(
+            "| 条件 | 现场未配对比值 | 现场判定 | 配对比值 min~max（均值） | "
+            "配对严格胜出/实现数 | 现场宣称降幅 | 配对降幅 | 降幅高估倍数 |"
+        )
+        lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+        for row in validity["unpaired_vs_paired"]:
+            lines.append(
+                f"| {row['condition']} | {row['live_unpaired_mean_ratio']} | "
+                f"{row['live_verdict']} | "
+                f"{row['paired_mean_ratio_min']}~{row['paired_mean_ratio_max']}"
+                f"（{row['paired_mean_ratio_mean']}） | "
+                f"{row['paired_n_strict_win']}/{row['paired_n_realizations']} | "
+                f"{row['claimed_reduction']} | {row['paired_reduction']} | "
+                f"{row['reduction_overstatement']} |"
+            )
+        lines.append("")
+        lines.append(
+            "> 上表的现场判定按预注册阈值计算，**不做修改**；配对列只用于说明该幅度里"
+            "有多少来自服务时间实现噪声。"
+        )
+        conflicts = [
+            row for row in validity["unpaired_vs_paired"]
+            if row["strict_verdict_conflict"]
+        ]
+        if conflicts:
+            lines.append("")
+            lines.append("**现场判定与配对结果方向不一致的条件：**")
+            lines.append("")
+            for row in conflicts:
+                lines.append(
+                    f"- `{row['condition']}`：现场 `{row['live_verdict']}`"
+                    f"（未配对比值 {row['live_unpaired_mean_ratio']}），"
+                    f"配对 {row['paired_n_strict_win']}/{row['paired_n_realizations']} "
+                    f"个服务实现上严格胜出（配对比值 {row['paired_mean_ratio_min']}~"
+                    f"{row['paired_mean_ratio_max']}）。该条件的现场判定不可作为结论，"
+                    f"只能记为**未决**。"
+                )
+        lines.append("")
     lines.append("## 逐种子配对差（相对同种子 fifo）")
+    lines.append("")
+    lines.append(
+        "> 注意：按种子配对只固定了**场景**（到达时刻、prompt、类别），"
+        "**没有**固定服务时间——真实 API 每次调用独立决定服务时长，"
+        "因此这一节的差值里仍然包含完整的实现噪声，区间不能当作策略效应的置信区间。"
+        "策略效应的配对估计以上一节的重放结果为准。"
+    )
     lines.append("")
     lines.append("| 条件 | 指标 | n | 平均差 | 95% CI | 参考均值 | 相对 % | 逐种子 |")
     lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")

@@ -1937,3 +1937,56 @@ E14/E15/E16/E18 的任何代码或已归档产物；**不把 σ=0 当作真实�
 产物：`benchmark/experiments_sigma_sweep.py` →
 `docs-4v4/results-v2/sigma-sweep/{runs.csv,summary.json,summary.md}`（不写逐请求记录），
 日志 `docs-4v4/results-v2/sigma_sweep_run.log`。
+
+## E16b 粗档位的**划分**与**标签语义**哪个起作用（E16 的事后探索；写于 E16 结果之后、运行之前）
+
+**性质声明（先写清楚）。** E16b 是在**看到 E16 结果之后**设计的补充实验，因此它的全部假设
+都是**探索性**的，不能用来加强任何验证性结论；它的作用是把 E16 里两个**因构造退化而不可
+判定**的假设（H16.2、H16.4）换成可判定的形式，并检验 E18 机制解释的边界。
+
+**E16 暴露的退化（事实）。** E16 的 `coarse3` 与 `coarse3_perm` 在 **320 对行、全部列上逐位
+相同**（0 处差异）。原因：`coarse3_perm` 只把"哪个声明值贴到哪个桶上"置换，而
+`caps[π(b)]` 诱导的**请求划分与 `coarse3` 完全相同**（只是各部分换了个键名）；估计器对每个
+键独立学习组均值，`shortest` 只消费预测值的排序、`hrrn` 消费学到的组均值本身，两者都对
+"键名"不敏感。因此**标签语义对"估计器 + 排序/组均值型策略"完全不可见**，H16.2 与 H16.4
+不可判定（不是"未通过"）。E16 的 H16.1（10/16）与 H16.5（16/16）仍然成立。
+
+**设计。** 与 E16 完全相同的 80 场景、caps、2 个臂（`default` / `b1024`）、2 个策略 +
+2 个参照；模式 4 个：`flat`、`coarse3`、`coarse3_perm`（以上三个用于与 E16 逐位对齐），
+新增 **`coarse3_shuffle`**：取 `coarse3` 的声明值列表 D（长度 500），按 (trace, seed) 抽取
+一个**均匀随机位置置换** σ（RNG 种子 = `sha256(f"e16b:{trace}:{seed}:coarse3_shuffle")` 的
+前 8 字节），声明值 = `D[σ(i)]`。于是：
+
+- **声明值多重集与 `coarse3` 逐位相同**（这正是 E16 预注册原文想要、但在 `caps[π(b)]` 构造下
+  不可满足的校验 5）；
+- 键空间完全相同（同样只有 3 个输出档位键）；
+- 但**划分被破坏**：声明值与请求的真实 output 独立（受固定多重集约束）。
+
+**假设与判定（探索性；阈值在运行前写死；不因结果修改、不重跑）。** 16 格 = 2 trace × 4 ρ ×
+2 策略（与 §E15/§E16 一致；`shortest` 为叙事主体，`hrrn` 计入格数并逐格列出）。
+
+1. **H16b.1（探索性）划分携带信息。** `share(coarse3_shuffle) < share(coarse3)` 在 ≥12/16 格
+   成立（`default` 臂）。
+2. **H16b.2（探索性）随机划分≈无信息。** `|share(coarse3_shuffle)| ≤ 0.10` 在 ≥12/16 格成立
+   （`default` 臂）。
+3. **H16b.3（探索性）键命中率与信息量解耦。** `key_hit_rate(coarse3_shuffle) ≥
+   key_hit_rate(coarse3) − 0.05` 在 ≥12/16 格成立（`default` 臂）。若成立，则**键命中率只由
+   键空间密度决定、不能作为份额的机制解释**——E18 的"分桶调粗 → 命中率高 → 份额高"必须补上
+   "且划分仍携带信息"这一条件。
+
+**校验（不通过即中止）。** 行数、格数一律以运行时日志为准。
+
+1. **与 E16 逐位一致**：`flat` / `coarse3` / `coarse3_perm` 行与
+   `docs-4v4/results-v2/trace-coarse/runs.csv` 逐行比对全部数值列，容差 1e-9。
+2. **退化复核**：`coarse3` 与 `coarse3_perm` 行在本运行内逐位相同（这是 E16 结论的复核，不是
+   新判据）。
+3. **多重集逐位相同**：`sorted(coarse3 声明值) == sorted(coarse3_shuffle 声明值)`（按场景）。
+4. **声明值只取 3 个不同值**；并**只报告** `coarse3_shuffle` 中声明值低于真实 output 的比例。
+5. **配置数与运行数**（以日志为准）。
+
+**不做的事。** 不改 E16 的任何已归档产物、判据或门槛；不重跑 E16；不挑种子、不删异常；
+不把 `coarse3` / `coarse3_shuffle` 写成生产建议。
+
+**产物。** `benchmark/experiments_trace_coarse_posthoc.py` →
+`docs-4v4/results-v2/trace-coarse-posthoc/{runs.csv,summary.json,summary.md}`（不写逐请求
+记录），日志 `docs-4v4/results-v2/trace_coarse_posthoc_run.log`。

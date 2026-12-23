@@ -1,8 +1,8 @@
 {
   "note": "事后探索诊断（补充诊断 L），未预注册；只读；不改变 E3d 的任何判据结论。",
   "inputs": {
-    "e3d_raw": "D:\\NeilChen\\c2996\\南大\\大三上\\操作系统\\大作业\\AIOS-4v4-core-v2\\docs-4v4\\results-v2\\aging-replay-noise\\raw_runs.csv",
-    "e3_raw": "D:\\NeilChen\\c2996\\南大\\大三上\\操作系统\\大作业\\AIOS-4v4-core-v2\\docs-4v4\\results-v2\\aging\\raw_runs.csv"
+    "e3d_raw": "docs-4v4/results-v2/aging-replay-noise/raw_runs.csv",
+    "e3_raw": "docs-4v4/results-v2/aging/raw_runs.csv"
   },
   "granularity": {
     "n0_per_seed": {

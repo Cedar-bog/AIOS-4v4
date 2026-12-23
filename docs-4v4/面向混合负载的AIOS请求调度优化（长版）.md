@@ -1511,7 +1511,7 @@ shortest 单策略（8 格）口径 A → B：3→0、8→8、8→8、6→4、0�
 
 **动机与预注册。** 5.28 局限 (1) 与 5.29 适用范围 (2) 写的是同一个未决问题：E3f 与 E3 归档的差异同时包含"归档偏高"与"本轮偏低"，无法区分。E3h（`PREREG_v2.md` §E3h，判据写于运行之前）用**逐字节未改**的 `experiments_aging_arrival.py` 再跑一次独立会话 S2，只改 `--out` / `--tmp` 两个路径，把三种读法分开：(a) 归档侧机器状态异常；(b) 会话间噪声；(c) 自 `29fcbc8` 以来的代码漂移。本轮只运行一次，运行期间刻意不执行任何 CPU 密集操作；**没有重跑，也没有因为结果不利而补跑**。
 
-**两扇门（都通过）。** **G-0**：S2 行数 96、`anomalies` 0、`delivered == requests` 全部成立、`e3_response_mean` 列与 S1 不一致 0 处。**G-1**（由仓库外的只读 git 核对后人工传入，脚本不调用 git）：`git diff --name-status --diff-filter=MD 29fcbc8..HEAD` 只返回 `README.md`、`AUDIT_v2.md`、`PREREG_v2.md` 与 `docs-4v4/最终报告.md`，**没有任何 `.py` / `.yaml` 被修改或删除**，因此 (c) 被排除。
+**两扇门（都通过）。** **G-0**：S2 行数 96、`anomalies` 0、`delivered == requests` 全部成立、`e3_response_mean` 列与 S1 不一致 0 处。**G-1**（由仓库外的只读 git 核对后人工传入，脚本不调用 git）：`git diff --name-status --diff-filter=MD 29fcbc8..HEAD` 只返回 `README.md`、`AUDIT_v2.md`、`PREREG_v2.md` 与 `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md`，**没有任何 `.py` / `.yaml` 被修改或删除**，因此 (c) 被排除。
 
 **结果。** `d(S2,S1)` 以 S1 为分母，`d(S2,E3)` 以 E3 归档为分母；`d(S1,E3)` 即 5.28 的 `rel_dev_vs_e3`。
 
@@ -2050,7 +2050,7 @@ PYTHONUTF8=1 python -m benchmark.diagnostics_e3o_report_ratio_sensitivity 2>&1 |
 - `docs-4v4/results-v2/aging-report-ratio-sensitivity/`：E3o 的只读诊断（`report_ratio_sensitivity.json` / `.md`：12 个条件的未配对 `N0/参照` 比值剔除前后、其余 11 个条件的范围、H-O1）；
 - `docs-4v4/results-v2/AUDIT_v2.md`：审计记录（口径问题、证据强度、E1/E5/E6 结论与对报告的修订）；
 - `docs-4v4/真实API补充实验.md`：早期真实 API（GLM-5.3-Flash）补充实验详细记录（第十节说明它与 v2/v3/v7 的关系与不可混用之处）；
-- `docs-4v4/最终报告.md`：本报告。
+- `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md`：本报告。
 
 ### C. 结论变更总表：加强、削弱与重新界定
 

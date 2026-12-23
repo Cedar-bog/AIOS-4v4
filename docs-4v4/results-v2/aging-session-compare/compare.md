@@ -6,7 +6,7 @@
 ## 零、自检门
 
 - **G-0**：S2 行数 `96`、`anomalies` `0` 条、`delivered == requests` 全部成立、`e3_response_mean` 与 S1 不一致 `0` 处 → 通过 = **是**。
-- **G-1（代码漂移门）**：核对结果 = **通过**（由仓库外的只读 git 命令核对后传入，脚本不调用 git）。`git diff --name-status --diff-filter=MD 29fcbc8..HEAD` 的结果只有 `README.md`、`docs-4v4/results-v2/AUDIT_v2.md`、`docs-4v4/results-v2/PREREG_v2.md`、`docs-4v4/最终报告.md`；**没有任何 .py / .yaml 被修改或删除**。E3f/E3h 脚本从 `experiments_aging.py`（未修改）导入 `CALIBRATION_SEED_OFFSET`、`CONDITIONS`、`CONFIG_DIR`，并使用未修改的 `runner` / `metrics` / `predictors` / `scenario`。
+- **G-1（代码漂移门）**：核对结果 = **通过**（由仓库外的只读 git 命令核对后传入，脚本不调用 git）。`git diff --name-status --diff-filter=MD 29fcbc8..HEAD` 的结果只有 `README.md`、`docs-4v4/results-v2/AUDIT_v2.md`、`docs-4v4/results-v2/PREREG_v2.md`、`docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md`；**没有任何 .py / .yaml 被修改或删除**。E3f/E3h 脚本从 `experiments_aging.py`（未修改）导入 `CALIBRATION_SEED_OFFSET`、`CONDITIONS`、`CONFIG_DIR`，并使用未修改的 `runner` / `metrics` / `predictors` / `scenario`。
 
 ## 一、逐单元相对偏差
 

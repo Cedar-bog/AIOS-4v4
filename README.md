@@ -17,7 +17,7 @@ AIOS is the AI Agent Operating System, which embeds large language model (LLM) i
 
 | 文档 | 内容 |
 | --- | --- |
-| `docs-4v4/最终报告.md` | 最终报告正文 |
+| `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md` | 最终报告正文 |
 | 报告 附录 A | 全部实验的复现命令 |
 | 报告 附录 B | 结果与图表清单 |
 | 报告 附录 C | 结论变更总表（加强 / 削弱 / 重新界定）与未通过、null、不判定假设清单 |

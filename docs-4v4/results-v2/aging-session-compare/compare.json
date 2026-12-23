@@ -1062,7 +1062,7 @@
     "reasons": []
   },
   "gate_g1": {
-    "evidence": "`git diff --name-status --diff-filter=MD 29fcbc8..HEAD` 的结果只有 `README.md`、`docs-4v4/results-v2/AUDIT_v2.md`、`docs-4v4/results-v2/PREREG_v2.md`、`docs-4v4/最终报告.md`；**没有任何 .py / .yaml 被修改或删除**。E3f/E3h 脚本从 `experiments_aging.py`（未修改）导入 `CALIBRATION_SEED_OFFSET`、`CONDITIONS`、`CONFIG_DIR`，并使用未修改的 `runner` / `metrics` / `predictors` / `scenario`。",
+    "evidence": "`git diff --name-status --diff-filter=MD 29fcbc8..HEAD` 的结果只有 `README.md`、`docs-4v4/results-v2/AUDIT_v2.md`、`docs-4v4/results-v2/PREREG_v2.md`、`docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md`；**没有任何 .py / .yaml 被修改或删除**。E3f/E3h 脚本从 `experiments_aging.py`（未修改）导入 `CALIBRATION_SEED_OFFSET`、`CONDITIONS`、`CONFIG_DIR`，并使用未修改的 `runner` / `metrics` / `predictors` / `scenario`。",
     "note": "由仓库外的只读 git 命令核对后人工传入；脚本本身不调用 git。",
     "recorded_externally": true,
     "result": "通过"

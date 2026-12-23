@@ -80,7 +80,7 @@
 | `docs-4v4/results-v2/real-replay-v7/replay_runs.csv` | `benchmark/real_replay.py` | 离线重放：real_replay.overtaking（到达即入队，构造上自洽） | 不适用：重放侧构造上自洽 |
 | `docs-4v4/results-v2/real-replay-v7/replay_summary.json` | `benchmark/real_replay.py` | 离线重放：real_replay.overtaking（到达即入队，构造上自洽） | 不适用：重放侧构造上自洽 |
 | `docs-4v4/results-v2/real-v3-rho/rho_sweep_runs.csv` | `benchmark/real_rho_sweep.py` | 离线重放：real_replay.overtaking（到达即入队，构造上自洽） | 不适用：replay_policy 离线重放 |
-| `docs-4v4/最终报告.md` | `—` | 文本引用（报告 / 预注册 / 审计记录） | 不适用 |
+| `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md` | `—` | 文本引用（报告 / 预注册 / 审计记录） | 不适用 |
 | `README.md` | `—` | 文本引用（报告 / 预注册 / 审计记录） | 不适用 |
 
 - 命中文件 70 个；来源判定的 marker 校验失败 0 个；未归类 0 个。
@@ -180,9 +180,9 @@
 
 | 项 | 归档位置 | 归档值 | 说明 | 被引用于 | 处置 |
 | --- | --- | --- | --- | --- | --- |
-| E3c H3c-8 ①「`fifo` 的 `overtake_pairs != 0`」违反数 | `docs-4v4/results-v2/aging-replay/summary.{json,md}` | 24 | 24 / 73 个 fifo 运行违反，全部落在变体 R3, R3b, R3c-post | `docs-4v4/最终报告.md`、`docs-4v4/results-v2/AUDIT_v2.md` | 作废；该数由已作废的口径 R 列产生，H3c-8 ① 的判定须重新审视 |
-| E3c H3c-1 / H3c-2 恒等性的比较值分母（含三列） | `docs-4v4/results-v2/aging-replay/identity.md` | 69 / 115 | 比较列 `NUMERIC_COLUMNS` 共 23 列，含三个已作废列 | `docs-4v4/最终报告.md`、`docs-4v4/results-v2/AUDIT_v2.md` | 作废；三列不再计入分母，重算须另行预注册 |
-| E3b-2「24 个数值列只有 6 列完全相同」 | `docs-4v4/results-v2/aging-repeat/summary.{json,md}` | 6 / 24 | 剔除三列后为 6 / 21（见本诊断第二节） | `docs-4v4/最终报告.md`、`docs-4v4/results-v2/AUDIT_v2.md` | 以剔除后为准，原文数值保留 |
+| E3c H3c-8 ①「`fifo` 的 `overtake_pairs != 0`」违反数 | `docs-4v4/results-v2/aging-replay/summary.{json,md}` | 24 | 24 / 73 个 fifo 运行违反，全部落在变体 R3, R3b, R3c-post | `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md`、`docs-4v4/results-v2/AUDIT_v2.md` | 作废；该数由已作废的口径 R 列产生，H3c-8 ① 的判定须重新审视 |
+| E3c H3c-1 / H3c-2 恒等性的比较值分母（含三列） | `docs-4v4/results-v2/aging-replay/identity.md` | 69 / 115 | 比较列 `NUMERIC_COLUMNS` 共 23 列，含三个已作废列 | `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md`、`docs-4v4/results-v2/AUDIT_v2.md` | 作废；三列不再计入分母，重算须另行预注册 |
+| E3b-2「24 个数值列只有 6 列完全相同」 | `docs-4v4/results-v2/aging-repeat/summary.{json,md}` | 6 / 24 | 剔除三列后为 6 / 21（见本诊断第二节） | `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md`、`docs-4v4/results-v2/AUDIT_v2.md` | 以剔除后为准，原文数值保留 |
 | E3b-2 噪声带 `overtake_pairs` N(m) | `docs-4v4/results-v2/aging-repeat/summary.json` | 637.0 | 由 seed1/ratio_inf 的 run-to-run 极差派生 | `docs-4v4/results-v2/AUDIT_v2.md` | 作废；不得再用于任何可分辨性判定 |
 | E3b-2 极差表中的三列行（586 / 418 / 637 / 505 等） | `docs-4v4/results-v2/aging-repeat/summary.md` | 见归档 | 归档保留，仅供对照 | 仅归档 | 作废；归档不改 |
 | E3b-2 attempt 1（label-major）归档中的三列 | `docs-4v4/results-v2/aging-repeat/attempt1_label_major/` | 见归档 | 失败尝试的审计留痕 | 仅归档 | 作废；归档保留 |

@@ -2689,3 +2689,45 @@ E3d 只注入了服务时间偏差与估计器输入偏差，而 E3b-3 的 `fide
 
 **明确不做的事。** 不修改 E3b-3 / E3d / E3f 的任何归档；不重跑任何实验；
 本节结果不单独用于加强或削弱 E3d 的预注册判据，只用于界定其适用范围与标定代表性。
+
+### E3g（写于运行之前）：用 E3f 的保真数据重新标定噪声并重放
+
+**动机。** §Y14 / §Y15 显示：E3d 的 `N1` 用 E3b-3（4 次运行 / 720 行、单次会话）标定，
+其服务时间超调尾部明显重于本轮会话（匹配子集 `service_error_ms` p95 55.3 ms vs 11.3 ms）；
+对**本轮**实盘参照，`N1` 反而高于实盘（overload 比值 1.03–1.09），而零噪声 `N0` 已达 0.0277。
+E3g 用 E3f 的 96 次运行 / 17280 行重新标定同一套注入机制，并**同时**对两个参照系报告，
+检验「注入噪声能把模型推向实盘」这一机制在标定与参照同会话时是否成立。
+
+**做法。** 新脚本 `benchmark/experiments_aging_replay_noise_e3f.py`；**不修改**
+`experiments_aging_replay_noise.py` 与 `experiments_aging_replay.py` 的任何代码，
+以保持 E3d-repro 的逐字节可复现性。产物 `docs-4v4/results-v2/aging-replay-noise-e3f/`。
+
+- 范围、种子、条件、参数与 E3c / E3d 主集完全相同：`v2_continuous_overload` 种子 0–4、
+  `v2_continuous_long_heavy` 种子 0–2、12 个条件。
+- 变体 `N0`（零噪声对照，1 次）与 `N1f`（注入 E3f 噪声，K=5 重复），合计 576 次确定性重放。
+- 噪声表：按 `planned_service_ms` 十分位分 10 桶（每桶 1728 行）做条件自助抽样，
+  同一行同时取 `(service_error_ms, observe_error_approx)`；随机种子
+  `f"E3g|{scenario}|{seed}|{rep}"`，**不含条件**（与 E3d 同构；因桶大小不同，抽样与 E3d 不配对）。
+- `observe_error_approx = sched_wait_ms + service_error_ms + notify_lag_ms + wakeup_gap_ms`；
+  该近似在 E3b-3 上经 §E3f-post2 的 V-0 验证（|差值| p95 0.000 ms、中位 0.000 ms、
+  均值 2.253 ms、最大 265 ms），即**系统性低估约 2.25 ms**；本轮无法测量 return → release 段，
+  这一偏差如实披露。
+- 两个参照系并列：(a) E3 归档 `aging/raw_runs.csv`；(b) E3f 本轮 `aging-arrival/runs.csv`。
+
+**判据（写死）。**
+
+- **G-0（自检门）**：`N0` 的 96 行必须与 `aging-replay/raw_runs.csv` 的 R0 主集在全部 23 个数值列上
+  逐位一致；不一致则本实验作废。同时沿用 E3d 的门 (1)（补充诊断 J 的检查文件必须晚于
+  `_simulate` 所在模块）。
+- **H-G1（验证性）**：对**本轮实盘参照**，`N1f` 在 `v2_continuous_overload` 上的平均 |比值−1|
+  **严格小于** `N0` 的对应值。
+- **H-G2（验证性）**：对**本轮实盘参照**，`N1f` 在 `v2_continuous_long_heavy` 上的平均 |比值−1|
+  **严格小于** `N0` 的对应值。
+- **H-G3（探索性）**：对两个参照系分别报告 `N1f` 与 E3d 的 `N1` 的偏差对比，**不作判定**。
+- **H-G4（探索性）**：注入分布的越界与截断计数（E3b-3 只覆盖 overload；E3f 覆盖两个场景，
+  预期 `long_heavy` 的越界请求数为 0），只记录。
+- 恒等性、`strict_win_over_fifo` 与 `aging_5.0` 触发率沿用 E3d 的同一函数重算，**探索性**，只记录。
+
+**明确不做的事。** 不修改 E3c / E3d / E3f 的任何归档与脚本；不重跑任何墙钟实验；不调用真实 API；
+不把 `N1f` 的结果当作对 E3d 判据的推翻，只用于界定其适用范围；
+两个参照系的数字必须同时给出，不得只报有利的一侧。

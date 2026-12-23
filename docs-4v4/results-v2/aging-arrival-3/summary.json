@@ -1,0 +1,232 @@
+{
+  "anomalies": [],
+  "arrival_dev": {
+    "max": 377.4715,
+    "mean": 0.9587,
+    "median": 0.8023,
+    "min": -15.1977,
+    "n": 21600,
+    "p05": -9.8829,
+    "p95": 11.4055
+  },
+  "arrival_dev_abs": {
+    "max": 377.4715,
+    "mean": 5.4582,
+    "median": 4.5945,
+    "min": 0.0,
+    "n": 21600,
+    "p05": 0.3628,
+    "p95": 12.2189
+  },
+  "arrival_dev_by_scenario": {
+    "v2_continuous_long_heavy": {
+      "max": 377.4715,
+      "mean": 0.9587,
+      "median": 0.8023,
+      "min": -15.1977,
+      "n": 21600,
+      "p05": -9.8829,
+      "p95": 11.4055
+    },
+    "v2_continuous_overload": {
+      "max": null,
+      "mean": null,
+      "median": null,
+      "min": null,
+      "n": 0,
+      "p05": null,
+      "p95": null
+    }
+  },
+  "channels": {
+    "enqueue_gap_ms": {
+      "max": 16.0,
+      "mean": 0.0044,
+      "median": 0.0,
+      "min": 0.0,
+      "n": 21600,
+      "p05": 0.0,
+      "p95": 0.0
+    },
+    "notify_lag_ms": {
+      "max": 0.0,
+      "mean": 0.0,
+      "median": 0.0,
+      "min": 0.0,
+      "n": 21600,
+      "p05": 0.0,
+      "p95": 0.0
+    },
+    "response_ms": {
+      "max": 6656.0,
+      "mean": 897.0452,
+      "median": 672.0,
+      "min": 31.0,
+      "n": 21600,
+      "p05": 125.0,
+      "p95": 2344.0
+    },
+    "sched_wait_ms": {
+      "max": 406.0,
+      "mean": 1.1354,
+      "median": 0.0,
+      "min": 0.0,
+      "n": 21600,
+      "p05": 0.0,
+      "p95": 15.0
+    },
+    "service_error_ms": {
+      "max": 372.447,
+      "mean": 1.137,
+      "median": 0.98,
+      "min": -15.053,
+      "n": 21600,
+      "p05": -9.876,
+      "p95": 11.58
+    },
+    "service_measured_ms": {
+      "max": 2985.0,
+      "mean": 295.8398,
+      "median": 204.0,
+      "min": 15.0,
+      "n": 21600,
+      "p05": 63.0,
+      "p95": 797.0
+    },
+    "sleep_ms": {
+      "max": 2985.0,
+      "mean": 295.7834,
+      "median": 204.0,
+      "min": 15.0,
+      "n": 21600,
+      "p05": 63.0,
+      "p95": 797.0
+    },
+    "wakeup_gap_ms": {
+      "max": 16.0,
+      "mean": 0.0208,
+      "median": 0.0,
+      "min": 0.0,
+      "n": 21600,
+      "p05": 0.0,
+      "p95": 0.0
+    }
+  },
+  "conditions": [
+    "fifo",
+    "shortest",
+    "hrrn",
+    "aging_0.25",
+    "aging_1.0",
+    "aging_5.0",
+    "ratio_0",
+    "ratio_0.5",
+    "ratio_1",
+    "ratio_2",
+    "ratio_4",
+    "ratio_inf"
+  ],
+  "hypotheses": {
+    "H-A1": {
+      "abs_arrival_dev_median_ms": 4.5945,
+      "drift_threshold_ms_per_100": 5.0,
+      "passed": true,
+      "pooled_drift_ms_per_100": -0.6218,
+      "threshold_ms": 5.0,
+      "type": "验证性"
+    },
+    "H-A2": {
+      "overload_idle_ratio_median": null,
+      "passed": false,
+      "threshold": 0.05,
+      "type": "验证性"
+    },
+    "H-A3": {
+      "compared": 36,
+      "passed": true,
+      "rel_dev_vs_e3_median": 0.0076,
+      "threshold": 0.1,
+      "type": "验证性"
+    },
+    "H-A4": {
+      "note": "只记录，不作判定",
+      "type": "探索性"
+    }
+  },
+  "idle_ratio_by_scenario": {
+    "v2_continuous_long_heavy": {
+      "max": 0.011,
+      "mean": 0.0026,
+      "median": 0.0025,
+      "min": 0.0,
+      "n": 120,
+      "p05": 0.0,
+      "p95": 0.0085
+    },
+    "v2_continuous_overload": {
+      "max": null,
+      "mean": null,
+      "median": null,
+      "min": null,
+      "n": 0,
+      "p05": null,
+      "p95": null
+    }
+  },
+  "per_request_rows": 21600,
+  "pooled_drift_ms_per_100": -0.6218,
+  "rel_dev_vs_e3": {
+    "max": 0.2862,
+    "mean": 0.0326,
+    "median": 0.0076,
+    "min": 0.0001,
+    "n": 36,
+    "p05": 0.0001,
+    "p95": 0.2488
+  },
+  "rel_dev_vs_e3_by_scenario": {
+    "v2_continuous_long_heavy": {
+      "max": 0.2862,
+      "mean": 0.0326,
+      "median": 0.0076,
+      "min": 0.0001,
+      "n": 36,
+      "p05": 0.0001,
+      "p95": 0.2488
+    },
+    "v2_continuous_overload": {
+      "max": null,
+      "mean": null,
+      "median": null,
+      "min": null,
+      "n": 0,
+      "p05": null,
+      "p95": null
+    }
+  },
+  "runs": 120,
+  "scenarios": [
+    "v2_continuous_overload",
+    "v2_continuous_long_heavy"
+  ],
+  "seeds": {
+    "v2_continuous_long_heavy": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "thresholds": {
+    "arrival_abs_median_ms": 5.0,
+    "drift_ms_per_100": 5.0,
+    "e3_rel_dev": 0.1,
+    "idle_ratio": 0.05
+  }
+}

@@ -2571,3 +2571,121 @@ noise_power 判定为在当前框架与种子数下不可判定。
 **明确不做的事。** 不改脚本、不改参数、不改场景 / 种子 / 条件 / 重复数；不因为本次运行而
 修改报告、附录 C 或 `summary.md` 的任何数字；若三项判据中任一不通过，报告与 README 中关于
 E3d 的表述必须按实际差异重新界定，而不是按本次运行重写。
+
+### E3f（实盘到达保真与槽位空闲实测，写于运行之前）
+
+**动机。** E3d 之后，模型与实盘的差距仍未解释：overload 场景 N1 的平均 |比值−1| 仍有 0.1220。
+E3d 只注入了服务时间偏差与估计器输入偏差，而 E3b-3 的 `fidelity.csv` 里已经量到、但从未被
+注入或检验的结构性通道还有两条完全未知：
+
+1. **到达保真**：`benchmark/workload.py::run_scenario` 为每个任务起一个线程（180 个），每个线程
+   `time.sleep` 到 `start_mono + arrival_offset_ms` 之后才 `probe.emit("arrive")`。因此「实际
+   `arrive` 时刻 − 计划到达偏移」= 线程唤醒延迟 + `sleep` 过冲 + GIL/调度竞争，**在任何既有归档
+   中都没有被测量过**；而 E3c/E3d 一律按计划到达重放。
+2. **槽位空闲**：E3c 的 `_simulate` 在每个事件后立即 `dispatch`，即「只要有等待且有空闲槽位就
+   立刻派发」。实盘是否存在「有等待、在飞数 < `max_concurrency` 却不派发」的时段，从未测量。
+
+这两条都可以在**不调用真实 API、不改动任何冻结归档**的前提下，用 mock 后端重跑 E3 的 96 个
+(场景, 种子, 条件) 单元并保留事件流直接测量；同时顺带得到 E3 归档的**运行间可复现性**——模型
+距离 |比值−1| 一直缺一个「实盘自身波动」的基线。
+
+**做法。** 新脚本 `benchmark/experiments_aging_arrival.py`，运行配置与 E3 的 `_run_job` 完全相同
+（`scheduler_kind="bounded"`、`predictor_mode="calibrated"`、`cold_start_ms=500.0`、`window=32`、
+`request_timeout=None`、mock 后端、`batch_interval` 与 `max_concurrency` 取自配置、不传
+`temperature`），场景 / 种子 / 条件与 E3 主集完全一致（`v2_continuous_overload` 种子 0–4、
+`v2_continuous_long_heavy` 种子 0–2、12 个条件，共 96 次运行），执行顺序与 E3 相同
+（场景 → 种子 → 条件）。与 `run_once` 的唯一差别是把 `started_mono` 写进 `run_meta.json`，
+并把事件流保留到分析结束；**不加任何选择观察器**，以免选择调用的额外开销破坏与 E3 的可比性。
+产物写入新目录 `docs-4v4/results-v2/aging-arrival/`，不覆盖任何既有归档。
+
+逐请求测量：
+
+- `arrival_dev_ms = (arrive_ts − started_mono) × 1000 − arrival_offset_ms`（正值 = 实际晚于计划）。
+- 由事件直接可算的结构性通道沿用 E3b-3 的定义重算：`sched_wait_ms`（`exec_start − batch`）、
+  `notify_lag_ms`（`notify − backend_done`）、`wakeup_gap_ms`（`return − notify`）、
+  `service_error_ms`（`backend_done − exec_start` 与计划服务时长之差）。
+  `collector_delay_ms` 需要策略内部时间戳，本轮**不测**（不加观察器）。
+- 每次运行的槽位空闲：由 `arrive`/`enqueue`/`batch`/`release` 事件重建时间线，统计
+  「等待数 > 0 且在飞数 < `max_concurrency`」的累计时长 `idle_with_waiting_ms`，以及
+  「等待数 > 0」的累计时长 `waiting_ms`，比值 `idle_ratio = idle_with_waiting_ms / waiting_ms`；
+  同时记录 `release → 下一次 batch` 的间隔分布。
+
+**假设与判据（运行前写死；两个方向的数字都必须报告）。**
+
+- **H-A1（验证性）到达保真**：96 次运行合并后，`|arrival_dev_ms|` 的中位数 ≤ 5 ms，且按请求序号
+  的线性漂移斜率 ≤ 5 ms / 100 请求。
+  - 判据：若成立，E3c/E3d「按计划到达重放」的前提在该负载下成立；若不成立，必须在报告 5.27
+    与 E3c/E3d 的适用范围里写明「模型按计划到达重放，实盘到达存在实测偏差」，并给出实测数字。
+- **H-A2（验证性）槽位空闲**：`v2_continuous_overload` 场景下 `idle_ratio` 的中位数 ≥ 5%。
+  - 判据：若成立，「E3c 的即时派发假设在过载下是乐观的」获得实测支持，模型绝对水平偏低获得一条
+    结构性解释，报告 5.27 的相关表述必须据此加强并给出数字；若不成立（< 5%），该机制被排除，
+    必须在报告里写明「槽位空闲不是模型偏低的来源」，缺口另有来源。
+  - 阈值说明：5% 是本轮写死的决策约定（过载下 makespan 与 response_mean 对槽位空闲近似同比例
+    敏感），不是估计值；无论成立与否，`idle_ratio` 的实测分布都必须完整给出。
+- **H-A3（验证性）E3 可复现性**：同一 (场景, 种子, 条件) 上，本轮 `response_mean` 与
+  `docs-4v4/results-v2/aging/raw_runs.csv` 归档值的相对偏差 `|新 − 归档| / 归档`，中位数 ≤ 10%。
+  - 判据：若成立，E3 归档可作为模型比较的稳定参考；若不成立，模型距离 |比值−1| 必须与实盘自身
+    的运行间变异一起报告，E3c/E3d 的「与实盘的距离」结论必须加上该变异带。
+- **H-A4（探索性）**：分场景（overload vs long_heavy）的到达偏差与 `idle_ratio` 对比。
+  **探索性，只记录，不作判定**，不得用来加强或削弱任何验证性结论。
+
+**明确不做的事。** 不调用任何真实 API；不修改 `aging/`、`aging-replay/`、`aging-replay-noise/`、
+`aging-fidelity/` 的任何既有文件，不重跑 E3 本身、不覆盖 `aging/raw_runs.csv`；不改变场景、种子、
+条件、并发上限、批间隔或策略参数；不在看到结果后调整判据阈值、运行数或分析口径；不因为「某条
+通道的数字更好看」而选择性报告；本轮**不修改** E3c/E3d 的模型或结论，只用于界定其适用范围；
+若后续要把实测通道注入模型，必须另开一轮预注册实验。
+
+### E3f-post（事后探索，写于完整 96 次数据产出之前）
+
+**动机与时点。** E3f 的**试运行**（仅 `v2_continuous_overload` / `fifo`，种子 0–4，共 5 次，产物写在仓库外的临时目录、未进入任何归档）显示：本轮 `response_mean` 与 E3 归档的相对偏差在种子 0 / 1 上约 40%，在种子 3 上为 0.01%，在种子 2 / 4 上为 5% / 11%；而 `aging_run_overload.log` 显示归档里 seed0 的 12 个条件整体偏高、seed1 前三个条件偏高、seed3 正常。若这一模式在完整数据上成立，说明 **E3 归档的绝对水平受其运行批次时的机器状态影响**，而 E3c/E3d 的「模型与实盘的距离」全部以该归档为参照。
+
+本节写于**完整 96 次数据产出之前**，因此判据在看到完整结果前写死；但它是在看到 5 次试运行之后提出的，故**全部为探索性**，不得单独用来加强或削弱任何验证性结论。
+
+**做法（只读，不重跑任何实验、不修改任何归档）。**
+
+- **P1 执行顺序相关性**：以 E3 归档 `aging/raw_runs.csv` 的文件顺序（即实际执行顺序）为自变量，与本轮 `rel_dev_vs_e3` 做 Spearman 相关；并按种子给出 `rel_dev_vs_e3` 的中位数。
+- **P2 槽位利用率**：`util = (Σ planned_service_ms / 1000 / max_concurrency) / makespan`；本轮 makespan 取 `span_ms`，归档取 `total_completion_ms`；逐 (场景, 种子, 条件) 单元比较两者的差值。
+- **P3 重锚（探索性重算）**：把 E3c 的 N0 与 E3d 的 N1 的条件均值，与**本轮实盘均值**（而不是 E3 归档均值）重算 |比值−1|，与原口径并列给出。
+
+**判据（写死）。**
+
+- **H-P1（探索性）**：Spearman(归档执行顺序, `rel_dev_vs_e3`) 的绝对值 ≥ 0.3 → 支持「E3 归档受批次机器状态影响」；否则不支持。
+- **H-P2（探索性）**：归档槽位利用率的中位比本轮低 ≥ 5 个百分点 → 支持「归档运行期间槽位空转更多」。
+- **H-P3（探索性）**：重锚后 `v2_continuous_overload` 的平均 |比值−1| 小于原口径 → 说明原口径的缺口被归档的高位水平放大。
+
+**明确不做的事。** 不修改 E3 / E3c / E3d 的任何归档；不重跑任何模型或实盘实验；不把重锚结果当作对 E3c/E3d 预注册判据的推翻（判据按其原口径保留），只作为适用范围与解读的补充；任何据此产生的结论收缩必须同时给出原口径与重锚口径两个数字。
+
+### E3f-post2（事后探索，写于运行之前）：E3b-3 与 E3f 两份保真数据的通道对比
+
+**动机与时点。** E3f-post 的重锚显示：零噪声模型 N0 对**本轮**实盘的 overload 平均 |比值−1| 只有 0.0277，
+而对 E3 归档是 0.2094；注入 E3b-3 噪声的 N1 对本轮实盘反而**高于**实盘（比值 1.03–1.09），
+对归档则低于实盘（0.74–1.00）。这有两种互斥解释：
+
+1. **参考端解释**：噪声表本身没问题，E3d 的「注入噪声改善一致性」只是把模型推向了一个偏高的归档参考；
+2. **标定端解释**：E3d 的噪声表取自 E3b-3 的 4 次运行 / 720 行，属于**单次会话**样本，
+   与本轮 96 次运行 / 17280 行测得的通道分布已经不同，注入幅度因此失配。
+
+本节判据写于运行之前；但它是在看过 E3f 汇总与 E3f-post 结果之后提出的，故**全部为探索性**。
+
+**做法（只读，不重跑任何实验、不修改任何归档）。** 脚本 `benchmark/diagnostics_fidelity_compare.py`，
+产物 `docs-4v4/results-v2/fidelity-compare/{compare.json,compare.md}`。
+
+- 逐通道比较 `service_error_ms`、`enqueue_gap_ms`、`sched_wait_ms`、`notify_lag_ms`、`wakeup_gap_ms`
+  的分布，两种口径并列：**(a) 匹配子集**（`v2_continuous_overload` × {fifo, shortest} × 种子 {0, 1}，
+  与 E3b-3 的 4 次运行完全对应）；**(b) 全集**（E3f 全部 96 次运行）。
+- E3f 未记录 `observe_elapsed_ms` / `observe_error_ms`。用
+  `approx_observe_error = sched_wait_ms + service_error_ms + notify_lag_ms + wakeup_gap_ms`
+  近似，并**先在 E3b-3 上验证**：E3b-3 同时有精确值与上述四项，差值即「return → release」这一段。
+
+**判据（写死）。**
+
+- **V-0（近似有效性门）**：E3b-3 上 `observe_error_ms − approx_observe_error` 的 p95 ≤ 3.0 ms
+  且中位绝对值 ≤ 1.0 ms → 近似可用；否则 E3f 的 observe 通道**不参与**任何后续标定，只报告差值。
+- **H-Q1（服务通道）**：匹配子集上两份数据的 `service_error_ms` 中位差 ≤ 1.0 ms 且 p95 差 ≤ 5.0 ms
+  → 服务通道分布未变（支持解释 1）；否则支持解释 2。
+- **H-Q2（observe 通道）**：在 V-0 通过的前提下，同样判据用于 `observe_error_ms`。
+- **H-Q3（到达侧通道）**：E3d 明确**没有**注入 `enqueue_gap_ms` / `sched_wait_ms`；
+  这里只报告两份数据的差异，不作判定。
+
+**明确不做的事。** 不修改 E3b-3 / E3d / E3f 的任何归档；不重跑任何实验；
+本节结果不单独用于加强或削弱 E3d 的预注册判据，只用于界定其适用范围与标定代表性。

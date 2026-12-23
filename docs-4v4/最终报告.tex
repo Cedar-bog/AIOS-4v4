@@ -1998,6 +1998,175 @@ v2\_continuous\_long\_heavy & 3 & $-$0.0709 & [$-$0.1283, $-$0.0135] & \textbf{�
 \textbf{局限。} (1) E3d 与补充诊断 L 都是\textbf{模型}实验，结论不能迁移到实盘。(2) 噪声源只有 720 行、只有 \texttt{v2\_\allowbreak{}continuous\_\allowbreak{}overload} 一个场景的实盘测量；long\_heavy 的 8 个越界请求按最近边缘桶抽样，可能低估长请求的绝对偏差。(3) 入队侧的 \texttt{enqueue\_\allowbreak{}gap} / \texttt{collector\_\allowbreak{}delay} / \texttt{sched\_\allowbreak{}wait} 未注入（R1 已用中位数 δ\_c 建模）。(4) 有放回抽样保留了两类偏差的配对相关性与对服务长度的依赖，\textbf{不}保留时间结构（同一 run 内的先后依赖）。(5) 5 个重复只刻画噪声实现的抽样变异，不是实盘的运行间变异。(6) 补充诊断 L 未预注册，只能用于收缩结论，\textbf{不得}用于加强任何验证性结论。(7) 复现：\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}diagnostics\_\allowbreak{}e3c\_\allowbreak{}overtake\_\allowbreak{}fidelity}（门 1）、\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}experiments\_\allowbreak{}aging\_\allowbreak{}replay\_\allowbreak{}noise}（门 2 + 576 次重放）、\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}diagnostics\_\allowbreak{}e3d\_\allowbreak{}posthoc}（补充诊断 L，只读）。(8) E3d-repro 复现核验与运行日志补录见 \texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §Y12：第三个独立进程重跑后 \texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 的 md5 仍为 \texttt{c82f113919baee7323e20b409c7bfdeb}，\texttt{summary.\allowbreak{}json} / \texttt{summary.\allowbreak{}md} 与两份补充诊断 L 产物均逐字节相同；该轮只补审计产物，不改任何已报告的数字。
 
 \phantomsection
+\subsection*{5.28 实盘到达保真、槽位空闲与 E3 归档的可复现性：E3f（预注册）}
+\addcontentsline{toc}{subsection}{5.28 实盘到达保真、槽位空闲与 E3 归档的可复现性：E3f（预注册）}
+
+\textbf{动机与预注册。} 5.27 的补充诊断 L 表明「注入 E3b-3 实测噪声就能解释模型偏低」这一解释站不住，并留下两条\textbf{从未被直接测量}的候选机制：(a) \textbf{到达侧}——E3d 明确不注入 \texttt{enqueue\_\allowbreak{}gap} / \texttt{collector\_\allowbreak{}delay} / \texttt{sched\_\allowbreak{}wait}，而 E3b-3 只在 4 次运行上测过它们；(b) \textbf{槽位空闲}——如果"有等待但并发未满"的时长占比可观，模型里"一到就补位"的假设就系统性偏乐观。E3f（\texttt{PREREG\_\allowbreak{}v2.\allowbreak{}md} §E3f，判据写于看到任何结果之前）用\textbf{同一实盘框架}把 E3 的 96 个单元整轮重跑，直接测这两条，并顺带给出 E3 归档的\textbf{第一次直接可复现性测量}。
+
+\textbf{设计与规模。} mock 后端的实盘框架重跑，\textbf{不调用任何真实 API，不修改任何既有归档}；场景 / 种子 / 条件与 E3 主集完全相同，共 96 次运行、17280 条逐请求记录，异常记录 0 条。运行配置与 \texttt{experiments\_\allowbreak{}aging.\allowbreak{}py::\_\allowbreak{}run\_\allowbreak{}job} 完全一致，唯一差别是记录 \texttt{start\_\allowbreak{}mono} 并保留事件流，未加任何选择观察器。\texttt{planned\_\allowbreak{}service\_\allowbreak{}ms} 与场景生成器逐单元一致（True）。
+
+\textbf{结果（预注册判据）。}
+
+\begin{table}[H]\centering
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+假设 & 类型 & 判据 & 实测 & 结论 \\
+\midrule
+H-A1 到达保真 & 验证性 & \textbackslash{} & arrival\_dev\_ms\textbackslash{} & 中位 $\leq$ 5.0 ms 且漂移 $\leq$ 5.0 ms / 100 请求 & 中位 \textbf{4.941} ms（均值 6.171、p95 12.261、最大 438.000）；漂移 \textbf{$-$0.8059} ms / 100 请求 & 成立（\textbf{边际}） \\
+H-A2 槽位空闲 & 验证性 & overload 的 \texttt{idle\_\allowbreak{}ratio} 中位 $\geq$ 0.05 & overload 中位 \textbf{0.0032}（均值 0.0038、p95 0.0131、最大 0.0142）；long\_heavy 中位 0.0000 & \textbf{不成立} \\
+H-A3 与 E3 归档可复现 & 验证性 & 与 E3 的相对偏差中位 $\leq$ 0.1 & 96 单元合并中位 \textbf{0.0163}；overload 中位 0.0427 / 均值 0.1586 / p95 0.4486 / 最大 0.6569；long\_heavy 中位 0.0100 / 均值 0.0389 / p95 0.2805 & 成立（\textbf{仅中位口径}） \\
+H-A4 场景分解 & 探索性 & 只记录 & overload 到达偏差中位 0.813 ms、idle\_ratio 中位 0.0032；long\_heavy 1.084 ms、0.0000 & 只记录 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\texttt{arrival\_\allowbreak{}dev\_\allowbreak{}ms = (arrive\_\allowbreak{}ts − started\_\allowbreak{}mono)×1000 − arrival\_\allowbreak{}offset\_\allowbreak{}ms}；\texttt{idle\_\allowbreak{}ratio} = 「有等待且在飞数 < max\_concurrency」的时长 / 「有等待」的时长。结构性通道（定义沿用 E3b-3）：\texttt{enqueue\_\allowbreak{}gap\_\allowbreak{}ms} 均值 0.036 / 最大 485；\texttt{sched\_\allowbreak{}wait\_\allowbreak{}ms} 均值 1.101 / p95 15.000 / 最大 484；\texttt{service\_\allowbreak{}error\_\allowbreak{}ms} 均值 1.011 / 中位 0.963 / p05 $-$9.807 / p95 11.355 / 最大 465.541；\texttt{notify\_\allowbreak{}lag\_\allowbreak{}ms} 均值 0.003 / 最大 16；\texttt{wakeup\_\allowbreak{}gap\_\allowbreak{}ms} 均值 0.005 / 最大 16；\texttt{response\_\allowbreak{}ms} 均值 1068.769 / 中位 875.000 / p95 2656.000 / 最大 6719.000。
+
+\textbf{三条判据的读法必须分开。} (1) H-A1 \textbf{边际成立}：4.941 对阈值 5.0，差距 1.2\%，且 |偏差| 均值 6.171 已高于阈值——中位达标、均值不达标，两者都必须写。到达机制本身是"每个任务一个线程，sleep 到 \texttt{start\_\allowbreak{}mono + arrival\_\allowbreak{}offset\_\allowbreak{}ms/\allowbreak{}1000} 后发 \texttt{arrive}"，偏差来自 sleep 唤醒粒度；唯一的 438 ms 离群值是单次调度停顿，不是分布的主体。\textbf{结论：到达侧不是 E3d 残差的解释。} (2) H-A2 \textbf{不成立}是本节最有信息量的一条：槽位空闲占比中位 0.32\%、最大 1.42\%，\textbf{"槽位空转"这一候选机制被直接排除}。(3) H-A3 的"成立"\textbf{只在中位口径下}成立：96 个单元里中位偏差 1.6\%，但 overload 的 p95 达 44.9\%、最大 65.7\%。这说明 E3 归档里\textbf{存在一批不可复现的单元}，其成因见 5.29。
+
+\textbf{局限。} (1) E3f 是\textbf{单次会话}的测量，与 E3 归档的差异同时包含"归档偏高"与"本轮偏低"两种可能，本节不能区分。(2) mock 后端无随机数（\texttt{time.\allowbreak{}sleep(max(0, service\_\allowbreak{}ms)/\allowbreak{}1000)}），服务偏差全部来自 OS sleep 超调，\textbf{不能外推到真实 API 的服务时间波动}。(3) H-A1 的阈值是预注册的，\textbf{未因实测 4.941 而调整}；5 次试运行曾提示它会不通过，完整 96 次数据下它通过了，两者都如实记录。(4) 复现：\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}experiments\_\allowbreak{}aging\_\allowbreak{}arrival 2>\&1 | tee docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging\_\allowbreak{}arrival\_\allowbreak{}run.\allowbreak{}log}。
+
+\phantomsection
+\subsection*{5.29 归档执行顺序、槽位利用率与重锚：E3f-post（事后探索）}
+\addcontentsline{toc}{subsection}{5.29 归档执行顺序、槽位利用率与重锚：E3f-post（事后探索）}
+
+\textbf{性质。} 全部为\textbf{事后探索}（\texttt{PREREG\_\allowbreak{}v2.\allowbreak{}md} §E3f-post；判据写于完整 96 次数据产出之前，但基于 5 次试运行的观察提出）；不重跑任何实验、不修改任何归档，\textbf{不单独用于加强或削弱任何验证性结论}。脚本 \texttt{benchmark/\allowbreak{}diagnostics\_\allowbreak{}e3f\_\allowbreak{}posthoc.\allowbreak{}py}。
+
+\textbf{P1 归档执行顺序 vs 相对偏差（H-P1）。} 归档内每个种子是连续 12 次运行：
+
+\begin{table}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{cccccc}
+\toprule
+场景 & n & Spearman(顺序, \textbackslash{} & 相对偏差\textbackslash{} & ) & Spearman(顺序, 带符号偏差) \\
+\midrule
+v2\_continuous\_overload & 60 & \textbf{$-$0.3899} & \textbf{+0.5103} \\
+v2\_continuous\_long\_heavy & 36 & $-$0.0368 & +0.0471 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+按种子拆开后，overload 的 seed0（归档内起始序号 0）12 个单元的带符号偏差中位 \textbf{$-$0.4053}（全距 $-$0.4832 \textasciitilde{} $-$0.2731），而 seed1–4 的中位分别为 $-$0.0137 / $-$0.0026 / +0.0011 / $-$0.0158。\textbf{H-P1（\textbackslash{}|$\rho$\textbackslash{}| $\geq$ 0.3）成立}：E3 归档的 overload seed0 批次整体比今天的重跑高约 40\%，其余四个种子可复现到几个百分点以内。这与 5.28 的 H-A3 中位成立、尾部极重\textbf{是同一件事的两种呈现}。
+
+\textbf{P2 槽位利用率（H-P2）。} \texttt{util = (Σ planned\_\allowbreak{}service\_\allowbreak{}ms/\allowbreak{}1000 /\allowbreak{} max\_\allowbreak{}concurrency) /\allowbreak{} makespan}：overload 本轮中位 0.9145 对归档 0.8710，逐单元差值中位 \textbf{+0.0123}（37/60 个单元本轮更高）；long\_heavy 0.8362 对 0.8329，差值中位 +0.0015（23/36）。makespan 比值（本轮/归档）中位 overload 0.9863（最小 0.4964）、long\_heavy 0.9982。\textbf{H-P2（差值中位 $\geq$ 0.05）不成立}——归档的利用率并不显著更低。口径说明：本轮 makespan 用 \texttt{span\_\allowbreak{}ms}（事件时间线首尾），归档用 \texttt{total\_\allowbreak{}completion\_\allowbreak{}ms}，本轮分母通常略大，因此本轮利用率被\textbf{轻微低估}，对 H-P2 是保守方向。
+
+\textbf{P3 重锚（H-P3）。} 把模型条件均值分别对两个参照系求比值（模型条件均值取自 \texttt{aging-replay-noise/\allowbreak{}raw\_\allowbreak{}runs.\allowbreak{}csv}，N0 = 零噪声 R0，N1 = K=5 重复）：
+
+\begin{table}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{cccccccccc}
+\toprule
+场景 & 口径 & N0 平均 \textbackslash{} & 比值$-$1\textbackslash{} &  & N1 平均 \textbackslash{} & 比值$-$1\textbackslash{} &  & N0 比值范围 & N1 比值范围 \\
+\midrule
+v2\_continuous\_overload & 对 E3 归档 & 0.2094 & 0.1220 & [0.6672, 0.9034] & [0.7419, 1.0029] \\
+v2\_continuous\_overload & \textbf{对本轮实盘} & \textbf{0.0277} & 0.0804 & [0.9292, 0.9820] & [1.0315, 1.0933] \\
+v2\_continuous\_long\_heavy & 对 E3 归档 & 0.0554 & 0.0981 & [0.8641, 0.9770] & [0.9842, 1.1426] \\
+v2\_continuous\_long\_heavy & \textbf{对本轮实盘} & 0.0333 & 0.1196 & [0.8771, 0.9833] & [1.0267, 1.1538] \\
+合并 & 对 E3 归档 & 0.1324 & 0.1101 & — & — \\
+合并 & \textbf{对本轮实盘} & — & \textbf{0.1000} & — & — \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\textbf{这是本项目里第一次直接量化"参照系敏感性"。} 只把分母从 E3 归档换成本轮实盘，overload 上 N0 的平均 |比值$-$1| 就从 0.2094 掉到 0.0277（\textbf{18.2 个百分点}），而 E3d 报告的"注入噪声带来的改善"是 8.7 个百分点。\textbf{参照系选择的影响大于被检验的效应本身。} 同时，E3d 的 N1（用 E3b-3 标定）对本轮实盘\textbf{过冲}（比值 1.03–1.09），即 E3b-3 的噪声标定比本轮会话更重。\textbf{H-P3 成立}（overload 上两个模型口径的重锚偏差都小于原口径）；但 long\_heavy 上 N1 的重锚偏差 0.0981 $\rightarrow$ 0.1196 \textbf{变差}，必须同时写明。
+
+\textbf{适用范围。} (1) 重锚只回答"若以本轮实盘为参照，模型与实盘的距离会变成多少"，\textbf{不推翻} E3c / E3d 按其预注册口径得到的判据。(2) 本轮实盘同样是单次运行，与归档一样带机器状态噪声；两个口径的差值同时包含"归档偏高"与"本轮偏低"，本诊断\textbf{不能区分}。(3) 任何据此的结论收缩必须\textbf{同时给出原口径与重锚口径两个数字}。(4) 复现：\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}diagnostics\_\allowbreak{}e3f\_\allowbreak{}posthoc}。
+
+\phantomsection
+\subsection*{5.30 E3b-3 与 E3f 的保真通道对比：E3f-post2（事后探索、只读）}
+\addcontentsline{toc}{subsection}{5.30 E3b-3 与 E3f 的保真通道对比：E3f-post2（事后探索、只读）}
+
+\textbf{性质。} 事后探索、只读（\texttt{PREREG\_\allowbreak{}v2.\allowbreak{}md} §E3f-post2）；脚本 \texttt{benchmark/\allowbreak{}diagnostics\_\allowbreak{}fidelity\_\allowbreak{}compare.\allowbreak{}py}；不修改任何归档、不重跑任何实验。输入：E3b-3 720 行（4 次运行）与 E3f 17280 行（96 次运行），其中匹配子集 720 行（\texttt{v2\_\allowbreak{}continuous\_\allowbreak{}overload} $\times$ \{\texttt{fifo}, \texttt{shortest}\} $\times$ 种子 \{0, 1\}）。
+
+\textbf{V-0：observe 近似式的有效性门。} E3f 未记录 \texttt{observe\_\allowbreak{}error\_\allowbreak{}ms}，只能用 \texttt{sched\_\allowbreak{}wait\_\allowbreak{}ms + service\_\allowbreak{}error\_\allowbreak{}ms + notify\_\allowbreak{}lag\_\allowbreak{}ms + wakeup\_\allowbreak{}gap\_\allowbreak{}ms} 近似。在 E3b-3 上与精确值比较（差值即 return $\rightarrow$ release 段）：带符号差值均值 2.253 / 中位 0.000 / p95 0.000 / 最小 $-$0.000 / 最大 265.000；|差值| 均值 2.253 / 中位 0.000 / p95 0.000。\textbf{判据（|差值| p95 $\leq$ 3.0 ms 且中位 $\leq$ 1.0 ms）通过}。口径说明：预注册原文为"差值的 p95 $\leq$ 3.0 ms"，实现按更严格的 |差值| p95 判定，并同时给出带符号 p95。\textbf{近似系统性低估约 2.25 ms}，该偏差在所有使用该近似的结论中披露。
+
+\textbf{逐通道（节选）。}
+
+\begin{table}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccccc}
+\toprule
+通道 & 数据集 & n & 均值 & 中位 & p05 & p95 & 最小 & 最大 \\
+\midrule
+service\_error\_ms & e3b3\_all & 720 & 12.443 & 1.482 & $-$10.457 & \textbf{55.317} & $-$14.786 & \textbf{616.097} \\
+service\_error\_ms & e3f\_matched & 720 & 0.865 & 0.922 & $-$9.276 & \textbf{11.254} & $-$14.668 & \textbf{17.655} \\
+service\_error\_ms & e3f\_all & 17280 & 1.011 & 0.963 & $-$9.807 & 11.355 & $-$15.336 & 465.541 \\
+enqueue\_gap\_ms & e3b3\_all & 720 & 2.529 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{422.000} \\
+enqueue\_gap\_ms & e3f\_matched & 720 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+notify\_lag\_ms & e3b3\_all & 720 & 6.689 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{563.000} \\
+notify\_lag\_ms & e3f\_matched & 720 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+wakeup\_gap\_ms & e3b3\_all & 720 & 1.015 & 0.000 & 0.000 & 0.000 & 0.000 & 109.000 \\
+wakeup\_gap\_ms & e3f\_matched & 720 & 0.022 & 0.000 & 0.000 & 0.000 & 0.000 & 16.000 \\
+observe\_error\_ms & e3b3\_exact & 720 & 24.155 & 3.392 & $-$7.766 & 157.714 & $-$12.167 & 631.097 \\
+observe\_error\_ms & e3f\_matched\_approx & 720 & 2.036 & 1.800 & $-$8.040 & 12.565 & $-$13.443 & 17.655 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\textbf{判据。} \textbf{H-Q1（服务通道，探索性）不成立}：匹配子集上 \texttt{service\_\allowbreak{}error\_\allowbreak{}ms} 中位差 0.559 ms（阈值 1.0，通过）但 p95 差 \textbf{44.063} ms（阈值 5.0，不通过）$\rightarrow$ \textbf{分布已变}。\textbf{H-Q2（observe 通道，探索性）不成立}：中位差 1.592 ms、p95 差 \textbf{145.149} ms $\rightarrow$ \textbf{分布已变}。\textbf{H-Q3（到达侧通道）不作判定}：E3d 未注入 \texttt{enqueue\_\allowbreak{}gap\_\allowbreak{}ms} / \texttt{sched\_\allowbreak{}wait\_\allowbreak{}ms}，上表只给出两份数据的差异。
+
+\textbf{结论：E3d 的噪声表来自一个服务超调尾部显著更重的会话。} 匹配子集上 E3b-3 的 \texttt{service\_\allowbreak{}error\_\allowbreak{}ms} p95 为 55.3 ms（E3f 同格 11.3 ms）、最大 616.1 ms（同格 17.7 ms），且 E3b-3 的 4 个单元里出现了 E3f 完全没有的数百毫秒级 \texttt{enqueue\_\allowbreak{}gap}（422 ms）/ \texttt{notify\_\allowbreak{}lag}（563 ms）停顿。这解释了 5.29 P3 中 N1 对本轮实盘的\textbf{过冲}。
+
+\textbf{适用范围。} (1) 匹配子集把 E3f 限制在与 E3b-3 相同的 4 个单元上，但两次会话的机器状态不同；差异同时包含"会话间机器状态"与"标定漂移"，本诊断\textbf{不能区分}两者。(2) E3d 的噪声表按 \texttt{planned\_\allowbreak{}service\_\allowbreak{}ms} 十分位做条件 bootstrap；本节只比较\textbf{边缘分布}，未做十分位条件比较，因此"边缘分布一致"\textbf{不蕴含}"分位条件分布一致"。(3) 复现：\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}diagnostics\_\allowbreak{}fidelity\_\allowbreak{}compare}。
+
+\phantomsection
+\subsection*{5.31 标定与参照同会话时，噪声注入确实有效：E3g（预注册）}
+\addcontentsline{toc}{subsection}{5.31 标定与参照同会话时，噪声注入确实有效：E3g（预注册）}
+
+\textbf{动机与预注册。} 5.29 P3 与 5.30 共同指向一个具体怀疑：E3d 的 \texttt{N1} 用 E3b-3（4 次运行 / 720 行、单次会话）标定，其服务超调尾部\textbf{明显重于}本轮会话（匹配子集 p95 55.3 ms 对 11.3 ms，最大 616.1 ms 对 17.7 ms），而对\textbf{本轮}实盘参照 \texttt{N1} 反而\textbf{过冲}（比值 1.03–1.09）。E3g（\texttt{PREREG\_\allowbreak{}v2.\allowbreak{}md} §E3g，判据写于运行之前）用 E3f 的 96 次运行 / 17280 行重新标定同一套注入机制，并\textbf{同时}对两个参照系报告，检验"注入噪声能把模型推向实盘"这一机制在\textbf{标定与参照同会话}时是否成立。
+
+\textbf{设计与规模。} 新脚本 \texttt{benchmark/\allowbreak{}experiments\_\allowbreak{}aging\_\allowbreak{}replay\_\allowbreak{}noise\_\allowbreak{}e3f.\allowbreak{}py}；\textbf{不修改} \texttt{experiments\_\allowbreak{}aging\_\allowbreak{}replay\_\allowbreak{}noise.\allowbreak{}py} 与 \texttt{experiments\_\allowbreak{}aging\_\allowbreak{}replay.\allowbreak{}py} 的任何代码，以保持 E3d-repro 的逐字节可复现性。变体 \texttt{N0}（零噪声对照，1 次）与 \texttt{N1f}（注入 E3f 噪声，K = 5 重复），场景 / 种子 / 条件与 E3c / E3d 主集\textbf{完全相同}，合计 \textbf{576 次确定性重放}。噪声表按 \texttt{planned\_\allowbreak{}service\_\allowbreak{}ms} 十分位分 10 桶（每桶 1728 行）做条件自助抽样，同一行同时取 \texttt{(service\_\allowbreak{}error\_\allowbreak{}ms, observe\_\allowbreak{}error\_\allowbreak{}approx)}；随机种子 \texttt{f"E3g|\{scenario\}|\{seed\}|\{rep\}"}，\textbf{不含条件}（与 E3d 同构；因桶大小不同，抽样与 E3d 不配对）。\texttt{observe\_\allowbreak{}error\_\allowbreak{}approx} 的系统性低估约 2.25 ms 已在 5.30 的 V-0 中量化并在此披露。
+
+\textbf{两道门（都通过）。} 门 (1)：补充诊断 J 的检查文件晚于 \texttt{\_\allowbreak{}simulate} 所在模块、73 个 fifo 运行逐位一致。门 \textbf{G-0}：\texttt{N0} 的 96 行对归档 \texttt{aging-replay/\allowbreak{}raw\_\allowbreak{}runs.\allowbreak{}csv} 的 R0 主集 96 行比较 \textbf{2208 个值、不一致 0 处}。三次独立进程重跑，\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 的 md5 恒为 \texttt{431c73299ec417614b8dd1940b50f396}。
+
+\textbf{噪声来源与注入。} 源（E3f 17280 行）：计划服务均值 256.597 / 中位 178.428 / 范围 [26.037, 2973.315] ms；服务偏差均值 1.011 / 中位 0.963 / p05 $-$9.807 / p95 11.355 / 最大 465.541；估计器输入偏差均值 2.120 / 中位 2.027 / p95 12.513 / 最大 491.745。实际注入（7200 次抽样）：服务偏差均值 1.160 / p95 11.271，估计器输入偏差均值 2.265 / p95 12.563。\textbf{H-G4（探索性）}：计划服务越界在两个场景上\textbf{都是 0}（E3d 里 long\_heavy 有 8 个越界请求，因为 E3b-3 只覆盖 overload）；服务时长下限与估计器输入下限的截断各触发 0 次。
+
+\textbf{结果（两个参照系并列）。}
+
+\begin{table}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccccccc}
+\toprule
+场景 & 参照系 & N0 平均 \textbackslash{} & 比值$-$1\textbackslash{} &  & N1f 平均 \textbackslash{} & 比值$-$1\textbackslash{} &  & E3d 的 N1 平均 \textbackslash{} & 比值$-$1\textbackslash{} &  \\
+\midrule
+v2\_continuous\_overload & E3 归档 & 0.2094 & \textbf{0.2013} & 0.1220 \\
+v2\_continuous\_overload & E3f 本轮 & 0.0277 & \textbf{0.0177} & 0.0804 \\
+v2\_continuous\_long\_heavy & E3 归档 & 0.0554 & \textbf{0.0389} & 0.0981 \\
+v2\_continuous\_long\_heavy & E3f 本轮 & 0.0333 & \textbf{0.0166} & 0.1196 \\
+合并 & E3 归档 & 0.1324 & 0.1201 & 0.1101 \\
+合并 & E3f 本轮 & 0.0305 & \textbf{0.0172} & 0.1000 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\textbf{判据。}
+
+\begin{itemize}
+\item \textbf{H-G1（验证性，本轮参照，overload）成立}：N1f 0.0177，低于 N0 的 0.0277。
+\item \textbf{H-G2（验证性，本轮参照，long\_heavy）成立}：N1f 0.0166，低于 N0 的 0.0333。
+\item \textbf{H-G3（探索性）只记录}：在 E3 归档参照下 N1f 也优于 N0（0.2094 $\rightarrow$ 0.2013、0.0554 $\rightarrow$ 0.0389），但幅度远小于 E3d 的 N1 在 overload 上的 0.2094 $\rightarrow$ 0.1220。
+\end{itemize}
+
+\textbf{三条必须同时写明的读法。}
+
+\begin{enumerate}[label=\arabic*., start=1]
+\item \textbf{方向一致性是本轮的新证据。} E3d 里注入噪声在 long\_heavy 上\textbf{恶化}（0.0554 $\rightarrow$ 0.0981），E3g 里在\textbf{两个场景、两个参照系上全部改善}。差别只在于标定源：E3b-3 的尾部更重，且只覆盖 overload。
+\item \textbf{但这不是"换成了正确的标定"，只是"换成了与参照同会话的标定"。} 噪声表取自 E3f 自己的 17280 行，参照也是 E3f 自己的条件均值——\textbf{部分循环}。预注册已写死这一条：同会话标定\textbf{不蕴含}标定更正确。因此 N1f 对 E3f 参照的改善\textbf{不能}读作"模型更接近真实系统"，只能读作"当标定与参照同源时，注入机制在两个场景上都能把模型推向参照"。E3 归档参照下的改善（0.2094 $\rightarrow$ 0.2013、0.0554 $\rightarrow$ 0.0389）不循环，但幅度小。
+\item \textbf{残余偏差集中在两个单元上}：overload 的 \texttt{ratio\_\allowbreak{}1}（N1f/实盘 0.9390）与 long\_heavy 的 \texttt{ratio\_\allowbreak{}4}（0.8968）。后者在 E3f 参照里本身就是离群单元（实盘均值 1132.63 ms，同场景其它条件在 998–1111 ms 之间；E3 归档同一单元为 1054.67 ms），即\textbf{参照本身在该单元上有单次运行污染}。
+\end{enumerate}
+
+\textbf{沿用 E3d 同一函数的探索性重算。} 恒等性（20 列口径）：20 条、1600 个值、\textbf{0 处不一致}（与 E3d 的 H-N1 一致）。\texttt{strict\_\allowbreak{}win\_\allowbreak{}over\_\allowbreak{}fifo}：N1f 0 次 / 110 个判定，N0 亦 0 次（与 E3d 的 H-N3 一致）。\texttt{aging\_\allowbreak{}5.\allowbreak{}0} 触发率：N0 0.278\% $\rightarrow$ N1f 0.389\%（E3d 的是 0.278\% $\rightarrow$ 0.653\%；E3f 的噪声更轻，触发率升幅也更小，方向一致）。
+
+\textbf{这一节对前面结论的修正。} (1) 5.27 的处置句"不能把 E3d 的下降读作『噪声解释了模型偏低』"\textbf{保持不变}，并且现在有了正面解释：E3d 的下降主要来自 E3b-3 标定恰好比本轮会话更重、而 E3 归档的 overload seed0 批次又恰好整体偏高（5.29 P1）。(2) 5.27 的"方向相反（overload 改善、long\_heavy 恶化）"这一条\textbf{被限定为标定源问题}，而不是注入机制本身的性质：换成同会话标定后两个场景同向改善。(3) 5.27 的"分母的不确定度与效应量同量级"进一步被强化：仅换参照系，N0 在 overload 上就变化 18.2 个百分点（0.2094 $\rightarrow$ 0.0277），而 E3d 报告的注入效应是 8.7 个百分点、\textbf{E3g 在本轮参照下的注入效应是 1.0 个百分点}。(4) 5.28 的 H-A1/H-A2 结论（到达侧与槽位空闲都不是解释）\textbf{不受影响}。
+
+\textbf{局限。} (1) 确定性\textbf{模型}实验，结论不能迁移到实盘。(2) 噪声只覆盖服务时间与估计器输入；入队侧三条通道仍未注入。(3) E3f 与 E3b-3 一样是\textbf{单次会话}测量；标定与参照同源，\textbf{部分循环}（见上）。(4) 5 个重复只刻画噪声实现的抽样变异，不是实盘的运行间变异。(5) \texttt{N1f} \textbf{不替换} E3c / E3d 的任何结论，只用于界定其适用范围。(6) 复现：\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}experiments\_\allowbreak{}aging\_\allowbreak{}replay\_\allowbreak{}noise\_\allowbreak{}e3f 2>\&1 | tee docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging\_\allowbreak{}replay\_\allowbreak{}noise\_\allowbreak{}e3f\_\allowbreak{}run.\allowbreak{}log}（首次运行的日志保留为 \texttt{aging\_\allowbreak{}replay\_\allowbreak{}noise\_\allowbreak{}e3f\_\allowbreak{}run\_\allowbreak{}attempt1.\allowbreak{}log}；后两次重跑只为补全报告里的分场景越界表与修正表格换行，\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 的 md5 三次相同）。
+
+\phantomsection
 \section*{六、讨论}
 \addcontentsline{toc}{section}{六、讨论}
 
@@ -2297,6 +2466,14 @@ PYTHONUTF8=1 python -m benchmark.diagnostics_e3d_posthoc  # -> results-v2/aging-
 # E3d-repro：复现核验并补录运行日志（预注册；重跑后 raw_runs.csv / summary.* 与补充诊断 L 产物逐字节相同，判据 H-R1~H-R3 见 PREREG_v2.md §E3d-repro 与 AUDIT_v2.md §Y12）：
 PYTHONUTF8=1 python -m benchmark.experiments_aging_replay_noise 2>&1 | tee docs-4v4/results-v2/aging_replay_noise_run.log
 PYTHONUTF8=1 python -m benchmark.diagnostics_e3d_posthoc 2>&1 | tee docs-4v4/results-v2/diagnostics_e3d_posthoc_run.log
+# E3f：实盘到达保真与槽位空闲实测（预注册；mock 后端，96 次墙钟运行；不调用真实 API、不修改任何既有归档）：
+PYTHONUTF8=1 python -m benchmark.experiments_aging_arrival 2>&1 | tee docs-4v4/results-v2/aging_arrival_run.log
+# E3f-post：归档执行顺序、槽位利用率与重锚（事后探索、只读；不重跑任何实验）：
+PYTHONUTF8=1 python -m benchmark.diagnostics_e3f_posthoc 2>&1 | tee docs-4v4/results-v2/diagnostics_e3f_posthoc_run.log
+# E3f-post2：E3b-3 与 E3f 的保真通道对比（事后探索、只读；不重跑任何实验）：
+PYTHONUTF8=1 python -m benchmark.diagnostics_fidelity_compare 2>&1 | tee docs-4v4/results-v2/diagnostics_fidelity_compare_run.log
+# E3g：用 E3f 的保真数据重新标定噪声并重放（预注册；576 次确定性重放，约 1.5 分钟；不改动 aging-replay/ 与 aging-replay-noise/ 的任何既有文件）：
+PYTHONUTF8=1 python -m benchmark.experiments_aging_replay_noise_e3f 2>&1 | tee docs-4v4/results-v2/aging_replay_noise_e3f_run.log
 # 报告文档再生成（Markdown -> LaTeX 源码；随附 PDF 由离线 Markdown->PDF 转换器生成，不是 XeLaTeX 产物）：
 PYTHONUTF8=1 python -m benchmark.report_latex docs-4v4/最终报告.md docs-4v4/最终报告.tex
 \end{codeblock}
@@ -2348,6 +2525,10 @@ PYTHONUTF8=1 python -m benchmark.report_latex docs-4v4/最终报告.md docs-4v4/
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging-fidelity/\allowbreak{}}：E3b-3 保真度量测（\texttt{fidelity.\allowbreak{}csv}、\texttt{summary.\allowbreak{}json} / \texttt{.\allowbreak{}md}）与补充诊断 E 的跨归档只读交叉核对（\texttt{repeat\_\allowbreak{}crosscheck.\allowbreak{}json} / \texttt{.\allowbreak{}md}）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging-replay/\allowbreak{}}：E3c 确定性虚拟时间重放（\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 876 行、\texttt{summary.\allowbreak{}json} / \texttt{.\allowbreak{}md}、\texttt{identity.\allowbreak{}md}、\texttt{monotone.\allowbreak{}md}、\texttt{crosscheck.\allowbreak{}md}）与越位指标参考顺序的只读诊断（\texttt{overtake\_\allowbreak{}reference.\allowbreak{}md}），以及补充诊断 J / K 的产物（\texttt{overtake\_\allowbreak{}fidelity\_\allowbreak{}check.\allowbreak{}json} / \texttt{.\allowbreak{}md}：73 个 fifo 运行的口径 T 复核；\texttt{variant\_\allowbreak{}sensitivity.\allowbreak{}json} / \texttt{.\allowbreak{}md}：排除 / 包含三个变体两种口径下的聚合复核；均为新增文件，既有归档未改）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging-replay-noise/\allowbreak{}}：E3d 在 E3c 的确定性模型里注入 E3b-3 实测的服务时间与估计器输入偏差（\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 576 行 = N0 96 + N1 480、\texttt{summary.\allowbreak{}json} / \texttt{.\allowbreak{}md}；新目录，不覆盖任何既有归档）；N0 与 \texttt{aging-replay/\allowbreak{}raw\_\allowbreak{}runs.\allowbreak{}csv} 的 \texttt{variant=="R0" \& seed\_\allowbreak{}set=="main"} 在全部 23 个数值列上逐位一致（2208 个值、0 处不符）；另有补充诊断 L 的只读产物（\texttt{posthoc\_\allowbreak{}granularity\_\allowbreak{}uncertainty.\allowbreak{}json} / \texttt{.\allowbreak{}md}：判定粒度、E3 参考均值的不确定性、按种子配对的 $\Delta$|比值$-$1|、种子间 cv 与检验力；新增文件，两份 \texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 与 \texttt{summary.\allowbreak{}*} 均未改）；另有第一次运行的审计留档 \texttt{attempt1\_\allowbreak{}superseded/\allowbreak{}}（\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 与现行文件逐位相同、md5 均为 \texttt{c82f113919baee7323e20b409c7bfdeb}；\texttt{summary.\allowbreak{}json} 与现行的唯一差异是 \texttt{hypotheses/\allowbreak{}H-N2} 的报告字段由布尔 \texttt{per\_\allowbreak{}scenario\_\allowbreak{}agrees} 改为 \texttt{per\_\allowbreak{}scenario\_\allowbreak{}direction} + \texttt{per\_\allowbreak{}scenario\_\allowbreak{}reversal}，逐键递归比对 0 处数值差异；该目录不参与任何结论，见其 \texttt{NOTE.\allowbreak{}md}）；运行日志 \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging\_\allowbreak{}replay\_\allowbreak{}noise\_\allowbreak{}run.\allowbreak{}log} 与 \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}diagnostics\_\allowbreak{}e3d\_\allowbreak{}posthoc\_\allowbreak{}run.\allowbreak{}log} 由 E3d-repro 复现核验补录（\texttt{*.\allowbreak{}log} 不入库，随快照归档；该轮重跑后 \texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 的 md5 仍为 \texttt{c82f113919baee7323e20b409c7bfdeb}，\texttt{summary.\allowbreak{}json} / \texttt{summary.\allowbreak{}md} 与两份补充诊断 L 产物均逐字节相同，见 \texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §Y12）；
+\item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging-arrival/\allowbreak{}}：E3f 实盘到达保真与槽位空闲实测（\texttt{arrival.\allowbreak{}csv} 17280 行逐请求记录、\texttt{runs.\allowbreak{}csv} 96 行、\texttt{summary.\allowbreak{}json} / \texttt{.\allowbreak{}md}）；运行日志 \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging\_\allowbreak{}arrival\_\allowbreak{}run.\allowbreak{}log}（\texttt{*.\allowbreak{}log} 不入库，随快照归档）；
+\item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging-arrival-posthoc/\allowbreak{}}：E3f-post 事后探索诊断（\texttt{cells.\allowbreak{}csv}、\texttt{posthoc.\allowbreak{}json} / \texttt{.\allowbreak{}md}：归档执行顺序相关性、槽位利用率、重锚）；运行日志 \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}diagnostics\_\allowbreak{}e3f\_\allowbreak{}posthoc\_\allowbreak{}run.\allowbreak{}log}（\texttt{*.\allowbreak{}log} 不入库，随快照归档）；
+\item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}fidelity-compare/\allowbreak{}}：E3f-post2 事后探索诊断（\texttt{compare.\allowbreak{}json} / \texttt{.\allowbreak{}md}：V-0 近似的有效性门与 E3b-3 / E3f 的逐通道分布对比）；运行日志 \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}diagnostics\_\allowbreak{}fidelity\_\allowbreak{}compare\_\allowbreak{}run.\allowbreak{}log}（\texttt{*.\allowbreak{}log} 不入库，随快照归档）；
+\item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging-replay-noise-e3f/\allowbreak{}}：E3g 用 E3f 的保真数据重新标定噪声并重放（\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 576 行 = N0 96 + N1f 480、\texttt{summary.\allowbreak{}json} / \texttt{.\allowbreak{}md}；新目录，不覆盖任何既有归档）；N0 与 \texttt{aging-replay/\allowbreak{}raw\_\allowbreak{}runs.\allowbreak{}csv} 的 R0 主集在全部 23 个数值列上逐位一致（2208 个值、0 处不符）；\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 的 md5 在三次独立进程重跑之间恒为 \texttt{431c73299ec417614b8dd1940b50f396}；运行日志 \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging\_\allowbreak{}replay\_\allowbreak{}noise\_\allowbreak{}e3f\_\allowbreak{}run.\allowbreak{}log}（现行）与 \texttt{aging\_\allowbreak{}replay\_\allowbreak{}noise\_\allowbreak{}e3f\_\allowbreak{}run\_\allowbreak{}attempt1.\allowbreak{}log}（首次运行，其 \texttt{summary.\allowbreak{}md} 缺分场景越界表；后两次重跑只为补全该表与修正表格换行，\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 逐位相同）；\texttt{*.\allowbreak{}log} 不入库，随快照归档；
 \item \texttt{docs-4v4/\allowbreak{}最终报告.\allowbreak{}tex} / \texttt{docs-4v4/\allowbreak{}最终报告.\allowbreak{}pdf}：由 \texttt{最终报告.\allowbreak{}md} 生成的 LaTeX 源码与 PDF（\textbf{PDF 不是 XeLaTeX 编译产物}，见第二章 \texttt{report\_\allowbreak{}latex.\allowbreak{}py} 条目）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}AUDIT\_\allowbreak{}v2.\allowbreak{}md}：审计记录（口径问题、证据强度、E1/E5/E6 结论与对报告的修订）；
 \item \texttt{docs-4v4/\allowbreak{}真实API补充实验.\allowbreak{}md}：早期真实 API（GLM-5.3-Flash）补充实验详细记录（第十节说明它与 v2/v3/v7 的关系与不可混用之处）；
@@ -2431,6 +2612,12 @@ E3c H3c-1 / H3c-2 的恒等性分母 69 / 115（\texttt{identity.\allowbreak{}md
 E3d 第六节的处置句："E3c 系统性低于实盘源于缺失服务时间噪声"获得支持 & 削弱（判据通过但读法不成立） & 补充诊断 L（5.27） & 预注册的合并判据形式上通过（0.1324 $\rightarrow$ 0.1101），但分场景方向相反（overload 0.2094 $\rightarrow$ 0.1220 改善、long\_heavy 0.0554 $\rightarrow$ 0.0981 恶化）；按种子配对后 long\_heavy 的 $\Delta$\textbackslash{} & 比值$-$1\textbackslash{} & = $-$0.0709、95\% 区间 [$-$0.1283, $-$0.0135] 不含 0（N1 更差），overload 的区间含 0；overload 上注入后模型只能复现实盘种子间 cv 的约一半（0.476）。\textbf{不能}读作"噪声解释了模型偏低"；\texttt{summary.\allowbreak{}md} 的该句不得单独引用 \\
 5.21 结果三与修正 (3)："零噪声下 12 个条件没有一个是干净胜出" & 重新界定（加粒度限定） & 补充诊断 L（5.27） & 按种子取均值粒度上模型内确实 0 个（N0 0/22、N1 0/22）；但单次实现粒度上注入实测噪声后出现 \textbf{10 / 440} 个 \texttt{strict\_\allowbreak{}win\_\allowbreak{}over\_\allowbreak{}fifo}（落在 6 / 40 个实现上，同一实现内各条件高度相关）。E3 实盘归档在两种粒度上分别是 18 / 88 与 5 / 22（与 5.20 结果一一致），模型复现不出该计数——这是模型保真度的缺口，不是对实盘结论的确认 \\
 5.20 结果三的隐含读法："E3b-3 测到的服务时间与估计器输入偏差是实盘运行间波动的主要来源" & 削弱 & 补充诊断 L（5.27）第四节 & 注入实测噪声后模型的种子间 cv 相对实盘的比值中位数：overload 0.476（N0 0.511）、long\_heavy 0.918（N0 1.030）——overload 上模型只能复现约一半；且噪声源只覆盖 overload 的 720 行，long\_heavy 无保真度数据 \\
+隐含假设："到达侧偏差或槽位空转可以解释 E3d 的残差" & 排除 & E3f（5.28） & H-A1 边际成立（\textbackslash{} & arrival\_dev\_ms\textbackslash{} & 中位 4.941 ms $\leq$ 5.0，漂移 $-$0.806 ms / 100 请求）、\textbf{H-A2 不成立}（\texttt{idle\_\allowbreak{}ratio} 中位 0.0032、最大 0.0142）；两条候选机制都不是解释 \\
+E3 归档："同一 (场景, 种子, 条件) 单元可复现" & 重新界定 & E3f（5.28）H-A3、E3f-post（5.29）P1 & 只在\textbf{中位口径}下成立（96 单元中位 1.6\%）；overload 的 p95 44.9\%、最大 65.7\%，且偏差集中在归档内 seed0 批次（12 个单元带符号偏差中位 $-$0.4053，其余四个种子在 $\pm$2\% 内）。E3 归档\textbf{不能}当作逐单元的真值 \\
+5.27："分母的不确定度与效应量同量级" & 加强 & E3f-post（5.29）P3 & 只把分母从 E3 归档换成本轮实盘，overload 上 \texttt{N0} 的平均 \textbackslash{} & 比值$-$1\textbackslash{} & 就从 0.2094 掉到 0.0277（\textbf{18.2 pp}），而 E3d 报告的注入效应是 8.7 pp、E3g 在本轮参照下是 1.0 pp；\textbf{参照系选择的影响大于被检验的效应本身} \\
+5.27："注入噪声在 long\_heavy 上恶化（0.0554 $\rightarrow$ 0.0981）" & 重新界定（标定源问题） & E3f-post2（5.30）、E3g（5.31） & 恶化来自 E3b-3 标定（匹配子集 \texttt{service\_\allowbreak{}error\_\allowbreak{}ms} p95 55.3 ms 对本轮 11.3 ms、最大 616.1 对 17.7 ms，且只覆盖 overload）；换成 E3f 同会话标定后两个场景同向改善（0.0277 $\rightarrow$ 0.0177、0.0333 $\rightarrow$ 0.0166） \\
+E3d 的 H-N4 读法："注入噪声解释了模型偏低" & 削弱（并给出替代解释） & E3f-post（5.29）、E3f-post2（5.30）、E3g（5.31） & E3d 的下降主要来自"E3b-3 标定更重 + E3 归档 overload seed0 批次偏高"的巧合；同会话标定下注入效应只有 1.0 pp（overload）与 1.7 pp（long\_heavy），且\textbf{标定与参照同源、部分循环}，不得读作"模型更接近真实系统" \\
+5.21 结果五（H3c-6）："模型系统性低于实盘（overload 比值 0.6672–0.9034）" & 重新界定 & E3f-post（5.29）P3 & 该比值对参照系极度敏感：对本轮实盘是 0.9292–0.9820。因此"系统性偏低 10–33\%"\textbf{不成立}；只能写"相对 E3 归档偏低" \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -2461,7 +2648,7 @@ H15.5（探索性，\texttt{share\_\allowbreak{}info(1.\allowbreak{}5) < share\_
 H16.1（验证性，粗档位份额 $\leq$ 精确档位份额 $\geq$12/16 格） & 不通过（10/16，shortest 单策略 5/8） & 粗档位在 6/16 格优于精确档位（code 6/8、conv 0/8）；判据不修改、不重跑。\textbf{这是本项目第三个验证性假设不通过} \\
 H16.2（验证性，置换标签后份额下降 $\geq$12/16 格） & 不可判定（构造退化） & \texttt{coarse3} 与 \texttt{coarse3\_\allowbreak{}perm} 在 320 对行、全部列上逐位相同；判据退化为"份额相等"，不是预注册要问的问题。不重定义构造、\textbf{不记为通过}；真问题改由 E16b 用 \texttt{coarse3\_\allowbreak{}shuffle} 回答（探索性） \\
 H16.4（验证性，置换标签后份额为负 $\geq$8/16 格） & 不可判定（构造退化） & 同 H16.2 \\
-H16b.2（探索性，` & share(coarse3\_shuffle) & $\leq$ 0.10` $\geq$12/16 格） & 不通过（10/16，shortest 单策略 2/8） & \texttt{hrrn} 8/8 格在 $\pm$0.10 内，\texttt{shortest} 6/8 格低于 $-$0.10（$-$0.2523\textasciitilde{}$-$0.1114）；原因是份额基线 \texttt{flat} 并非零信息（保留 prompt 长度信号），破坏划分会连这部分信号一起破坏。判据不修改、不重跑；预注册的"份额归零"改读作"份额 $\leq$ 0" \\
+H16b.2（探索性，\textbackslash{} & share(coarse3\_shuffle)\textbackslash{} & $\leq$ 0.10 $\geq$12/16 格） & 不通过（10/16，shortest 单策略 2/8） & \texttt{hrrn} 8/8 格在 $\pm$0.10 内，\texttt{shortest} 6/8 格低于 $-$0.10（$-$0.2523\textasciitilde{}$-$0.1114）；原因是份额基线 \texttt{flat} 并非零信息（保留 prompt 长度信号），破坏划分会连这部分信号一起破坏。判据不修改、不重跑；预注册的"份额归零"改读作"份额 $\leq$ 0" \\
 H3c-3（验证性，θ = 5 s 在主集上触发次数为 0） & 不通过（主集 4 次、合计 12/5940） & 主集 overload 0/900、long\_heavy 4/540（seed0 1 次、seed1 3 次）；扩展集 overload 1/2700、long\_heavy 7/1800。预注册的"模型内永不触发、\texttt{aging\_\allowbreak{}5.\allowbreak{}0} ≡ \texttt{shortest}"分支\textbf{只在 overload 上成立}；long\_heavy 上不恒等（965.162 对 964.877 ms）。判据不修改、不重跑 \\
 H3c-4 / H3c-5（验证性，k 与 θ 的方向性） & 不通过 & overload 上 k $\geq$ 1 的三个相邻对 5/0/0 一致，但 \texttt{ratio\_\allowbreak{}0→ratio\_\allowbreak{}0.\allowbreak{}5} 为 0 严格 / 1 持平 / 4 反向、\texttt{ratio\_\allowbreak{}0.\allowbreak{}5→ratio\_\allowbreak{}1} 为 2/0/3；long\_heavy 的 \texttt{aging\_\allowbreak{}0.\allowbreak{}25→aging\_\allowbreak{}1.\allowbreak{}0} 为 0/0/3 完全反向；整体 Spearman 方向一致（ratio $-$0.8252 / $-$0.8095，aging 0.8000 / 0.5000）。预注册明文要求"不成立必须如实报告，不得改写为『无差异』" \\
 H3c-6（验证性，与 E3 归档的排序一致性） & 部分一致 / 可复现（按预注册三档） & overload $\rho$ = 0.6808 $\rightarrow$ 部分一致（0.3 $\leq$ $\rho$ < 0.7）；long\_heavy $\rho$ = 0.9018 $\rightarrow$ 可复现（$\rho$ $\geq$ 0.7）。判据不修改 \\
@@ -2483,5 +2670,7 @@ E16 的 H16.3（探索性，口径 A 11/16 / 口径 B 14/16）与 H16.5（探索
 补充诊断 J（5.26）的 \textbf{H-J1 成立}、补充诊断 K（5.26）的 \textbf{H-K1 / H-K2 / H-K3 全部成立}，因此这一轮在上表没有新增「不通过」行；H3c-8 ① 的判定依据被证伪后，该行由「不通过（①）$\rightarrow$ 三个变体作废」改写为「① 作废、②③④⑤ 通过」，见上表。
 
 E3d（5.27）的四条预注册验证性假设 \textbf{H-N1 / H-N2 / H-N3 / H-N4 全部通过}，因此本表没有 E3d 的「不通过」行；但其中 H-N4 的\textbf{读法}被补充诊断 L 削弱，已在上表列一行。补充诊断 L（判定粒度、E3 参考均值的不确定性、按种子配对的 $\Delta$|比值$-$1|、种子间 cv 与检验力）\textbf{未预注册}，只用于收缩 E3d 的解释、不得用于加强任何验证性结论，已在上表列三行。E3d 的 \texttt{summary.\allowbreak{}md} 是预注册实验的原始产物、未被修改，其第六节的处置句必须与 5.27 一并阅读。
+
+E3f（5.28）的 \textbf{H-A1 成立（边际）}、\textbf{H-A3 成立（仅中位口径）}、\textbf{H-A2 不成立}，H-A4 为探索性；E3f-post（5.29）的 \textbf{H-P1 / H-P3 成立}、\textbf{H-P2 不成立}；E3f-post2（5.30）的 \textbf{V-0 通过}、\textbf{H-Q1 / H-Q2 均不成立}（分布已变，支持标定端解释）、H-Q3 不作判定；E3g（5.31）的 \textbf{G-0 通过}、\textbf{H-G1 / H-G2 成立}、H-G3 / H-G4 探索性。H-A2 / H-P2 / H-Q1 / H-Q2 的不成立已在上表列行；\textbf{H-G1 / H-G2 的成立受「标定与参照同源、部分循环」的限制}，已在 5.31 写死，\textbf{不得}读作"模型更接近真实系统"。
 
 \end{document}

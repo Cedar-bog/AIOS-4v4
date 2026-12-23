@@ -26,6 +26,10 @@ AIOS is the AI Agent Operating System, which embeds large language model (LLM) i
 | `docs-4v4/results-v2/PREREG_v2.md` | 预注册：每个实验的假设、判定标准与运行时机 |
 | `docs-4v4/results-v2/dispatch-reconstruction/` | 补充诊断 F：重建派发时刻口径（口径 R）与真实事件时间戳（口径 T）的逐运行对比 |
 | `docs-4v4/results-v2/aging-replay-noise/` | E3d：在 E3c 的确定性模型里注入 E3b-3 实测的服务时间与估计器输入偏差（576 次重放）；另有补充诊断 L 的只读产物 `posthoc_granularity_uncertainty.*` 与第一次运行的审计留档 `attempt1_superseded/`；运行日志 `aging_replay_noise_run.log` / `diagnostics_e3d_posthoc_run.log` 由 `AUDIT_v2.md` §Y12 的复现核验补录 |
+| `docs-4v4/results-v2/aging-arrival/` | E3f：实盘到达保真与槽位空闲实测（96 次墙钟运行、17280 条逐请求记录；mock 后端，不调用真实 API）；运行日志 `aging_arrival_run.log` |
+| `docs-4v4/results-v2/aging-arrival-posthoc/` | E3f-post：归档执行顺序、槽位利用率与重锚（事后探索、只读） |
+| `docs-4v4/results-v2/fidelity-compare/` | E3f-post2：E3b-3 与 E3f 的保真通道对比（事后探索、只读） |
+| `docs-4v4/results-v2/aging-replay-noise-e3f/` | E3g：用 E3f 的保真数据重新标定噪声并重放（576 次确定性重放）；`raw_runs.csv` 的 md5 在三次独立进程重跑之间恒为 `431c73299ec417614b8dd1940b50f396` |
 
 > **已作废 / 需更正的指标列。** `results-v2/aging/`（E3）、`results-v2/aging-repeat/`（E3b）与
 > `results-v2/aging-replay/`（E3c）归档中的
@@ -50,6 +54,21 @@ AIOS is the AI Agent Operating System, which embeds large language model (LLM) i
 > （overload 改善、long_heavy 恶化），按种子配对后 long_heavy 的 Δ|比值−1| 区间不含 0 且方向为
 > N1 更差，24 个 (场景, 条件) 单元里 N0 与 N1 的条件均值全部落在 E3 均值的 95% 区间内。
 > 详见报告 5.27 与 `AUDIT_v2.md` §Y11。
+
+> **参照系的影响大于被检验的效应；E3 归档的 overload seed0 批次不可复现。**
+> `results-v2/aging-arrival/`（E3f，预注册）把 E3 的 96 个单元整轮重跑：到达保真 H-A1 边际成立
+> （|偏差| 中位 4.941 ms ≤ 5.0、漂移 −0.806 ms / 100 请求）、**槽位空闲 H-A2 不成立**
+> （`idle_ratio` 中位 0.0032、最大 0.0142）、与 E3 归档的可复现性 H-A3 **只在中位口径下成立**
+> （96 单元中位 1.6%，但 overload p95 44.9%、最大 65.7%）。事后探索（`aging-arrival-posthoc/`、
+> `fidelity-compare/`）显示：偏差集中在归档内 seed0 的 12 个单元（带符号中位 −0.4053，其余四个种子
+> 在 ±2% 内），且 E3d 的噪声标定（E3b-3）尾部明显重于本轮会话（匹配子集 `service_error_ms`
+> p95 55.3 ms 对 11.3 ms、最大 616.1 对 17.7 ms）。只把参照系从 E3 归档换成本轮实盘，
+> overload 上零噪声 `N0` 的平均 |比值−1| 就从 0.2094 掉到 0.0277（18.2 pp），
+> 而 E3d 报告的注入效应是 8.7 pp。
+> `results-v2/aging-replay-noise-e3f/`（E3g，预注册）用 E3f 重新标定后，注入噪声在
+> **两个场景、两个参照系上**都改善（本轮参照 overload 0.0277 → 0.0177、long_heavy 0.0333 → 0.0166），
+> 但**标定与参照同源、部分循环**，不得读作「模型更接近真实系统」。
+> 详见报告 5.28–5.31 与 `AUDIT_v2.md` §Y13–§Y16。
 
 真实 API 实验从环境变量 `DEEPSEEK_API_KEY`（或仓库根目录的 `.env`）读取密钥；`.env` 已被 `.gitignore` 排除，仓库中不含任何凭据。
 

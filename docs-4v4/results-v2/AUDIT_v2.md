@@ -4791,10 +4791,11 @@ PYTHONUTF8=1 python -m benchmark.diagnostics_e3o_report_ratio_sensitivity 2>&1 |
 - Markdown 中的图题文字（`图 5-1 机制消融：…` 等 5 条）确实被渲染在正文里，**只有图像被丢弃**，
   因此阅读者看到的是「有图题、无图」。
 
-### 2. 最小复现（保留）
+### 2. 最小复现（证据已归档）
 
-`build_report/_imgtest.md` 只含一条 `![图 T-1 测试](figures-v2/mechanism_ablation.png)`
-（源 PNG 69,299 B），`convert_to_pdf` 产物 `_imgtest.pdf` 为 1 页、29,196 B、0 个图像对象。
+`docs-4v4/results-v2/pdf-figure-evidence/imgtest.md` 只含一条
+`![图 T-1 测试](figures-v2/mechanism_ablation.png)`（源 PNG 69,299 B），
+`convert_to_pdf` 产物 `pdf-figure-evidence/imgtest.pdf` 为 1 页、29,196 B、0 个图像对象。
 
 ### 3. 修复路径的失败记录（如实保留）
 

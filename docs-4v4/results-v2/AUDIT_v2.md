@@ -4776,3 +4776,59 @@ PYTHONUTF8=1 python -m benchmark.diagnostics_e3o_report_ratio_sensitivity 2>&1 |
 - 剔除只用于敏感性口径；**没有删除任何归档运行**，§E3i / §E3j / §E3k 的原判全部原样保留。
 - 模型 N0 只有种子 0–2，且不含到达列，无法与参照侧做同口径的保真筛选。
 - 本节未修改任何既有归档与脚本，未重跑 E3c / E3d / E3f / E3g，未调用真实 API。
+
+## Y20. 报告 PDF 的图版缺失、修复与对报告表述的更正（2026-12-23）
+
+### 1. 发现
+
+报告第二章 `benchmark/report_latex.py` 条目原写「该 PDF 由离线 Markdown→PDF 转换器
+（office-pdf，内置 CJK 字体、**含 5 张图、92 页**）直接从 `最终报告.md` 生成」。
+核对随附 PDF 后确认两项都不成立：
+
+- `最终报告_v7.pdf`（仓库随附版本）与 `最终报告_v8.pdf` 的 `/Subtype /Image` 计数均为 **0**，
+  office-pdf 的 `list_page_images` 对两者都报 `total: 0`；实际页数为 **128**（不是 92）。
+- Markdown 中的图题文字（`图 5-1 机制消融：…` 等 5 条）确实被渲染在正文里，**只有图像被丢弃**，
+  因此阅读者看到的是「有图题、无图」。
+
+### 2. 最小复现（保留）
+
+`build_report/_imgtest.md` 只含一条 `![图 T-1 测试](figures-v2/mechanism_ablation.png)`
+（源 PNG 69,299 B），`convert_to_pdf` 产物 `_imgtest.pdf` 为 1 页、29,196 B、0 个图像对象。
+
+### 3. 修复路径的失败记录（如实保留）
+
+本会话内 office-pdf 的**编辑/编排类工具全部不可用**：
+`insert_blank_pages`、`reopen_pdf_draft`、`place_image`、`start_pdf_draft` 一律返回
+`QODER_OFFICE_PDF_DRAFT_CONTEXT_REQUIRED`；`create_document` 可以建出空白单页 PDF，
+但紧接着的 `place_image` 同样被拒。因此**无法用 office-pdf 直接把图贴进 PDF**。
+只读类工具（`search_text` / `read_pages` / `get_document_context` / `convert_to_pdf`）正常。
+
+### 4. 实际修复
+
+新增 `benchmark/report_pdf_figures.py`（`pypdf` + `PIL`）：
+为每张图生成一个与正文页同尺寸（594.96 × 841.92 pt）的单页 PDF
+（DeviceRGB、Flate 压缩的图像 XObject，2× 光栅），并按「**含该图题的页**之后」插入；
+图题页由脚本从 PDF 文本自动定位，本次定位结果为可见页 9 / 12 / 16 / 17 / 17，
+与人工用 `search_text` 逐条核对的结果一致。
+
+### 5. 核验
+
+- v8 → v9 逐页文本比对：**128 页 0 差异**（只多了 5 个图版页）；
+- 输出 133 页、5 个含图像的页（可见页 10 / 14 / 19 / 21 / 22）;
+- 从合并后的 PDF 抽出的图像与原图一致（已目视核对 `mechanism_ablation.png`）;
+- 正文关键数字（`0.9161` / `0.9104` / `0.6014` / `E3o`）仍可全文检索到;
+- 最终随附 PDF 由更新后的 Markdown 重新转换（v10）再插图（v11），文本内已含更正后的表述。
+
+### 6. 对报告与 README 的更正
+
+1. 第二章 `report_latex.py` 条目：删除「含 5 张图、92 页」，改写为「128 页正文 +
+   `report_pdf_figures.py` 按图题所在页插入的 5 个整页图版页，共 133 页」，并写明
+   `convert_to_pdf` 会丢弃 Markdown 图片、编辑类工具返回 `QODER_OFFICE_PDF_DRAFT_CONTEXT_REQUIRED`。
+2. 附录 A：复现命令已同步。
+3. 附录 B 文件清单与脚本表：同步改写并补入 `report_pdf_figures.py`。
+4. README 文档表：同步改写。
+
+### 7. 局限
+
+- 图版页是**独立整页**，不是 Markdown 原始的流内位置（图题在上一页、图在下一页）;
+- 本节只更正 PDF 的事实性表述，不改变任何实验数据、统计口径或结论。

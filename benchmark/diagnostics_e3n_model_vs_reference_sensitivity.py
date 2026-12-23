@@ -86,7 +86,7 @@ def _unpaired_means(records: Sequence[Dict[str, Any]]) -> Dict[str, float]:
 
 def _paired_means(records: Sequence[Dict[str, Any]]) -> Dict[str, float]:
     ratios, _ = _paired_from_runs(records)
-    return {label: fmean(values) for label, values in ratios.items() if values}
+    return {label: fmean(per_seed.values()) for label, per_seed in ratios.items() if per_seed}
 
 
 def _spearman_on_common(a: Dict[str, float], b: Dict[str, float]) -> Tuple[Optional[float], List[str]]:

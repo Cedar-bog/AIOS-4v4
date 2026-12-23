@@ -1911,6 +1911,93 @@ R3c-post & 8 & 8 & 0 & 0 & 0 \\
 \textbf{局限。} (1) J 的口径 T 用 \texttt{enqueue} / \texttt{exec\_\allowbreak{}start} 事件的 \texttt{ts}（E3c 事件流没有 \texttt{ts\_\allowbreak{}hr}）；参考顺序的两种并列口径（T-strict / T-tie）都是 0，因此结论不依赖并列口径的选择。(2) K 只重算归档已有的聚合，不重放、不提供新的实验证据。(3) 三个变体恢复后\textbf{没有}被用来加强任何结论：本报告的 E3c 结论（结果一\textasciitilde{}五）原本就只用 R0 或 R0 / R1 / R2，恢复只是撤销一条错误处置。(4) 单调性在三个量化变体上的 ties 上升（1 $\rightarrow$ 6 / 4 / 6）是\textbf{新的观察}，本轮未预注册机制检验，只如实记录。
 
 \phantomsection
+\subsection*{5.27 把实测噪声注入模型：E3d（预注册）与补充诊断 L（事后、只读）}
+\addcontentsline{toc}{subsection}{5.27 把实测噪声注入模型：E3d（预注册）与补充诊断 L（事后、只读）}
+
+\textbf{动机与预注册。} 5.21 的局限 (1) 自述：E3c 把服务时间取为计划值（R2 只加中位超额 1.409 ms，\textbf{不覆盖 p95 55.317 ms / 最大 616.097 ms 的尾部}，也\textbf{不覆盖估计器输入 24.155 ms 的均值偏差}），因此"模型内的估计器比实盘更准、排队比实盘更短"；5.21 结果五（H3c-6）据此把模型相对 E3 归档的系统性偏低（overload 比值 0.6672–0.9034）归因于 δ\_c = 0 与零延迟。\textbf{这两条都是尚未检验的推断。} E3d 就是把这条边界变成可检验量的预注册实验（\texttt{PREREG\_\allowbreak{}v2.\allowbreak{}md} §E3d，写于看到任何重放结果之前）：在 E3c 的同一份 \texttt{\_\allowbreak{}simulate} 里注入 E3b-3 归档的 720 行实测偏差，看模型与 E3 归档的距离是否缩小。\textbf{这是确定性模型实验，不是实盘复测}：不改 \texttt{aging-replay/\allowbreak{}} 的任何既有文件、不重跑墙钟实验、不调用任何真实 API。
+
+\textbf{设计与规模。} 变体 \texttt{N0}（零噪声，= 5.21 的 R0 主集）与 \texttt{N1}（注入噪声，K = 5 个独立噪声实现）；场景 / 种子 / 条件与 E3c 主集\textbf{完全相同}（overload 种子 0–4、long\_heavy 种子 0–2，各 12 条件）。N0 96 次 + N1 480 次 = \textbf{576 次确定性重放}，一次运行完成；\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 在两个独立进程之间\textbf{逐位相同}（md5 \texttt{c82f113919baee7323e20b409c7bfdeb}）。噪声表 40 张 $\times$ 180 请求 = 7200 次有放回抽样；随机数种子只由 (场景, 种子, 重复序号) 决定、\textbf{不由条件决定}，同一实现内 12 个条件共享同一张噪声表（这是恒等对可被检验的前提）。抽样按 \texttt{planned\_\allowbreak{}service\_\allowbreak{}ms} 十分位分 10 桶（每桶 72 行），同一行同时取 \texttt{(service\_\allowbreak{}error\_\allowbreak{}ms, observe\_\allowbreak{}error\_\allowbreak{}ms)}，因此保留"偏差对服务长度的依赖"与两者的配对相关性；注入后实际服务偏差均值 11.874 ms（源 12.443）、估计器输入偏差均值 23.863 ms（源 24.155）。\textbf{必须披露的实现约定}：\texttt{long\_\allowbreak{}heavy} 有 8 个请求的计划服务时间超出 \texttt{fidelity.\allowbreak{}csv} 的覆盖区间 \texttt{[26.\allowbreak{}037, 1460.\allowbreak{}683]} ms（抽样层面 40 次），预注册未规定越界归属，实现按\textbf{最近边缘桶}抽样；服务时长下限 0.001 s 与估计器输入下限 0.0 ms 的截断各触发 0 次。入队侧的 \texttt{enqueue\_\allowbreak{}gap} / \texttt{collector\_\allowbreak{}delay} / \texttt{sched\_\allowbreak{}wait} \textbf{不注入}（预注册如此）。
+
+\textbf{两道门（都通过）。} 门 (1)：为注入噪声改过 \texttt{\_\allowbreak{}simulate} 之后重跑补充诊断 J，73 个 fifo 运行的口径 R 三列与全部 23 列\textbf{逐位一致}，且检查文件晚于 \texttt{\_\allowbreak{}simulate} 所在模块。门 (2)：N0 的 96 行与归档 \texttt{aging-replay/\allowbreak{}raw\_\allowbreak{}runs.\allowbreak{}csv} 的 \texttt{variant=="R0" \& seed\_\allowbreak{}set=="main"} 96 行比较 2208 个值，不一致 0 处。
+
+\textbf{结果（预注册判据全部通过）。}
+
+\begin{table}[H]\centering
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xc}
+\toprule
+假设 & 类型 & 判据 & 实测 & 结论 \\
+\midrule
+H-N1 恒等性 & 验证性 & 噪声下恒等对逐位相同 & 20 条、1600 个值、0 处不一致（20 列口径；23 列口径同样 0 处） & 成立 \\
+H-N2 老化触发率 & 验证性 & N1 触发率高于 N0，且无场景反向 & 合并 N0 4/1440 = 0.278\% $\rightarrow$ N1 47/7200 = 0.653\%；overload 0.000\% $\rightarrow$ 0.244\%、long\_heavy 0.741\% $\rightarrow$ 1.333\%，两场景同向 & 成立 \\
+H-N3 无 strict win & 验证性 & N1 在 (重复, 场景, 条件) 粒度上无 \texttt{strict\_\allowbreak{}win\_\allowbreak{}over\_\allowbreak{}fifo} & 110 个判定出现 0 次（N0 亦 0 次） & 成立 \\
+H-N4 更接近 E3 & 验证性 & N1 的平均 \textbackslash{} & 比值$-$1\textbackslash{} & 严格小于 N0 & overload 0.2094 $\rightarrow$ 0.1220、long\_heavy 0.0554 $\rightarrow$ 0.0981、合并 0.1324 $\rightarrow$ 0.1101 & 成立 \\
+H-N5 单调性计数 & 探索性 & 只记录、不作判定 & 方向一致 N0 7、N1 五个重复 7 / 5 / 7 / 4 / 6（各 14 条）；reverse 合计 N0 17、N1 11 / 17 / 11 / 16 / 16 & 只记录 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{但四条验证性判据通过，不等于它们各自被支持的解释成立。} 补充诊断 L（\textbf{事后、只读、未预注册}；脚本 \texttt{benchmark/\allowbreak{}diagnostics\_\allowbreak{}e3d\_\allowbreak{}posthoc.\allowbreak{}py}，产物 \texttt{aging-replay-noise/\allowbreak{}posthoc\_\allowbreak{}granularity\_\allowbreak{}uncertainty.\allowbreak{}\{json,md\}}）不重放、不改任何归档、不调用 API，只读两份 \texttt{raw\_\allowbreak{}runs.\allowbreak{}csv}；它\textbf{不改变 E3d 的任何判据结论}，只用于界定两条表述的适用范围。
+
+\textbf{(1) 判定粒度。} H-N3 的判据写在 (重复, 场景, 条件) 粒度上——\texttt{verdict\_\allowbreak{}row} 先在种子上取均值，该粒度上 N1 的 strict win 为 0。换成\textbf{单次实现}粒度后：
+
+\begin{table}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+集合 & 粒度 & 判定数 & no\_clean\_win & mean\_oriented & tail\_or\_fairness & strict\_win \\
+\midrule
+N0 零噪声 & 单次实现 (场景, 种子, 条件) & 88 & 27 & 61 & 0 & 0 \\
+N1 注入噪声 & 单次实现 (重复, 场景, 种子, 条件) & 440 & 144 & 281 & 5 & \textbf{10} \\
+N1 注入噪声 & 按种子合并 5 重复 & 88 & 31 & 57 & 0 & 0 \\
+E3 实盘归档 & 单次实现 (场景, 种子, 条件) & 88 & 25 & 45 & 0 & \textbf{18} \\
+N0 零噪声 & 按种子取均值 (场景, 条件) & 22 & 8 & 14 & 0 & 0 \\
+N1 注入噪声 & 合并全部重复与种子 & 22 & 8 & 14 & 0 & 0 \\
+E3 实盘归档 & 按种子取均值 & 22 & 2 & 15 & 0 & \textbf{5} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+两点必须同时写明。其一：「模型内没有 strict win」只在\textbf{按种子取均值之后}成立；注入实测噪声后，单次实现层面可以出现表面上的 strict win（10 个，落在 6 / 40 个 (重复, 场景, 种子) 实现上，同一实现内各条件高度相关，\textbf{不能当作独立事件计数}）。这是"单次实盘读数不可单独引用"（5.20 补充诊断 E）的模型内版本。其二：E3 实盘归档在按种子取均值后有 \textbf{5} 个 strict win（overload 的 \texttt{aging\_\allowbreak{}0.\allowbreak{}25} / \texttt{aging\_\allowbreak{}1.\allowbreak{}0} / \texttt{ratio\_\allowbreak{}1} / \texttt{ratio\_\allowbreak{}2} 与 long\_heavy 的 \texttt{aging\_\allowbreak{}0.\allowbreak{}25}），与 5.20 结果一完全一致，不是新矛盾；但模型（无论是否注入噪声）在两种粒度上都\textbf{复现不出}实盘的 strict win 计数。\textbf{这是模型与实盘的差异，不能读作对实盘结论的确认。}
+
+\textbf{(2) E3 参考均值自身的抽样不确定性。} H-N4 用 E3 归档的条件均值作分母，而每个 (场景, 条件) 只有 5（overload）/ 3（long\_heavy）次实盘运行。24 个单元里，N0 与 N1 的条件均值\textbf{全部}落在 E3 均值的 95\% t 区间内；相对标准误 overload 0.083–0.188（均值 0.141）、long\_heavy 0.042–0.170（均值 0.074）。要以 80\% 检验力、双侧 5\% 分辨\textbf{单个条件} 20\%（10\%）的差异，overload 需要约 10（45）个种子（单次运行口径的 log 比值标准差 0.2518），E3 归档实有 5 个；long\_heavy 只需约 1（3）个（标准差 0.0614），实有 3 个。\textbf{分母的不确定度与 H-N4 的效应量同量级。}
+
+\textbf{(3) 按种子配对后的 $\Delta$|比值$-$1|。} 条件均值口径下 N0 与 N1 用的是同一个 E3 分母，E3 的运行间噪声同时进入两者；改成按种子配对（每个 (场景, 种子) 先在条件上取平均，再在种子上取平均与区间）可以把分母消掉：
+
+\begin{table}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccccc}
+\toprule
+场景 & 种子数 & $\Delta$\textbackslash{} & 比值$-$1\textbackslash{} & 均值 (N0 $-$ N1) & 95\% 区间 & 区间不含 0 & N0 几何比值 & 比值区间不含 1 \\
+\midrule
+v2\_continuous\_overload & 5 & $-$0.0158 & [$-$0.0690, 0.0374] & 否 & 0.8172 & 否 \\
+v2\_continuous\_long\_heavy & 3 & $-$0.0709 & [$-$0.1283, $-$0.0135] & \textbf{是} & 0.9516 & 否 \\
+合并 & 8 & $-$0.0365 & [$-$0.0740, 0.0011] & 否 & — & — \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+在检验力充足的 long\_heavy 上，注入噪声让模型\textbf{显著地更远离}实盘；在检验力不足的 overload 上 $\Delta$ 的区间含 0。预注册的合并判据之所以通过，完全由 overload 的条件均值口径驱动。\textbf{聚合方式敏感性}：按种子配对时 N1 在 overload 的 55 个 (种子, 条件) 单元里已有 32 个高于实盘（long\_heavy 的 33 个里有 32 个）；而按条件均值算出的 N1/E3 在 overload 的 12 个条件里只有 \texttt{ratio\_\allowbreak{}1}（1.0029）大于 1，在 long\_heavy 的 12 个条件里有 10 个大于 1（1.0803–1.1426）。两个口径不矛盾——E3 的单次运行分布右偏，少数很慢的运行把条件均值拉高——但这说明 H-N4 的 |比值$-$1| \textbf{对聚合方式敏感，不能只报一个口径}。
+
+\textbf{(4) 运行间变异：模型能复现实盘的多少。} 同一 (场景, 条件) 在不同种子之间的 \texttt{response\_\allowbreak{}mean} 变异系数中位数：overload E3 0.311 / N0 0.154 / N1 单次实现 0.143（模型/实盘比值 N0 0.511、N1 0.476）；long\_heavy 0.110 / 0.121 / 0.103（1.030 / 0.918）。即 \textbf{E3b-3 测到的服务时间与估计器输入偏差不是 overload 实盘运行间波动的主要来源}——模型只能复现约一半；在 long\_heavy 上模型本就能复现实盘的种子间变异，注入同一套噪声后略低。噪声源只有 \texttt{v2\_\allowbreak{}continuous\_\allowbreak{}overload} 的 720 行测量，long\_heavy 没有保真度数据。
+
+\textbf{处置。} 预注册的判据（合并条件均值 |比值$-$1| 严格下降）在形式上通过，因此按预注册规则\textbf{不触发}"撤回或改写为『未获本实验支持』"的强制条款；但补充诊断 L 表明它\textbf{不足以支撑}「E3c 系统性低于实盘源于缺失服务时间噪声」这一解释。\texttt{aging-replay-noise/\allowbreak{}summary.\allowbreak{}md} 第六节的处置句是预注册实验的原始产物、\textbf{未被修改}，但\textbf{不得单独引用}，必须与本节一并阅读：
+
+\begin{itemize}
+\item \textbf{可以声称}：按预注册口径，注入实测噪声后模型与 E3 归档的条件均值距离下降（合并 0.1324 $\rightarrow$ 0.1101）。
+\item \textbf{不能声称}：不能把这一下降读作"噪声解释了模型偏低"。理由有四：分场景方向相反（overload 0.2094 $\rightarrow$ 0.1220 改善、long\_heavy 0.0554 $\rightarrow$ 0.0981 恶化）；检验力充足的 long\_heavy 上配对 $\Delta$ 的区间不含 0 且方向为 N1 更差；overload 的参考均值相对标准误 0.083–0.188、与效应量同量级，24 个单元里 N0 与 N1 均值全部落在 E3 的 95\% 区间内；注入后模型只能复现 overload 实盘种子间 cv 的约一半。
+\item \textbf{不能声称}：不能用 E3 归档的 3–5 个种子支撑"模型系统性低于实盘"这类 20–30\% 量级的断言——这同时是 5.21 结果五（H3c-6）的适用范围。
+\item \textbf{不能声称}：H-N3 的通过不能读作"模型与实盘一致"——实盘在两种粒度上都有 strict win（18/88、5/22），模型两种粒度都没有（单次实现注入噪声后 10/440、按种子取均值 0/22）。
+\item H-N2 支持的是\textbf{方向}（噪声下老化触发率上升约 2.3 倍），触发率本身仍是模型内数字，不是实盘数字。
+\end{itemize}
+
+\textbf{这一节对前面结论的修正。} (1) 5.21 局限 (1) 的"服务时间取计划值"现在有了直接的敏感性检验：注入实测噪声后，恒等性（H-N1）、触发率方向（H-N2）与按种子取均值粒度的 strict win（H-N3）都不变，H-N4 的解释被收缩。(2) 5.21 结果三与修正 (3)（零噪声下 strict win 一个都不成立）获得\textbf{粒度限定}：按种子取均值后模型内确实 0 个，但单次实现粒度上注入噪声后会出现 10/440。(3) 5.21 结果五（H3c-6）的"模型系统性低于实盘"必须限定为\textbf{模型内陈述}——E3 的参考均值不足以支撑 20–30\% 量级的断言。(4) 5.20 结果一/结果二对实盘 strict win 的处置不变（E3 自身判据 H3.1\textasciitilde{}H3.5 全部未通过），但"模型复现不出实盘的 strict win 计数"必须作为模型保真度的缺口记录在案。(5) 5.20 结果三（E3b-3 的机制发现）现在有了一条模型内的量化后果：估计器输入偏差与厚尾服务偏差一起把老化触发率抬高约 2.3 倍（0.278\% $\rightarrow$ 0.653\%），但仍远低于"每次运行 180 次选择"的量级。
+
+\textbf{局限。} (1) E3d 与补充诊断 L 都是\textbf{模型}实验，结论不能迁移到实盘。(2) 噪声源只有 720 行、只有 \texttt{v2\_\allowbreak{}continuous\_\allowbreak{}overload} 一个场景的实盘测量；long\_heavy 的 8 个越界请求按最近边缘桶抽样，可能低估长请求的绝对偏差。(3) 入队侧的 \texttt{enqueue\_\allowbreak{}gap} / \texttt{collector\_\allowbreak{}delay} / \texttt{sched\_\allowbreak{}wait} 未注入（R1 已用中位数 δ\_c 建模）。(4) 有放回抽样保留了两类偏差的配对相关性与对服务长度的依赖，\textbf{不}保留时间结构（同一 run 内的先后依赖）。(5) 5 个重复只刻画噪声实现的抽样变异，不是实盘的运行间变异。(6) 补充诊断 L 未预注册，只能用于收缩结论，\textbf{不得}用于加强任何验证性结论。(7) 复现：\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}diagnostics\_\allowbreak{}e3c\_\allowbreak{}overtake\_\allowbreak{}fidelity}（门 1）、\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}experiments\_\allowbreak{}aging\_\allowbreak{}replay\_\allowbreak{}noise}（门 2 + 576 次重放）、\texttt{PYTHONUTF8=1 python -m benchmark.\allowbreak{}diagnostics\_\allowbreak{}e3d\_\allowbreak{}posthoc}（补充诊断 L，只读）。(8) E3d-repro 复现核验与运行日志补录见 \texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §Y12：第三个独立进程重跑后 \texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 的 md5 仍为 \texttt{c82f113919baee7323e20b409c7bfdeb}，\texttt{summary.\allowbreak{}json} / \texttt{summary.\allowbreak{}md} 与两份补充诊断 L 产物均逐字节相同；该轮只补审计产物，不改任何已报告的数字。
+
+\phantomsection
 \section*{六、讨论}
 \addcontentsline{toc}{section}{六、讨论}
 
@@ -2201,6 +2288,15 @@ PYTHONUTF8=1 python -m benchmark.diagnostics_overtake_sweep  # -> results-v2/dis
 PYTHONUTF8=1 python -m benchmark.diagnostics_e3c_overtake_fidelity  # -> results-v2/aging-replay/overtake_fidelity_check.{json,md}
 # 补充诊断 K：E3c 三个变体处置的敏感性复核（预注册；只读 raw_runs.csv，不重放）：
 PYTHONUTF8=1 python -m benchmark.diagnostics_e3c_variant_sensitivity  # -> results-v2/aging-replay/variant_sensitivity.{json,md}
+# E3d 的门 (1)：为注入噪声改过 _simulate 之后必须重跑补充诊断 J（重写 overtake_fidelity_check.{json,md}，实测内容逐位相同、git 无差异）：
+PYTHONUTF8=1 python -m benchmark.diagnostics_e3c_overtake_fidelity
+# E3d：在 E3c 的确定性模型里注入 E3b-3 实测的服务时间与估计器输入偏差（预注册；576 次重放，约 3 分钟；不改动 aging-replay/ 的任何既有文件）：
+PYTHONUTF8=1 python -m benchmark.experiments_aging_replay_noise  # -> results-v2/aging-replay-noise/{raw_runs.csv,summary.json,summary.md}
+# 补充诊断 L：E3d 的判定粒度、E3 参考均值的不确定性、按种子配对的 Δ|比值−1| 与种子间 cv（事后、未预注册；只读两份 raw_runs.csv，不重放、不改任何归档）：
+PYTHONUTF8=1 python -m benchmark.diagnostics_e3d_posthoc  # -> results-v2/aging-replay-noise/posthoc_granularity_uncertainty.{json,md}
+# E3d-repro：复现核验并补录运行日志（预注册；重跑后 raw_runs.csv / summary.* 与补充诊断 L 产物逐字节相同，判据 H-R1~H-R3 见 PREREG_v2.md §E3d-repro 与 AUDIT_v2.md §Y12）：
+PYTHONUTF8=1 python -m benchmark.experiments_aging_replay_noise 2>&1 | tee docs-4v4/results-v2/aging_replay_noise_run.log
+PYTHONUTF8=1 python -m benchmark.diagnostics_e3d_posthoc 2>&1 | tee docs-4v4/results-v2/diagnostics_e3d_posthoc_run.log
 # 报告文档再生成（Markdown -> LaTeX 源码；随附 PDF 由离线 Markdown->PDF 转换器生成，不是 XeLaTeX 产物）：
 PYTHONUTF8=1 python -m benchmark.report_latex docs-4v4/最终报告.md docs-4v4/最终报告.tex
 \end{codeblock}
@@ -2251,6 +2347,7 @@ PYTHONUTF8=1 python -m benchmark.report_latex docs-4v4/最终报告.md docs-4v4/
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}dispatch-reconstruction/\allowbreak{}}：补充诊断 F 的只读产物（\texttt{dispatch\_\allowbreak{}reconstruction.\allowbreak{}json} / \texttt{.\allowbreak{}md}；覆盖 44 个带 \texttt{events.\allowbreak{}jsonl} 的归档运行，含口径 R / T / T′ 的越位对数、顺序不一致对数、E5 家族 \texttt{fixed\_\allowbreak{}order} 保真度重算与 H-F1\textasciitilde{}H-F4 判据结论），以及补充诊断 I 的只读产物（\texttt{overtake\_\allowbreak{}contamination\_\allowbreak{}sweep.\allowbreak{}json} / \texttt{.\allowbreak{}md}；70 个含三列的文件的来源清点 + E3b-2 自身 \texttt{repeat\_\allowbreak{}summary} 剔除三列后的重算与噪声带作废）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging-fidelity/\allowbreak{}}：E3b-3 保真度量测（\texttt{fidelity.\allowbreak{}csv}、\texttt{summary.\allowbreak{}json} / \texttt{.\allowbreak{}md}）与补充诊断 E 的跨归档只读交叉核对（\texttt{repeat\_\allowbreak{}crosscheck.\allowbreak{}json} / \texttt{.\allowbreak{}md}）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging-replay/\allowbreak{}}：E3c 确定性虚拟时间重放（\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 876 行、\texttt{summary.\allowbreak{}json} / \texttt{.\allowbreak{}md}、\texttt{identity.\allowbreak{}md}、\texttt{monotone.\allowbreak{}md}、\texttt{crosscheck.\allowbreak{}md}）与越位指标参考顺序的只读诊断（\texttt{overtake\_\allowbreak{}reference.\allowbreak{}md}），以及补充诊断 J / K 的产物（\texttt{overtake\_\allowbreak{}fidelity\_\allowbreak{}check.\allowbreak{}json} / \texttt{.\allowbreak{}md}：73 个 fifo 运行的口径 T 复核；\texttt{variant\_\allowbreak{}sensitivity.\allowbreak{}json} / \texttt{.\allowbreak{}md}：排除 / 包含三个变体两种口径下的聚合复核；均为新增文件，既有归档未改）；
+\item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging-replay-noise/\allowbreak{}}：E3d 在 E3c 的确定性模型里注入 E3b-3 实测的服务时间与估计器输入偏差（\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 576 行 = N0 96 + N1 480、\texttt{summary.\allowbreak{}json} / \texttt{.\allowbreak{}md}；新目录，不覆盖任何既有归档）；N0 与 \texttt{aging-replay/\allowbreak{}raw\_\allowbreak{}runs.\allowbreak{}csv} 的 \texttt{variant=="R0" \& seed\_\allowbreak{}set=="main"} 在全部 23 个数值列上逐位一致（2208 个值、0 处不符）；另有补充诊断 L 的只读产物（\texttt{posthoc\_\allowbreak{}granularity\_\allowbreak{}uncertainty.\allowbreak{}json} / \texttt{.\allowbreak{}md}：判定粒度、E3 参考均值的不确定性、按种子配对的 $\Delta$|比值$-$1|、种子间 cv 与检验力；新增文件，两份 \texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 与 \texttt{summary.\allowbreak{}*} 均未改）；另有第一次运行的审计留档 \texttt{attempt1\_\allowbreak{}superseded/\allowbreak{}}（\texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 与现行文件逐位相同、md5 均为 \texttt{c82f113919baee7323e20b409c7bfdeb}；\texttt{summary.\allowbreak{}json} 与现行的唯一差异是 \texttt{hypotheses/\allowbreak{}H-N2} 的报告字段由布尔 \texttt{per\_\allowbreak{}scenario\_\allowbreak{}agrees} 改为 \texttt{per\_\allowbreak{}scenario\_\allowbreak{}direction} + \texttt{per\_\allowbreak{}scenario\_\allowbreak{}reversal}，逐键递归比对 0 处数值差异；该目录不参与任何结论，见其 \texttt{NOTE.\allowbreak{}md}）；运行日志 \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}aging\_\allowbreak{}replay\_\allowbreak{}noise\_\allowbreak{}run.\allowbreak{}log} 与 \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}diagnostics\_\allowbreak{}e3d\_\allowbreak{}posthoc\_\allowbreak{}run.\allowbreak{}log} 由 E3d-repro 复现核验补录（\texttt{*.\allowbreak{}log} 不入库，随快照归档；该轮重跑后 \texttt{raw\_\allowbreak{}runs.\allowbreak{}csv} 的 md5 仍为 \texttt{c82f113919baee7323e20b409c7bfdeb}，\texttt{summary.\allowbreak{}json} / \texttt{summary.\allowbreak{}md} 与两份补充诊断 L 产物均逐字节相同，见 \texttt{AUDIT\_\allowbreak{}v2.\allowbreak{}md} §Y12）；
 \item \texttt{docs-4v4/\allowbreak{}最终报告.\allowbreak{}tex} / \texttt{docs-4v4/\allowbreak{}最终报告.\allowbreak{}pdf}：由 \texttt{最终报告.\allowbreak{}md} 生成的 LaTeX 源码与 PDF（\textbf{PDF 不是 XeLaTeX 编译产物}，见第二章 \texttt{report\_\allowbreak{}latex.\allowbreak{}py} 条目）；
 \item \texttt{docs-4v4/\allowbreak{}results-v2/\allowbreak{}AUDIT\_\allowbreak{}v2.\allowbreak{}md}：审计记录（口径问题、证据强度、E1/E5/E6 结论与对报告的修订）；
 \item \texttt{docs-4v4/\allowbreak{}真实API补充实验.\allowbreak{}md}：早期真实 API（GLM-5.3-Flash）补充实验详细记录（第十节说明它与 v2/v3/v7 的关系与不可混用之处）；
@@ -2330,6 +2427,10 @@ E3c 的三个时间戳量化变体（R3 / R3b / R3c-post） & \textbf{撤销作�
 5.22："本报告正文未引用任何越位数" & 作废（该表述已不成立） & 补充诊断 F（5.23） & 摘要引用了 20\textasciitilde{}406 与 77 两个数，5.20 补充诊断 A 的聚合也含三列越位；两处都已按 5.23 更正 \\
 5.20 结果二第 2 条："24 个数值列只有 6 列完全相同" & 重新界定（剔除作废列后重算） & 补充诊断 I（5.25） & 剔除三列后为 \textbf{21 列中 6 列}（四个分组一致；剔除前 24 列中 6 列，三列中没有一列是完全相同的）；\texttt{shortest} vs \texttt{ratio\_\allowbreak{}inf} 逐次「不同的列」17 / 18 / 18 / 18 / 13 / 14 $\rightarrow$ \textbf{15 / 15 / 15 / 15 / 11 / 13}；三列的噪声带 \texttt{N(m)} 637.0 / 14.0 / 24.0 \textbf{作废}，其余 20 个指标的 \texttt{N(m)} 变化 0 个。E3b-2 的定性结论（逐位相等判据不可达）不变 \\
 E3c H3c-1 / H3c-2 的恒等性分母 69 / 115（\texttt{identity.\allowbreak{}md}，23 列含三列） & 重新界定 & 补充诊断 K（5.26） & 剔除三列后比较列 23 $\rightarrow$ 20：R0 / R1 / R2 合计 \textbf{960} 个值、六个变体合计 \textbf{1920} 个值，两种口径均 0 处不同；剔除前 23 列口径为 1104 / 2208，同样 0 处不同 \\
+5.21 结果五 / H3c-6："模型系统性低于实盘归档"（R0/E3 均值比 0.6672–0.9034） & 重新界定 & E3d（5.27）+ 补充诊断 L（5.27） & 只能作为\textbf{模型内}陈述：E3 每个 (场景, 条件) 只有 5 / 3 次实盘运行，相对标准误 0.083–0.188（overload）/ 0.042–0.170（long\_heavy），24 个单元里 N0 与 N1 的条件均值\textbf{全部}落在 E3 均值的 95\% t 区间内；分辨单个条件 20\% 的差异需要约 10 个种子（overload），E3 实有 5 个 \\
+E3d 第六节的处置句："E3c 系统性低于实盘源于缺失服务时间噪声"获得支持 & 削弱（判据通过但读法不成立） & 补充诊断 L（5.27） & 预注册的合并判据形式上通过（0.1324 $\rightarrow$ 0.1101），但分场景方向相反（overload 0.2094 $\rightarrow$ 0.1220 改善、long\_heavy 0.0554 $\rightarrow$ 0.0981 恶化）；按种子配对后 long\_heavy 的 $\Delta$\textbackslash{} & 比值$-$1\textbackslash{} & = $-$0.0709、95\% 区间 [$-$0.1283, $-$0.0135] 不含 0（N1 更差），overload 的区间含 0；overload 上注入后模型只能复现实盘种子间 cv 的约一半（0.476）。\textbf{不能}读作"噪声解释了模型偏低"；\texttt{summary.\allowbreak{}md} 的该句不得单独引用 \\
+5.21 结果三与修正 (3)："零噪声下 12 个条件没有一个是干净胜出" & 重新界定（加粒度限定） & 补充诊断 L（5.27） & 按种子取均值粒度上模型内确实 0 个（N0 0/22、N1 0/22）；但单次实现粒度上注入实测噪声后出现 \textbf{10 / 440} 个 \texttt{strict\_\allowbreak{}win\_\allowbreak{}over\_\allowbreak{}fifo}（落在 6 / 40 个实现上，同一实现内各条件高度相关）。E3 实盘归档在两种粒度上分别是 18 / 88 与 5 / 22（与 5.20 结果一一致），模型复现不出该计数——这是模型保真度的缺口，不是对实盘结论的确认 \\
+5.20 结果三的隐含读法："E3b-3 测到的服务时间与估计器输入偏差是实盘运行间波动的主要来源" & 削弱 & 补充诊断 L（5.27）第四节 & 注入实测噪声后模型的种子间 cv 相对实盘的比值中位数：overload 0.476（N0 0.511）、long\_heavy 0.918（N0 1.030）——overload 上模型只能复现约一半；且噪声源只覆盖 overload 的 720 行，long\_heavy 无保真度数据 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -2380,5 +2481,7 @@ E16 的 H16.3（探索性，口径 A 11/16 / 口径 B 14/16）与 H16.5（探索
 补充诊断 F（5.23）的 H-F1 / H-F3 成立、\textbf{H-F2 不通过}、\textbf{H-F4 被证伪}，已列入上表。H-F2 的不通过按预注册判据触发了 \texttt{fixed\_\allowbreak{}order} 保真度重算，重算结果是 R 与 T \textbf{逐位相同}（0.0\%），因此没有任何归档数字因 H-F2 而作废；判据本身未修改、未重跑。
 
 补充诊断 J（5.26）的 \textbf{H-J1 成立}、补充诊断 K（5.26）的 \textbf{H-K1 / H-K2 / H-K3 全部成立}，因此这一轮在上表没有新增「不通过」行；H3c-8 ① 的判定依据被证伪后，该行由「不通过（①）$\rightarrow$ 三个变体作废」改写为「① 作废、②③④⑤ 通过」，见上表。
+
+E3d（5.27）的四条预注册验证性假设 \textbf{H-N1 / H-N2 / H-N3 / H-N4 全部通过}，因此本表没有 E3d 的「不通过」行；但其中 H-N4 的\textbf{读法}被补充诊断 L 削弱，已在上表列一行。补充诊断 L（判定粒度、E3 参考均值的不确定性、按种子配对的 $\Delta$|比值$-$1|、种子间 cv 与检验力）\textbf{未预注册}，只用于收缩 E3d 的解释、不得用于加强任何验证性结论，已在上表列三行。E3d 的 \texttt{summary.\allowbreak{}md} 是预注册实验的原始产物、未被修改，其第六节的处置句必须与 5.27 一并阅读。
 
 \end{document}

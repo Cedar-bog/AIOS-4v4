@@ -25,6 +25,7 @@ AIOS is the AI Agent Operating System, which embeds large language model (LLM) i
 | `docs-4v4/results-v2/AUDIT_v2.md` | 审计记录：核验、失败尝试、敏感性分析与负面结果 |
 | `docs-4v4/results-v2/PREREG_v2.md` | 预注册：每个实验的假设、判定标准与运行时机 |
 | `docs-4v4/results-v2/dispatch-reconstruction/` | 补充诊断 F：重建派发时刻口径（口径 R）与真实事件时间戳（口径 T）的逐运行对比 |
+| `docs-4v4/results-v2/aging-replay-noise/` | E3d：在 E3c 的确定性模型里注入 E3b-3 实测的服务时间与估计器输入偏差（576 次重放）；另有补充诊断 L 的只读产物 `posthoc_granularity_uncertainty.*` 与第一次运行的审计留档 `attempt1_superseded/`；运行日志 `aging_replay_noise_run.log` / `diagnostics_e3d_posthoc_run.log` 由 `AUDIT_v2.md` §Y12 的复现核验补录 |
 
 > **已作废 / 需更正的指标列。** `results-v2/aging/`（E3）、`results-v2/aging-repeat/`（E3b）与
 > `results-v2/aging-replay/`（E3c）归档中的
@@ -41,6 +42,14 @@ AIOS is the AI Agent Operating System, which embeds large language model (LLM) i
 > 排除 / 包含三个时间戳量化变体的敏感性复核（补充诊断 K）：`aging-replay/variant_sensitivity.*`。
 > 因此 **R3 / R3b 恢复为预注册变体**（R3c-post 仍为事后变体，只作探索性证据），详见报告 5.26
 > 与 `AUDIT_v2.md` §Y10。
+
+> **E3d 的判据通过，但读法必须收缩。** `results-v2/aging-replay-noise/`（E3d，预注册）把 E3b-3
+> 实测的服务时间与估计器输入偏差注入 E3c 的确定性模型，四条验证性假设 H-N1~H-N4 全部通过；
+> 但 `summary.md` 第六节「E3c 系统性低于实盘源于缺失服务时间噪声」这一处置句**不得单独引用**——
+> 补充诊断 L（`posthoc_granularity_uncertainty.*`，事后、只读、未预注册）显示：分场景方向相反
+> （overload 改善、long_heavy 恶化），按种子配对后 long_heavy 的 Δ|比值−1| 区间不含 0 且方向为
+> N1 更差，24 个 (场景, 条件) 单元里 N0 与 N1 的条件均值全部落在 E3 均值的 95% 区间内。
+> 详见报告 5.27 与 `AUDIT_v2.md` §Y11。
 
 真实 API 实验从环境变量 `DEEPSEEK_API_KEY`（或仓库根目录的 `.env`）读取密钥；`.env` 已被 `.gitignore` 排除，仓库中不含任何凭据。
 

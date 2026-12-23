@@ -176,7 +176,13 @@ def _simulate(
     calibration: Dict[str, Any],
     max_concurrency: int,
     params: Dict[str, Any],
-) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    noise: Optional[Sequence[Tuple[float, float]]] = None,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any], Dict[str, int]]:
+    """`noise` 为 None 时行为与 E3c 完全一致。
+
+    非 None 时按请求下标给出 `(服务偏差 ms, 估计器输入偏差 ms)`：实际服务时长加上前者，
+    喂给估计器的观测时长改用 `计划服务 + 后者`，从而复现 E3b-3 测到的估计器输入偏差。
+    """
     predictor = make_predictor(
         "calibrated",
         model_name="mock-model",
@@ -229,6 +235,7 @@ def _simulate(
     completions: List[Tuple[float, int, int]] = []
     cursor = 0
     seq = 0
+    clamped = {"service": 0, "observe": 0}
 
     def emit(name: str, syscall: _ReplaySyscall, ts: float, **fields: Any) -> None:
         record = {
@@ -254,6 +261,11 @@ def _simulate(
             emit("exec_start", syscall, now)
             emit("backend_start", syscall, now)
             service = float(rows[syscall.row_index]["service_ms"]) / 1000.0 + extra
+            if noise is not None:
+                service += noise[syscall.row_index][0] / 1000.0
+                if service < 0.001:
+                    service = 0.001
+                    clamped["service"] += 1
             done = now + service
             seq += 1
             heapq.heappush(completions, (done, seq, syscall.row_index))
@@ -273,7 +285,14 @@ def _simulate(
             emit("notify", syscall, done)
             emit("return", syscall, done, status_code=200, error=None)
             elapsed_ms = (done - in_flight[row_index]) * 1000.0
-            predictor.observe(syscall, elapsed_ms)
+            if noise is not None:
+                observed = float(rows[row_index]["service_ms"]) + noise[row_index][1]
+                if observed < 0.0:
+                    observed = 0.0
+                    clamped["observe"] += 1
+                predictor.observe(syscall, observed)
+            else:
+                predictor.observe(syscall, elapsed_ms)
             in_flight.pop(row_index)
             emit("release", syscall, done, in_flight=len(in_flight))
 
@@ -300,7 +319,7 @@ def _simulate(
         "selection_calls": observer.calls,
         "branch_mismatch": observer.branch_mismatch,
     }
-    return events, instrumentation
+    return events, instrumentation, clamped
 
 
 def _run_replay(
@@ -311,6 +330,7 @@ def _run_replay(
     selection_params: Dict[str, Any],
     calibration: Dict[str, Any],
     params: Dict[str, Any],
+    noise: Optional[Sequence[Tuple[float, float]]] = None,
 ) -> Dict[str, Any]:
     if job_dir.exists():
         shutil.rmtree(job_dir)
@@ -319,9 +339,9 @@ def _run_replay(
         for row in rows:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-    events, instrumentation = _simulate(
+    events, instrumentation, clamped = _simulate(
         rows, policy, selection_params, calibration,
-        int(config.get("max_concurrency", 4)), params,
+        int(config.get("max_concurrency", 4)), params, noise,
     )
     with (job_dir / "events.jsonl").open("w", encoding="utf-8") as fh:
         for record in events:
@@ -335,6 +355,7 @@ def _run_replay(
         "accuracy": _prediction_accuracy(job_dir / "requests.csv"),
         "overtaking": _overtaking(job_dir),
         "instrumentation": instrumentation,
+        "clamping": clamped,
     }
 
 

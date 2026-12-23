@@ -4439,3 +4439,173 @@ PYTHONUTF8=1 python -m benchmark.experiments_aging_replay_noise_e3f 2>&1 | tee d
 - 这三处都是**报告排版**缺陷，不是实验缺陷；此前归档的 `summary.md` / `summary.json` /
   `raw_runs.csv` 未受影响，也未因此重跑任何实验。
 - 复核本身是只读的；更正只作用于 `最终报告.md` 及其派生文件。
+
+## Y18. E3h / E3h-post / E3h-post2 / E3h-post3：第二次会话、归档条件排序污染与模型保真度的重新界定（2026-12-23）
+
+本节覆盖四轮工作。**E3h 是一次真实运行**（第二次独立会话）；**E3h-post / E3h-post2 /
+E3h-post3 是三段只读事后分析**，判据均写于各自运行之前，见 `PREREG_v2.md`
+§E3h / §E3h-post / §E3h-post2 / §E3h-post3。
+
+### 1. 动机与时点
+
+§Y14（E3f-post）P1 发现：E3 归档的 overload seed0 批次整体比 E3f 本轮高约 40%。当时
+5.29 明确写着「两个口径的差值同时包含『归档偏高』与『本轮偏低』，本诊断**不能区分**」，
+并且 5.28 局限 (1) 写着「E3f 是**单次会话**的测量」。E3h 的唯一目的就是把这三种读法分开：
+
+- (a) 归档侧的机器状态异常；
+- (b) 会话间噪声；
+- (c) 自 `29fcbc8` 以来的代码漂移。
+
+### 2. E3h 做法（预注册）
+
+- 运行脚本 `benchmark/experiments_aging_arrival.py` **逐字节未改**，只改两个输出路径：
+  `--out docs-4v4/results-v2/aging-arrival-2 --tmp .v3_tmp_aging_arrival_2`。
+  这样做的目的是让「会话 2 与会话 1 的差异」不混入任何代码差异。
+- 判据 H-H1 / H-H2 / H-H2b / H-H3 / H-H4 / H-H5 与两扇门 G-0 / G-1 在运行前写入 `PREREG_v2.md`。
+- 新增只读脚本 `benchmark/experiments_aging_session_compare.py`。
+  **G-1 不在脚本内断言**：脚本不调用 git，`--g1-result` 由仓库外的只读 git 核对后人工传入，
+  且 H-H3 的判定条件化在 `G-1 == 通过` 上（否则输出「不可判定」）。
+- 运行记录（如实）：`2026-12-23T09:45:46+0800` 至 `09:57:02+0800`，约 11 分钟；
+  96 次运行、17280 行逐请求记录、`anomalies` 0。运行期间刻意不执行任何 CPU 密集操作，
+  以免污染墙钟测量。**本轮只运行了一次，没有重跑。**
+
+### 3. E3h 结果
+
+门：
+
+- **G-0 通过**：S2 行数 96、`anomalies` 0、`delivered == requests` 全部成立、
+  `e3_response_mean` 列与 S1 不一致 0 处。
+- **G-1 通过**（外部只读 git 核对后传入）：`git diff --name-status --diff-filter=MD 29fcbc8..HEAD`
+  只返回 `README.md`、`docs-4v4/results-v2/AUDIT_v2.md`、`docs-4v4/results-v2/PREREG_v2.md`、
+  `docs-4v4/最终报告.md`；**没有任何 `.py` / `.yaml` 被修改或删除**。
+
+| 量 | n | 均值 | 中位 | p05 | p95 | 最大 |
+| --- | --- | --- | --- | --- | --- | --- |
+| d(S2,S1) 全集 | 96 | 0.0183 | 0.0064 | 0.0005 | 0.0537 | 0.3795 |
+| d(S2,E3) 全集 | 96 | 0.1089 | 0.0162 | 0.0007 | 0.4136 | 0.6598 |
+| d(S1,E3) 全集 | 96 | 0.1137 | 0.0163 | 0.0008 | 0.4283 | 0.6569 |
+
+| 场景 | n | d(S2,S1) 均值 | d(S2,S1) 中位 | d(S2,E3) 均值 | d(S2,E3) 中位 |
+| --- | --- | --- | --- | --- | --- |
+| v2_continuous_overload | 60 | 0.0226 | 0.0046 | 0.1518 | 0.0235 |
+| v2_continuous_long_heavy | 36 | 0.0111 | 0.0079 | 0.0374 | 0.0071 |
+
+- **H-H1 成立**：96 单元 `d(S2,S1)` 中位 0.0064 ≤ 0.05。
+- **H-H2 成立**：overload 均值 0.0226 小于 0.1518。
+- **H-H2b 成立**：long_heavy 均值 0.0111 小于 0.0374。
+- **H-H3 成立（归档侧异常得到支持）**：overload seed0 的 12 个单元，
+  `median d(S2,S1)` = 0.0048 ≤ 0.10 且 `median d(S2,E3)` = 0.4043 ≥ 0.20。
+- H-H4（探索性）：long_heavy `ratio_4` 条件均值 S1 1132.634 ms、S2 1132.280 ms、E3 归档 1054.670 ms。
+- H-H5（探索性）：`arrival_dev_ms` 中位 S1 0.8986 / S2 0.8179；`service_error_ms` 0.9630 / 1.0190；
+  `idle_ratio` 0.0026 / 0.0027。
+
+### 4. E3h-post（预注册，只读）结果
+
+脚本 `benchmark/diagnostics_e3h_archive_position.py`。范围只覆盖 `v2_continuous_overload`
+（long_heavy 未被 E3h 判定为污染，不在本节范围内）。
+
+- **H-P1 不成立**：12 个条件均值上 `Spearman(E3,S1)` = 0.6014、`Spearman(E3,S2)` = 0.6783，
+  均低于 0.9；而**两次干净会话之间** `Spearman(S1,S2)` = 0.9441。
+- **H-P2 不成立**：seed0 上 `Spearman(E3,S2)` = 0.7972 < 0.9。
+- **H-P3（探索性）**：`q = S2/E3` 随归档运行序号 `Spearman(序号, q)` = 0.5310；
+  前 15 次 `q` 中位 **0.6033**，后 45 次 **0.9911**，全集 0.9782。
+- **H-P4（探索性）**：`d(S2,S1) > 0.10` 的单元 3 个 —— overload `aging_5.0`/seed0（0.2093）、
+  `ratio_0.5`/seed3（0.3795）、`ratio_1`/seed3（0.2547）。后两个单元在两次会话里近似**互换了模态**
+  （S1 866.6 / S2 1195.4 与 S1 1160.9 / S2 865.2），提示该种子下存在双峰。
+- 归档没有逐次墙钟时间戳，因此 H-P3 **不能**用来证实「并发负载」这一具体成因；
+  候选解释（**未证实**）：文件 mtime 显示 `sigma-sweep/sensitivity_baseline.json` 写于 06:13，
+  而 `aging_run_overload.log` 结束于 06:12，说明同一时间窗内还有别的作业在跑。
+
+### 5. E3h-post2（预注册，只读）结果
+
+脚本 `benchmark/diagnostics_e3h_model_ranking.py`。模型取 E3g 归档的 `N0` / `N1f`
+条件均值，参照取 E3 归档 / S1 / S2 条件均值，12 个条件。
+
+- **自检门 G-0′ 通过**：本分析 `Spearman(N0, E3)` = overload 0.68080 / long_heavy 0.90176，
+  与 H3c-6 报告的 0.6808 / 0.9018 在 0.005 容差内一致，说明本节口径与 5.21 是同一口径。
+- **H-R1（验证性，overload）成立**：`Spearman(N0,S1)` = 0.9524、`Spearman(N0,S2)` = 0.9842，
+  均 ≥ 0.9；`N1f` 对应 0.9101 / 0.9630。
+- **H-R2（验证性，long_heavy）不成立**：`Spearman(N0,S1)` = 0.6526、`Spearman(N0,S2)` = 0.5404，
+  远低于 0.9，而对 E3 归档是 0.9018。
+- H-R4（探索性）：long_heavy 的 12 个条件里，`N0/S1` 有 11 个落在 0.957–0.981，
+  唯一例外是 `ratio_4`（0.8771 / `N0/S2` 0.8774）。
+
+### 6. E3h-post3（预注册，全部探索性，只读）结果
+
+脚本 `benchmark/diagnostics_e3h_long_heavy_resolvability.py`。**本节不改变 §E3h-post2 的
+任何结论：H-R1 成立、H-R2 不成立原样保留。**
+
+- **H-S1 成立（支持 R-b）**：long_heavy 上**两次干净会话之间** `Spearman(S1,S2)` = 0.7483 ≤ 0.9，
+  即参照自身就达不到 0.9；`Spearman(E3,S1)` = 0.6923、`Spearman(E3,S2)` = 0.5035。
+- 条件间 spread（12 个条件均值）：`(max−min)/median` 为 E3 0.2346、S1 0.1292、S2 0.1273、N0 0.1186；
+  `(p75−p25)/median` 为 E3 0.0614、S1 0.0299、S2 0.0274、N0 0.0639。
+- 条件内跨种子 CV 中位：E3 0.0896、S1 0.0926、S2 0.0975、N0 0.0985（每个条件只有 3 个种子，
+  自由度 2，**只能作粗估**）。
+- 不可分辨对（`|Δ均值| < √2 · sd_pooled`，66 对）：S1 **64/66**、S2 **65/66**。
+  即 clean 参照里几乎所有条件两两不可分辨。**这是粗筛，不是显著性检验。**
+- 剔除 `ratio_4` 的敏感性（11 个条件）：`Spearman(N0,S1)` 0.6526 → 0.8767、
+  `Spearman(N0,S2)` 0.5404 → 0.7306，但 `Spearman(S1,S2)` 反而 0.7483 → 0.6727。
+  **只记录，不判定。**
+
+**事后补充（未预注册，仅用于叙事对照）**：同样口径下 overload 的条件间 spread 为
+E3 0.4287 / S1 0.2467 / S2 0.2475（`range/median`），即 overload 的干净参照 spread
+约为 long_heavy 的两倍，与 overload 可分辨（0.9441）、long_heavy 不可分辨（0.7483）一致；
+同时两个场景上**归档的 spread 都是干净会话的约 1.7–1.9 倍**。
+
+### 7. 结论与读法
+
+- **加强**：E3f 的可复现性。同一脚本第二次会话与第一次的逐单元偏差中位仅 0.64%。
+- **加强**：确定性模型在 overload 上的保真度。模型对两个干净参照的条件排序 ρ 达 0.9524 / 0.9842，
+  高于它对 E3 归档的 0.6808；5.21 结果五（H3c-6）把「ρ = 0.6808」读作「部分一致」是**被归档拖累**，
+  不是模型缺陷。
+- **削弱**：以 E3 归档为唯一参照系的一切**条件排序**结论。E3h-post 证明归档自身的 overload 条件排序
+  与干净会话只有 0.60 / 0.68，而干净会话之间是 0.9441。
+- **重新界定**：long_heavy 的条件排序结论必须收缩。干净参照里 12 个条件的均值挤在约 13% 的窄带内，
+  66 对条件里 64–65 对不可分辨，两次干净会话之间的 ρ 只有 0.7483。
+  因此 long_heavy 上任何「条件 A 优于条件 B」的排序说法**不具备判别力**；
+  归档的 ρ = 0.9018 之所以偏高，是因为归档的 spread 被放大了约 1.8 倍。
+- **推翻**：§Y16 第 5 节把 long_heavy `ratio_4` 称作「E3f 参照里本身就是离群单元」。
+  S2 以 1132.280 ms 复现了 S1 的 1132.634 ms，离群的是 **E3 归档的 1054.670 ms**；
+  而模型在该单元 `N0/S1` = 0.877，是**模型自身的约 12% 偏差**，不是参照离群。
+- **未证实**：并发负载作为归档污染的具体成因。归档无逐次时间戳，H-P3 只能给出方向性关联。
+
+### 8. 对报告的修正清单
+
+- 5.28 局限 (1)「E3f 是单次会话的测量」→ 补 E3h 复现。
+- 5.29 P1 与适用范围 (2)「不能区分归档偏高与本轮偏低」→ 由 E3h 判定为归档侧异常。
+- 5.31 必读第 3 条「参照本身在该单元上有单次运行污染」→ 更正为「归档离群 + 模型该单元约 12% 偏差」。
+- 5.31 局限 (3)「E3f 与 E3b-3 一样是单次会话」→ 补 E3h。
+- 新增 5.32（E3h）、5.33（E3h-post）、5.34（E3h-post2）、5.35（E3h-post3）。
+- 附录 A 补四条复现命令；附录 B 补四个产物目录；附录 C 补结论变更行。
+
+### 9. 复现命令
+
+```bash
+PYTHONUTF8=1 python -m benchmark.experiments_aging_arrival \
+  --out docs-4v4/results-v2/aging-arrival-2 \
+  --tmp .v3_tmp_aging_arrival_2 2>&1 | \
+  tee docs-4v4/results-v2/aging_arrival_session2_run.log
+PYTHONUTF8=1 python -m benchmark.experiments_aging_session_compare \
+  --g1-result 通过 2>&1 | \
+  tee docs-4v4/results-v2/aging_session_compare_run.log
+PYTHONUTF8=1 python -m benchmark.diagnostics_e3h_archive_position 2>&1 | \
+  tee docs-4v4/results-v2/diagnostics_e3h_archive_position_run.log
+PYTHONUTF8=1 python -m benchmark.diagnostics_e3h_model_ranking 2>&1 | \
+  tee docs-4v4/results-v2/diagnostics_e3h_model_ranking_run.log
+PYTHONUTF8=1 python -m benchmark.diagnostics_e3h_long_heavy_resolvability 2>&1 | \
+  tee docs-4v4/results-v2/diagnostics_e3h_long_heavy_resolvability_run.log
+```
+
+`--g1-result` 传入前必须先执行 `git diff --name-status --diff-filter=MD 29fcbc8..HEAD`
+并逐个判定改动是否处在运行路径上。
+
+### 10. 局限
+
+- S1 与 S2 是**同一台机器、同一份代码**上的两次会话，只能度量同机会话间变异，
+  不能度量跨机器或跨环境的变异；会话数只有 2，无法给出会话间变异的置信区间。
+- E3h-post / E3h-post2 / E3h-post3 的秩相关只有 12 个数据点，`≥ 0.9` 是粗筛门槛，
+  不能替代逐条件配对检验。
+- E3h-post3 的量 3 / 量 4 建立在 3 个种子上，自由度 2，**只能作粗估**；
+  本节全部探索性，**不得**用来把 §E3h-post2 的 H-R2 改判为成立。
+- 归档没有逐次墙钟时间戳，H-P3 的序号只代表执行顺序，**不能**证实并发负载这一成因。
+- 本节未修改任何既有归档与脚本，未重跑 E3c / E3d / E3f / E3g，未调用真实 API。

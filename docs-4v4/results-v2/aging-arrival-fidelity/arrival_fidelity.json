@@ -1,0 +1,318 @@
+{
+  "hypotheses": {
+    "H-L1": {
+      "n_runs": 312,
+      "n_v1_or_v2": 9,
+      "passed": false,
+      "share_v1_or_v2": 0.028846,
+      "threshold_share": 0.05,
+      "type": "验证性"
+    },
+    "H-L2": {
+      "delta_share_indistinguishable": 0.060606,
+      "delta_split_half_spearman": 0.314685,
+      "passed": false,
+      "threshold_delta": 0.1,
+      "type": "验证性"
+    },
+    "H-L3": {
+      "note": "量 4 的分布；只记录，不判定",
+      "type": "探索性"
+    }
+  },
+  "n_runs": 312,
+  "quantity_1_2_by_session_scenario": {
+    "S1/v2_continuous_long_heavy": {
+      "V1": 0,
+      "V1_or_V2": 1,
+      "V2": 1,
+      "V3": 1,
+      "V4": 0,
+      "n": 36
+    },
+    "S1/v2_continuous_overload": {
+      "V1": 0,
+      "V1_or_V2": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 0,
+      "n": 60
+    },
+    "S2/v2_continuous_long_heavy": {
+      "V1": 0,
+      "V1_or_V2": 1,
+      "V2": 1,
+      "V3": 1,
+      "V4": 0,
+      "n": 36
+    },
+    "S2/v2_continuous_overload": {
+      "V1": 0,
+      "V1_or_V2": 2,
+      "V2": 2,
+      "V3": 2,
+      "V4": 0,
+      "n": 60
+    },
+    "S3/v2_continuous_long_heavy": {
+      "V1": 0,
+      "V1_or_V2": 3,
+      "V2": 3,
+      "V3": 3,
+      "V4": 0,
+      "n": 120
+    }
+  },
+  "quantity_2_flagged_runs": [
+    {
+      "arrival_dev_max_ms": 391.7886,
+      "arrival_dev_median_ms": 1.9972,
+      "arrival_dev_p95_ms": 173.1654,
+      "drift_ms_per_100": -64.4003,
+      "idle_ratio": 0.0077,
+      "label": "ratio_4",
+      "response_mean": 1215.528,
+      "scenario": "v2_continuous_long_heavy",
+      "seed": 1,
+      "session": "S1",
+      "violations": {
+        "V1": false,
+        "V2": true,
+        "V3": true,
+        "V4": false
+      }
+    },
+    {
+      "arrival_dev_max_ms": 402.1241,
+      "arrival_dev_median_ms": 2.3782,
+      "arrival_dev_p95_ms": 250.2979,
+      "drift_ms_per_100": 71.7165,
+      "idle_ratio": 0.003,
+      "label": "ratio_0",
+      "response_mean": 1257.417,
+      "scenario": "v2_continuous_overload",
+      "seed": 0,
+      "session": "S1",
+      "violations": {
+        "V1": false,
+        "V2": true,
+        "V3": true,
+        "V4": false
+      }
+    },
+    {
+      "arrival_dev_max_ms": 438.0,
+      "arrival_dev_median_ms": 1.6528,
+      "arrival_dev_p95_ms": 309.6457,
+      "drift_ms_per_100": -91.6508,
+      "idle_ratio": 0.0,
+      "label": "ratio_1",
+      "response_mean": 1160.867,
+      "scenario": "v2_continuous_overload",
+      "seed": 3,
+      "session": "S1",
+      "violations": {
+        "V1": false,
+        "V2": true,
+        "V3": true,
+        "V4": false
+      }
+    },
+    {
+      "arrival_dev_max_ms": 484.0,
+      "arrival_dev_median_ms": 2.8417,
+      "arrival_dev_p95_ms": 184.0914,
+      "drift_ms_per_100": -78.6607,
+      "idle_ratio": 0.0026,
+      "label": "ratio_4",
+      "response_mean": 1254.639,
+      "scenario": "v2_continuous_long_heavy",
+      "seed": 1,
+      "session": "S2",
+      "violations": {
+        "V1": false,
+        "V2": true,
+        "V3": true,
+        "V4": false
+      }
+    },
+    {
+      "arrival_dev_max_ms": 455.6762,
+      "arrival_dev_median_ms": 1.6416,
+      "arrival_dev_p95_ms": 278.7267,
+      "drift_ms_per_100": -90.1761,
+      "idle_ratio": 0.0,
+      "label": "aging_5.0",
+      "response_mean": 1233.811,
+      "scenario": "v2_continuous_overload",
+      "seed": 0,
+      "session": "S2",
+      "violations": {
+        "V1": false,
+        "V2": true,
+        "V3": true,
+        "V4": false
+      }
+    },
+    {
+      "arrival_dev_max_ms": 491.0347,
+      "arrival_dev_median_ms": 2.244,
+      "arrival_dev_p95_ms": 305.7375,
+      "drift_ms_per_100": -103.2864,
+      "idle_ratio": 0.0,
+      "label": "ratio_0.5",
+      "response_mean": 1195.439,
+      "scenario": "v2_continuous_overload",
+      "seed": 3,
+      "session": "S2",
+      "violations": {
+        "V1": false,
+        "V2": true,
+        "V3": true,
+        "V4": false
+      }
+    },
+    {
+      "arrival_dev_max_ms": 324.2892,
+      "arrival_dev_median_ms": 1.1464,
+      "arrival_dev_p95_ms": 14.13,
+      "drift_ms_per_100": -23.7608,
+      "idle_ratio": 0.0093,
+      "label": "aging_5.0",
+      "response_mean": 1282.739,
+      "scenario": "v2_continuous_long_heavy",
+      "seed": 0,
+      "session": "S3",
+      "violations": {
+        "V1": false,
+        "V2": true,
+        "V3": true,
+        "V4": false
+      }
+    },
+    {
+      "arrival_dev_max_ms": 338.2725,
+      "arrival_dev_median_ms": 1.4691,
+      "arrival_dev_p95_ms": 13.3294,
+      "drift_ms_per_100": -23.9748,
+      "idle_ratio": 0.0083,
+      "label": "ratio_0",
+      "response_mean": 849.006,
+      "scenario": "v2_continuous_long_heavy",
+      "seed": 7,
+      "session": "S3",
+      "violations": {
+        "V1": false,
+        "V2": true,
+        "V3": true,
+        "V4": false
+      }
+    },
+    {
+      "arrival_dev_max_ms": 377.4715,
+      "arrival_dev_median_ms": 1.3106,
+      "arrival_dev_p95_ms": 14.9399,
+      "drift_ms_per_100": -30.4253,
+      "idle_ratio": 0.0057,
+      "label": "ratio_4",
+      "response_mean": 541.072,
+      "scenario": "v2_continuous_long_heavy",
+      "seed": 3,
+      "session": "S3",
+      "violations": {
+        "V1": false,
+        "V2": true,
+        "V3": true,
+        "V4": false
+      }
+    }
+  ],
+  "quantity_2_n_flagged": 9,
+  "quantity_3_sensitivity_s3": {
+    "delta_share_indistinguishable": 0.060606,
+    "delta_split_half_spearman": 0.314685,
+    "dropped": {
+      "n_indistinguishable": 21,
+      "n_labels": 12,
+      "n_pairs": 66,
+      "n_runs": 117,
+      "share_indistinguishable": 0.318182,
+      "split_half_spearman": 0.916084,
+      "split_half_subset": [
+        "aging_0.25",
+        "aging_1.0",
+        "aging_5.0",
+        "fifo",
+        "hrrn",
+        "ratio_0",
+        "ratio_0.5",
+        "ratio_1",
+        "ratio_2",
+        "ratio_4",
+        "ratio_inf",
+        "shortest"
+      ]
+    },
+    "note": "剔除违反 V1/V2/V3 的运行；配对变换与 §E3j 同口径；不替换 §E3i/§E3j 的任何原数字。",
+    "original": {
+      "n_indistinguishable": 25,
+      "n_labels": 12,
+      "n_pairs": 66,
+      "n_runs": 120,
+      "share_indistinguishable": 0.378788,
+      "split_half_spearman": 0.601399,
+      "split_half_subset": [
+        "aging_0.25",
+        "aging_1.0",
+        "aging_5.0",
+        "fifo",
+        "hrrn",
+        "ratio_0",
+        "ratio_0.5",
+        "ratio_1",
+        "ratio_2",
+        "ratio_4",
+        "ratio_inf",
+        "shortest"
+      ]
+    }
+  },
+  "quantity_4_distribution_exploratory": {
+    "by_label": {
+      "aging_5.0": 2,
+      "ratio_0": 2,
+      "ratio_0.5": 1,
+      "ratio_1": 1,
+      "ratio_4": 3
+    },
+    "by_scenario": {
+      "v2_continuous_long_heavy": 5,
+      "v2_continuous_overload": 4
+    },
+    "by_seed": {
+      "0": 3,
+      "1": 2,
+      "3": 3,
+      "7": 1
+    },
+    "by_session": {
+      "S1": 3,
+      "S2": 3,
+      "S3": 3
+    }
+  },
+  "sessions": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "thresholds": {
+    "V1_median_ms": 5.0,
+    "V2_drift_ms_per_100": 5.0,
+    "V3_max_ms": 50.0,
+    "V4_idle_ratio": 0.05,
+    "delta": 0.1,
+    "share": 0.05
+  },
+  "unchanged": "H-A1 的聚合原判保留；§E3i / §E3j / §E3k 的数字原样保留；不删除任何归档运行，不改判 H-R1 / H-R2 / H-K1 / H-K2 / H-K3。"
+}

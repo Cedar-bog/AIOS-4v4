@@ -26,13 +26,21 @@ AIOS is the AI Agent Operating System, which embeds large language model (LLM) i
 | `docs-4v4/results-v2/PREREG_v2.md` | 预注册：每个实验的假设、判定标准与运行时机 |
 | `docs-4v4/results-v2/dispatch-reconstruction/` | 补充诊断 F：重建派发时刻口径（口径 R）与真实事件时间戳（口径 T）的逐运行对比 |
 
-> **已作废 / 需更正的指标列。** `results-v2/aging/`（E3）与 `results-v2/aging-repeat/`（E3b）归档中的
+> **已作废 / 需更正的指标列。** `results-v2/aging/`（E3）、`results-v2/aging-repeat/`（E3b）与
+> `results-v2/aging-replay/`（E3c）归档中的
 > `overtake_pairs` / `overtaken_requests` / `max_overtaken` 三列由有缺陷的派发时刻重建产生，已整体作废；
 > `real-replay*/replay_fidelity.csv` 的 `measured_overtake_pairs` 只有 `real/steady_mechanism/batched`
 > 一行需要更正（归档 3 → 口径 T 下 0）。其余指标与保真度结论不受影响，详见报告 5.22 / 5.23。
 > 引用过这三列的聚合已按剔除后口径重算（补充诊断 A / G / H）：`aging-repeat/identity_noise_no_overtake.*`、
 > `aging-repeat/rejudge_no_overtake.*` 与 `aging/identity_diff_no_overtake.*`；原归档保留未改，
 > 计数与判定一律以剔除后为准（判定类别均未变化），详见报告 5.24 与 `AUDIT_v2.md` §Y8。
+> 全归档含这三列的 70 个文件已按产生脚本逐个清点（补充诊断 I）：
+> `dispatch-reconstruction/overtake_contamination_sweep.*`，详见报告 5.25 与 `AUDIT_v2.md` §Y9。
+> E3c 的保真自检 ①（`fifo` 的 `overtake_pairs == 0`，原记录 24 处违反）用的正是这三列，
+> 按口径 T 确定性重放复核为 0 / 73（补充诊断 J）：`aging-replay/overtake_fidelity_check.*`；
+> 排除 / 包含三个时间戳量化变体的敏感性复核（补充诊断 K）：`aging-replay/variant_sensitivity.*`。
+> 因此 **R3 / R3b 恢复为预注册变体**（R3c-post 仍为事后变体，只作探索性证据），详见报告 5.26
+> 与 `AUDIT_v2.md` §Y10。
 
 真实 API 实验从环境变量 `DEEPSEEK_API_KEY`（或仓库根目录的 `.env`）读取密钥；`.env` 已被 `.gitignore` 排除，仓库中不含任何凭据。
 

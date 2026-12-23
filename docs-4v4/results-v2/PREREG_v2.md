@@ -2337,4 +2337,133 @@ noise_power 判定为在当前框架与种子数下不可判定。
 **产物。** `benchmark/diagnostics_identity_diff_no_overtake.py` →
 `docs-4v4/results-v2/aging/identity_diff_no_overtake.{json,md}`。
 
+## 补充诊断 I：越位列污染的全归档清点与 E3b-2 自身聚合的重算（事后修正；只读）
 
+**动机。** 补充诊断 F 只覆盖 44 个带 `events.jsonl` 的归档运行；A / G / H 只重算了三处聚合
+（恒等对噪声下限、D3 重判、E3 原判据 `identity_diff`）。一次全仓库清点发现还有三类位置含同样
+三列而尚未处置：
+
+1. `aging-repeat/summary.{json,md}`（**E3b-2 自身聚合**）：`repeat_summary.columns`（24 个数值列）
+   与「完全相同的列」计数，以及「关键指标的 run-to-run 极差」表中的 `overtake_pairs` 行
+   （归档 586 / 418 / 637 / 505）；报告正文与 AUDIT §Y3 第 2 条引用了「24 个数值列只有 6 列完全
+   相同」，AUDIT §Y3 第 3 条引用了由这些行派生的噪声带 `overtake_pairs` 637.0；
+2. `aging/aging_summary.csv` 与 `aging/aging_paired.csv`（长表，含三列的指标行）；
+3. `real-v3-rho/rho_sweep_runs.csv` 与 `real-replay-mask/mask_runs.csv`（含三列）。
+
+本节在看到任何重算结果之前写定。
+
+**口径。**
+
+- **清点。** 列出仓库内所有出现这三个列名的文件，逐个判定来源
+  （`benchmark/experiments_aging._overtaking` 的口径 R 重建 / `real_replay.measured_metrics` 的
+  口径 R 重建 / 离线重放的 `summarize()` 路径 / 其他），并判定能否用口径 T 重算
+  （是否有 `events.jsonl`）。判定依据必须来自产生该归档的脚本代码，不靠列名猜测。
+- **重算。** 与 `benchmark/experiments_aging_repeat.py` 生成 `aging-repeat/summary.json` 的口径
+  完全相同（同一 `raw_runs.csv`、同一分组、同一「完全相同」定义），唯一差别是 `columns` 剔除三列；
+  「完全相同的列」计数与「run-to-run 极差」表同样剔除三列。
+- **自检。** 用全部 24 列重算必须与归档 `summary.json` 逐位一致，否则本诊断自身作废。
+
+**判据。**
+
+- 若剔除后「完全相同的列」计数发生变化，报告与 AUDIT 引用的数字必须以剔除后为准，并同时记录
+  剔除前数值；
+- 若剔除后仍有 ≥ 1 个数值列在 3 次重复之间不完全相同，则 E3b-2 的定性结论（同一策略重复运行也
+  不逐位相同 → 逐位相等判据不可达）不变；若出现「全部列完全相同」，必须重新审视该结论并在结论
+  变更表（报告附录 C）新增一行；
+- 三列的噪声带 `N(m)` 一律作废；任何引用这三列 `N(m)` 的文字必须标注作废；
+- 若清点发现新的**已归档且被引用**的口径 R 数字（此前未处置），必须在本诊断产物中列出并按
+  「作废」处置。
+
+**明确不做的事。** 不修改 `summary.{json,md}`、`aging_summary.csv`、`aging_paired.csv` 及任何归档；
+不重跑任何运行；不修改噪声带口径本身（只是不再使用三列作废指标的带）；不在缺少 `events.jsonl`
+的归档上外推口径 T 的数值。
+
+**产物。** `benchmark/diagnostics_overtake_sweep.py` →
+`docs-4v4/results-v2/dispatch-reconstruction/overtake_contamination_sweep.{json,md}`。
+
+
+
+## 补充诊断 J：E3c 保真自检 ① 的口径 T 复核（确定性重放；不改归档）
+
+**动机。** 补充诊断 I 的清点发现：`aging-replay/`（E3c）的三列同样由
+`experiments_aging._overtaking` 的口径 R 重建产生，而 E3c 的保真自检 H3c-8 ①
+「`fifo` 的 `overtake_pairs == 0`」正是用这一列判定的。归档违反数 24 / 73，全部落在事件 ts
+量化变体 R3 / R3b / R3c-post，R0 / R1 / R2 与 R0 扩展集为 0；报告据此把 R3 / R3b / R3c-post
+三个变体整体作废（5.21、附录 B / C）。该列已由补充诊断 F 判定作废，因此 H3c-8 ① 的判定依据
+本身失效，必须复核。E3c 的 job 目录已删除、归档内没有 `events.jsonl`，但 E3c 是确定性模型实验
+（无墙钟、无网络、无随机源），可用同一份代码重新生成事件流，因此可以计算口径 T。
+
+本节在看到任何重放结果之前写定。
+
+**口径。**
+
+- **重放范围。** 全部 73 个 `fifo` 运行（变体 × 场景 × 种子 × seed_set），即 H3c-8 ① 的完整
+  总体；不抽样、不挑种子。
+- **口径 T。** 参考顺序用 `enqueue` 事件的 `ts`，派发时刻用 `exec_start` 事件的 `ts`
+  （E3c 的事件流只有 `ts`，没有 `ts_hr`）。两种并列口径都给出，不事后挑选：
+  - **T-strict**：只统计 `enqueue_ts_j > enqueue_ts_i`（严格）且 `exec_start_ts_j < exec_start_ts_i` 的对；
+  - **T-tie**：参考顺序按 `(enqueue_ts, 计划到达偏移, 事件流中的出现次序)` 排序，统计参考顺序在后
+    且 `exec_start_ts` 严格更早的对。
+- **事件序列签名。** `(事件名, bench_request_id)` 的完整序列（按事件流写出顺序），用于与同一
+  (场景, 种子, 条件, seed_set) 的 R0 运行逐位比较。
+- **自检。** 重放得到的口径 R 三列必须与归档 `aging-replay/raw_runs.csv` 逐位一致；
+  `NUMERIC_COLUMNS` 全部 23 列也必须一致。不一致则本诊断自身作废。
+
+**假设。**
+
+- **H-J1**：口径 T（两种）在全部 73 个 fifo 运行上给出 0 越位 → H3c-8 ① 的 24 处违反完全是
+  口径 R 的伪影。
+- **H-J2**：口径 T 仍给出 > 0，但事件序列签名与 R0 逐位相同 → 判据在事件 ts 量化下不可判定
+  （量化已抹掉真实入队顺序），H3c-8 ① 应改判为「不可判定」。
+- **H-J3**：口径 T 给出 > 0 且事件序列签名与 R0 不同 → 存在真实保真缺陷，作废维持。
+
+**判据。**
+
+- H-J1 成立 → H3c-8 ① 作废；R3 / R3b / R3c-post 的作废理由必须改写，且必须重新审视
+  「本报告不使用它们的任何指标」这一处置（其触发条件已不成立）。任何因排除这三个变体而得到的
+  结论必须按补充诊断 K 做敏感性复核。
+- H-J2 成立 → H3c-8 ① 改判为「不可判定」。不可判定既不等于不满足、也不能当作通过；报告必须
+  写明三个变体的处置由「作废（自检未通过）」改为「保留，但 ① 不可判定」，并给出理由与敏感性复核。
+- H-J3 成立 → 作废维持，但报告引用的违反数必须改用口径 T 的数值，口径 R 的 24 作废。
+- 无论哪种结果，口径 R 的三列在 E3c 归档中一律作废；`aging-replay/` 的既有文件一律不修改。
+
+**明确不做的事。** 不修改 `aging-replay/` 的任何既有文件；不重跑任何墙钟实验；不调用任何真实 API；
+不改变 E3c 的变体参数、场景或种子；不在看到结果后调整口径 T 的定义或重放范围。
+
+**产物。** `benchmark/diagnostics_e3c_overtake_fidelity.py` →
+`docs-4v4/results-v2/aging-replay/overtake_fidelity_check.{json,md}`（新文件，不覆盖既有归档）。
+
+## 补充诊断 K：E3c 三个变体处置的敏感性复核（只读；仅在 H-J1 或 H-J2 成立时执行）
+
+**动机。** 若 H-J1 或 H-J2 成立，R3 / R3b / R3c-post 的作废触发条件不再成立，报告 5.21 与
+附录 B / C 中「本报告不使用它们的任何指标」的处置必须复核：本诊断量化「排除这三个变体」与
+「包含这三个变体」两种口径下 E3c 各项聚合的差异。本节同样在看到任何结果之前写定。
+
+**口径。**
+
+- 数据来源只有归档 `aging-replay/raw_runs.csv`（876 行），**不重放、不发起任何运行**；
+- 用 `experiments_aging_replay` 的 `_identity` / `_monotone` / `_fidelity_checks` 原函数重算，
+  行的类型还原方式与补充诊断 I 相同；
+- 两种口径：(a) **排除**（R0 / R1 / R2，与现行报告一致）；(b) **包含**（全部六个变体）；
+- 三列在两种口径下都从比较列中剔除（`NUMERIC_COLUMNS` 23 → 20）；
+- **自检。** 用全部 876 行、23 列重算的 `_identity` / `_monotone` 必须与归档
+  `aging-replay/summary.json` 的对应字段逐位一致，否则本诊断自身作废。
+- `_crosscheck` 与 `_verdicts` 在源码里硬编码 `variant == "R0"`，两种口径下完全相同，本诊断
+  只记录这一事实，不重复计算。
+
+**假设与判据。**
+
+- **H-K1**：两种口径下 `_identity` 的不一致数逐条目相同（恒等性按变体分别给出，包含变体只是
+  增加条目）→ 恒等性结论不受处置影响；
+- **H-K2**：两种口径下 `_monotone` 的方向一致 / 不可判定计数逐条目相同 → 单调性结论不受处置影响；
+- **H-K3**：`_fidelity_checks` 剔除三列后，剩余四项检查（`delivered == requests`、峰值并发 ≤ 8、
+  通知缺失/重复、分支条件一致）在两种口径下都是 0 违反 → 三个变体在剩余检查上与 R0 / R1 / R2
+  等价。
+- 若任一假设不成立，必须在报告附录 C 新增一行并重新审视对应结论；无论成立与否，报告必须同时
+  给出两种口径的数字，不得只报有利的一侧。
+
+**明确不做的事。** 不修改 `aging-replay/` 的任何既有文件；不重放；不改变任何变体参数；
+不因为「包含后数字更好看」而选择性报告。
+
+**产物。** `benchmark/diagnostics_e3c_variant_sensitivity.py` →
+`docs-4v4/results-v2/aging-replay/variant_sensitivity.{json,md}`。

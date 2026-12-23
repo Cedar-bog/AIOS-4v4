@@ -3145,3 +3145,13 @@ S3 = `aging-arrival-3/`。主量取 `runs.csv` 的 `response_mean`；
 **明确不做的事。** 不发起任何运行；不修改任何既有归档与脚本；不重跑模型；
 不挑选单元（36 个单元全部列出）；不删除异常；不做显著性检验；
 不因结果不利而调整门槛。
+
+**实现前补记（写于本节任何量被计算之前）。** 实现时核对归档列名发现：`runs.csv` 的列为
+`run_key, scenario, seed, label, started_mono, requests, delivered, response_mean, response_p95,
+queue_mean, long_p99_queue_wait_ms, span_ms, waiting_ms, idle_with_waiting_ms, idle_ratio,
+release_to_batch_median_ms, release_to_batch_p95_ms, arrival_dev_median_ms, arrival_dev_p95_ms,
+arrival_dev_max_ms, drift_ms_per_100, e3_response_mean, rel_dev_vs_e3`，
+**不含**上文写到的 `sched_wait_ms` 与 `service_error_ms`。
+因此量 2 清单的辅助记录改用实际存在的 `queue_mean`、`idle_ratio`、`waiting_ms`、
+`arrival_dev_max_ms`、`drift_ms_per_100`。
+这是**字段名修正**，不改变本节任何判据、门槛或主量（`response_mean`）。

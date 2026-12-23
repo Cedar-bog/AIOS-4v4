@@ -132,13 +132,13 @@ SPECS: Tuple[Tuple[str, str, str, str, str], ...] = (
      "benchmark/diagnostics_dispatch_reconstruction.py", SRC_AUDIT, "不适用", "overtake"),
     ("docs-4v4/results-v2/AUDIT_v2.md", "—", SRC_TEXT, "不适用", ""),
     ("docs-4v4/results-v2/PREREG_v2.md", "—", SRC_TEXT, "不适用", ""),
-    ("docs-4v4/最终报告.md", "—", SRC_TEXT, "不适用", ""),
+    ("docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md", "—", SRC_TEXT, "不适用", ""),
     ("README.md", "—", SRC_TEXT, "不适用", ""),
     ("benchmark/*.py", "—", SRC_CODE, "不适用", ""),
 )
 
 # 「被引用」的判定方式：在下列散文中检索标记字符串，命中即视为该数字被引用。
-PROSE = ("docs-4v4/最终报告.md", "docs-4v4/results-v2/AUDIT_v2.md")
+PROSE = ("docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md", "docs-4v4/results-v2/AUDIT_v2.md")
 
 SKIP_DIRS = {".git", "__pycache__", ".venv", "venv", "node_modules"}
 SKIP_SUFFIXES = {".pyc", ".gz", ".pdf", ".tex"}

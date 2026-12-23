@@ -360,7 +360,7 @@ F3 写"估计器质量是策略收益的一阶因素"，这句话需要限定：
 
 ### I2 已完成的真实 API 实验被写成"未运行"
 
-涉及位置：`最终报告.md` §5.5 末段、§7 局限 1、§8 结论 4、附录 A 的复现注释。
+涉及位置：`面向混合负载的AIOS请求调度优化（长版）.md` §5.5 末段、§7 局限 1、§8 结论 4、附录 A 的复现注释。
 
 事实：`docs-4v4/results-v2/real/` 下五个条件全部完成且 `clean=true`——
 `steady_mechanism/{batched, bounded_fifo}` 与
@@ -460,7 +460,7 @@ E6 中 `hrrn_calibrated` 从 5/5 严格胜出掉到 0/5 的结果。
 ### I11 v1 文档缺少被取代标记
 
 `docs-4v4/实验报告.md`（2026-11-27）与 `docs-4v4/测量环境设计.md`（2026-11-27）是 v1 文档，
-口径与 v2 结论不同，且没有"已被 `最终报告.md` 取代"的提示。
+口径与 v2 结论不同，且没有"已被 `面向混合负载的AIOS请求调度优化（长版）.md` 取代"的提示。
 
 处置：加顶部提示。
 
@@ -4381,7 +4381,7 @@ N1 相对本轮实盘偏高，而 N0 相对本轮实盘略偏低。
 - 残余偏差集中在两个单元：overload 的 `ratio_1`（N1f/实盘 0.9390）与 long_heavy 的 `ratio_4`
   （0.8968）；后者在 E3f 参照里本身就是离群单元（实盘均值 1132.63 ms，同场景其它条件在
   998–1111 ms 之间；E3 归档同一单元为 1054.67 ms）。
-- 对报告的修正见 `最终报告.md` 5.31 与附录 C 的六行。
+- 对报告的修正见 `面向混合负载的AIOS请求调度优化（长版）.md` 5.31 与附录 C 的六行。
 
 ### 6. 复现命令
 
@@ -4410,8 +4410,8 @@ PYTHONUTF8=1 python -m benchmark.experiments_aging_replay_noise_e3f 2>&1 | tee d
 
 ## Y17. 报告渲染复核与两处结构更正（2026-12-23，只读复核）
 
-复核对象：`docs-4v4/最终报告.md` -> `最终报告.tex`（`benchmark.report_latex`）与
-`最终报告.pdf`（离线 Markdown -> PDF 转换器，非 XeLaTeX 产物）。**未改动任何实验数据、
+复核对象：`docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md` -> `面向混合负载的AIOS请求调度优化（长版）.tex`（`benchmark.report_latex`）与
+`面向混合负载的AIOS请求调度优化（长版）.pdf`（离线 Markdown -> PDF 转换器，非 XeLaTeX 产物）。**未改动任何实验数据、
 判据、阈值或结论**，只更正报告自身的结构与渲染缺陷。
 
 ### 1. 逐页复核发现的三处缺陷
@@ -4431,7 +4431,7 @@ PYTHONUTF8=1 python -m benchmark.experiments_aging_replay_noise_e3f 2>&1 | tee d
 - `H16b.2` 改为转义管道符 `\|share(coarse3_shuffle)\|`（与同表其它行一致的口径）。
 - 5.31 判据改为三条无裸 `<` 的列表项（数字逐字不变）。
 - 修后用脚本对全文所有表格做列数一致性检查：**0 张表列数不一致**。
-- 重新生成 `最终报告.tex` 与 `最终报告.pdf`（114 页），并逐页复核 5.28–5.31、附录 A/B/C：
+- 重新生成 `面向混合负载的AIOS请求调度优化（长版）.tex` 与 `面向混合负载的AIOS请求调度优化（长版）.pdf`（114 页），并逐页复核 5.28–5.31、附录 A/B/C：
   四节正文、E3f / E3f-post / E3f-post2 / E3g 的复现命令、六行附录 C 行与
   H16b.2 行均完整渲染。
 
@@ -4439,7 +4439,7 @@ PYTHONUTF8=1 python -m benchmark.experiments_aging_replay_noise_e3f 2>&1 | tee d
 
 - 这三处都是**报告排版**缺陷，不是实验缺陷；此前归档的 `summary.md` / `summary.json` /
   `raw_runs.csv` 未受影响，也未因此重跑任何实验。
-- 复核本身是只读的；更正只作用于 `最终报告.md` 及其派生文件。
+- 复核本身是只读的；更正只作用于 `面向混合负载的AIOS请求调度优化（长版）.md` 及其派生文件。
 
 ## Y18. E3h / E3h-post / E3h-post2 / E3h-post3：第二次会话、归档条件排序污染与模型保真度的重新界定（2026-12-23）
 
@@ -4478,7 +4478,7 @@ E3h-post3 是三段只读事后分析**，判据均写于各自运行之前，�
   `e3_response_mean` 列与 S1 不一致 0 处。
 - **G-1 通过**（外部只读 git 核对后传入）：`git diff --name-status --diff-filter=MD 29fcbc8..HEAD`
   只返回 `README.md`、`docs-4v4/results-v2/AUDIT_v2.md`、`docs-4v4/results-v2/PREREG_v2.md`、
-  `docs-4v4/最终报告.{md,tex,pdf}`；**没有任何 `.py` / `.yaml` 被修改或删除**。
+  `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.{md,tex,pdf}`；**没有任何 `.py` / `.yaml` 被修改或删除**。
 
 | 量 | n | 均值 | 中位 | p05 | p95 | 最大 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -4783,7 +4783,7 @@ PYTHONUTF8=1 python -m benchmark.diagnostics_e3o_report_ratio_sensitivity 2>&1 |
 ### 1. 发现
 
 报告第二章 `benchmark/report_latex.py` 条目原写「该 PDF 由离线 Markdown→PDF 转换器
-（office-pdf，内置 CJK 字体、**含 5 张图、92 页**）直接从 `最终报告.md` 生成」。
+（office-pdf，内置 CJK 字体、**含 5 张图、92 页**）直接从 `面向混合负载的AIOS请求调度优化（长版）.md` 生成」。
 核对随附 PDF 后确认两项都不成立：
 
 - `最终报告_v7.pdf`（仓库随附版本）与 `最终报告_v8.pdf` 的 `/Subtype /Image` 计数均为 **0**，
@@ -4826,12 +4826,12 @@ PYTHONUTF8=1 python -m benchmark.diagnostics_e3o_report_ratio_sensitivity 2>&1 |
 1. 第二章 `report_latex.py` 条目：删除「含 5 张图、92 页」，改写为「128 页正文 +
    `report_pdf_figures.py` 按图题所在页插入的 5 个整页图版页，共 133 页」，并写明
    `convert_to_pdf` 会丢弃 Markdown 图片、编辑类工具返回 `QODER_OFFICE_PDF_DRAFT_CONTEXT_REQUIRED`。
-2. 附录 A：新增 `python -m benchmark.report_pdf_figures --pdf <正文PDF> --out docs-4v4/最终报告.pdf`。
+2. 附录 A：新增 `python -m benchmark.report_pdf_figures --pdf <正文PDF> --out docs-4v4/面向混合负载的AIOS请求调度优化（长版）.pdf`。
 3. 附录 B 文件清单与脚本表：同步改写并补入 `report_pdf_figures.py`。
 4. README 文档表：同步改写。
 
 ### 7. 局限
 
 - 图版页是**独立整页**，不是 Markdown 原始的流内位置（图题在上一页、图在下一页）;
-- `最终报告.tex` 仍需在装有 TeX 的机器上编译才能得到版式一致的 PDF;
+- `面向混合负载的AIOS请求调度优化（长版）.tex` 仍需在装有 TeX 的机器上编译才能得到版式一致的 PDF;
 - 本节只更正 PDF 的事实性表述，不改变任何实验数据、统计口径或结论。

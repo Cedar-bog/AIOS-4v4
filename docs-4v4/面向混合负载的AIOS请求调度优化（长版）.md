@@ -118,7 +118,7 @@ AIOS 通过 syscall 抽象 Agent 对 LLM 的调用。一次 LLM 请求依次经�
 - `benchmark/aggregate_v2.py`：汇总多种子均值、95% t 置信区间、相对参照的配对差值与预设胜出判定；
 - `benchmark/plot_v2.py`：生成机制、策略、敏感性与 trace 图表；
 - `benchmark/trace_replay.py`：公开 trace 离散事件重放；
-- `benchmark/report_latex.py` / `benchmark/report_docx.py`：把 Markdown 报告转换为可由 XeLaTeX 编译的 `ctexart` 源码（自动表格适配、图表标题、代码块）与 DOCX。**本仓库随附的 `docs-4v4/最终报告.pdf` 不是 XeLaTeX 编译产物**：当前环境没有安装 TeX 发行版（`xelatex` / `latexmk` / `pandoc` / LibreOffice 均不可用），该 PDF 的正文由离线 Markdown→PDF 转换器（office-pdf，内置 CJK 字体）直接从 `最终报告.md` 生成（128 页）；**office-pdf 的 `convert_to_pdf` 在本环境下会静默丢弃 Markdown 图片**（用单图 `_imgtest.md` 验证：引用 69 KB 的 PNG，产物 0 个 `/Subtype /Image`），而其编辑类工具（`place_image` / `insert_blank_pages` / `start_pdf_draft`）在本会话一律返回 `QODER_OFFICE_PDF_DRAFT_CONTEXT_REQUIRED`，因此 5 张图由 `benchmark/report_pdf_figures.py` 离线生成整页图版页并按「含该图题的页」之后插入，随附 PDF 共 **133 页、含 5 张图**；`最终报告.tex` 已按最新 Markdown 重新生成并随附，但在装好 TeX 的机器上需要重新编译才能得到版式一致（表格缩放、目录与页眉页脚）的 PDF；
+- `benchmark/report_latex.py` / `benchmark/report_docx.py`：把 Markdown 报告转换为可由 XeLaTeX 编译的 `ctexart` 源码（自动表格适配、图表标题、代码块）与 DOCX。**本仓库随附的 `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.pdf` 不是 XeLaTeX 编译产物**：当前环境没有安装 TeX 发行版（`xelatex` / `latexmk` / `pandoc` / LibreOffice 均不可用），该 PDF 的正文由离线 Markdown→PDF 转换器（office-pdf，内置 CJK 字体）直接从 `面向混合负载的AIOS请求调度优化（长版）.md` 生成（128 页）；**office-pdf 的 `convert_to_pdf` 在本环境下会静默丢弃 Markdown 图片**（用单图 `_imgtest.md` 验证：引用 69 KB 的 PNG，产物 0 个 `/Subtype /Image`），而其编辑类工具（`place_image` / `insert_blank_pages` / `start_pdf_draft`）在本会话一律返回 `QODER_OFFICE_PDF_DRAFT_CONTEXT_REQUIRED`，因此 5 张图由 `benchmark/report_pdf_figures.py` 离线生成整页图版页并按「含该图题的页」之后插入，随附 PDF 共 **133 页、含 5 张图**；`面向混合负载的AIOS请求调度优化（长版）.tex` 已按最新 Markdown 重新生成并随附，但在装好 TeX 的机器上需要重新编译才能得到版式一致（表格缩放、目录与页眉页脚）的 PDF；
 - `benchmark/real_backend.py`：`RealLLMAdapter` 直接调用 litellm，显式 `timeout` 与 `max_retries=0`，默认关闭思考模式（通过 `extra_body` 传递 `thinking: disabled`），密钥只从环境变量/.env 读取且不打印；`load_env_file` 自动加载项目根目录 `.env` 中尚未设置的变量；
 - `benchmark/real_v2.py` + `v2_real_continuous.yaml` / `v2_real_overload.yaml`：真实 API 核心确认脚本，已在 Ant MaaS 的 DeepSeek Flash 1214 端点完成五个条件的运行（`docs-4v4/results-v2/real/`）。该端点标称 30 RPM，但实测约 15 次/分钟即触发 `rpm_limit_exceeded`，因此配置采用均匀到达 0.15 req/s（9 RPM，jitter 0.15）；长请求占比 0.75，实测 1110~1174 completion tokens、服务时间 8~12 s；稳态 C=3（实测 ρ≈0.41）、过载 C=1（实测 ρ≈1.20），每条件 40 个请求、条件间冷却 65 s；五个条件实测 429 率 0、成功率 1.0。无密钥时脚本会明确退出且不发起网络调用。
 
@@ -1511,7 +1511,7 @@ shortest 单策略（8 格）口径 A → B：3→0、8→8、8→8、6→4、0�
 
 **动机与预注册。** 5.28 局限 (1) 与 5.29 适用范围 (2) 写的是同一个未决问题：E3f 与 E3 归档的差异同时包含"归档偏高"与"本轮偏低"，无法区分。E3h（`PREREG_v2.md` §E3h，判据写于运行之前）用**逐字节未改**的 `experiments_aging_arrival.py` 再跑一次独立会话 S2，只改 `--out` / `--tmp` 两个路径，把三种读法分开：(a) 归档侧机器状态异常；(b) 会话间噪声；(c) 自 `29fcbc8` 以来的代码漂移。本轮只运行一次，运行期间刻意不执行任何 CPU 密集操作；**没有重跑，也没有因为结果不利而补跑**。
 
-**两扇门（都通过）。** **G-0**：S2 行数 96、`anomalies` 0、`delivered == requests` 全部成立、`e3_response_mean` 列与 S1 不一致 0 处。**G-1**（由仓库外的只读 git 核对后人工传入，脚本不调用 git）：`git diff --name-status --diff-filter=MD 29fcbc8..HEAD` 只返回 `README.md`、`AUDIT_v2.md`、`PREREG_v2.md` 与 `docs-4v4/最终报告.{md,tex,pdf}`，**没有任何 `.py` / `.yaml` 被修改或删除**，因此 (c) 被排除。
+**两扇门（都通过）。** **G-0**：S2 行数 96、`anomalies` 0、`delivered == requests` 全部成立、`e3_response_mean` 列与 S1 不一致 0 处。**G-1**（由仓库外的只读 git 核对后人工传入，脚本不调用 git）：`git diff --name-status --diff-filter=MD 29fcbc8..HEAD` 只返回 `README.md`、`AUDIT_v2.md`、`PREREG_v2.md` 与 `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.{md,tex,pdf}`，**没有任何 `.py` / `.yaml` 被修改或删除**，因此 (c) 被排除。
 
 **结果。** `d(S2,S1)` 以 S1 为分母，`d(S2,E3)` 以 E3 归档为分母；`d(S1,E3)` 即 5.28 的 `rel_dev_vs_e3`。
 
@@ -1986,9 +1986,9 @@ PYTHONUTF8=1 python -m benchmark.diagnostics_e3n_model_vs_reference_sensitivity 
 # E3o：报告未配对比值的剔除敏感性（预注册、只读、非盲设计）：
 PYTHONUTF8=1 python -m benchmark.diagnostics_e3o_report_ratio_sensitivity 2>&1 | tee docs-4v4/results-v2/diagnostics_e3o_report_ratio_sensitivity_run.log
 # 报告文档再生成（Markdown -> LaTeX 源码；随附 PDF 由离线 Markdown->PDF 转换器生成，不是 XeLaTeX 产物）：
-PYTHONUTF8=1 python -m benchmark.report_latex docs-4v4/最终报告.md docs-4v4/最终报告.tex
+PYTHONUTF8=1 python -m benchmark.report_latex docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md docs-4v4/面向混合负载的AIOS请求调度优化（长版）.tex
 # 把 5 张图按图题所在页插入 office-pdf 生成的正文 PDF（convert_to_pdf 会丢弃 Markdown 图片）：
-PYTHONUTF8=1 python -m benchmark.report_pdf_figures --pdf <正文PDF> --out docs-4v4/最终报告.pdf
+PYTHONUTF8=1 python -m benchmark.report_pdf_figures --pdf <正文PDF> --out docs-4v4/面向混合负载的AIOS请求调度优化（长版）.pdf
 ```
 
 ### B. 结果与图表清单
@@ -2052,10 +2052,10 @@ PYTHONUTF8=1 python -m benchmark.report_pdf_figures --pdf <正文PDF> --out docs
 - `docs-4v4/results-v2/aging-arrival-fidelity-thresholds/`：E3m 的只读诊断（`arrival_fidelity_thresholds.json` / `.md`：三个门槛族的完整网格、120 次留一运行、被剔除运行在种子内的相对位置）；
 - `docs-4v4/results-v2/aging-model-vs-reference-sensitivity/`：E3n 的只读诊断（`model_vs_reference_sensitivity.json` / `.md`：未配对 Spearman 与配对比值的剔除前后对比、H-N1 / H-N2）；**首次运行的实现缺陷日志保留为 `docs-4v4/results-v2/diagnostics_e3n_model_vs_reference_sensitivity_run_v1_buggy.log`**（`*.log` 不入库，随快照归档）；
 - `docs-4v4/results-v2/aging-report-ratio-sensitivity/`：E3o 的只读诊断（`report_ratio_sensitivity.json` / `.md`：12 个条件的未配对 `N0/参照` 比值剔除前后、其余 11 个条件的范围、H-O1）；
-- `docs-4v4/最终报告.tex` / `docs-4v4/最终报告.pdf`：由 `最终报告.md` 生成的 LaTeX 源码与 PDF（**PDF 不是 XeLaTeX 编译产物**，见第二章 `report_latex.py` 条目；PDF = office-pdf 生成的 128 页正文 + `benchmark/report_pdf_figures.py` 按图题所在页插入的 5 个整页图版页，共 133 页）；
+- `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.tex` / `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.pdf`：由 `面向混合负载的AIOS请求调度优化（长版）.md` 生成的 LaTeX 源码与 PDF（**PDF 不是 XeLaTeX 编译产物**，见第二章 `report_latex.py` 条目；PDF = office-pdf 生成的 128 页正文 + `benchmark/report_pdf_figures.py` 按图题所在页插入的 5 个整页图版页，共 133 页）；
 - `docs-4v4/results-v2/AUDIT_v2.md`：审计记录（口径问题、证据强度、E1/E5/E6 结论与对报告的修订）；
 - `docs-4v4/真实API补充实验.md`：早期真实 API（GLM-5.3-Flash）补充实验详细记录（第十节说明它与 v2/v3/v7 的关系与不可混用之处）；
-- `docs-4v4/最终报告.md`：本报告。
+- `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md`：本报告。
 
 ### C. 结论变更总表：加强、削弱与重新界定
 

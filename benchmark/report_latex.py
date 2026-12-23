@@ -7,7 +7,7 @@
 - 仅依赖 TeX Live / TinyTeX 常见宏包。
 
 用法：
-    python -m benchmark.report_latex docs-4v4/最终报告.md docs-4v4/最终报告.tex
+    python -m benchmark.report_latex docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md docs-4v4/面向混合负载的AIOS请求调度优化（长版）.tex
 """
 
 import argparse

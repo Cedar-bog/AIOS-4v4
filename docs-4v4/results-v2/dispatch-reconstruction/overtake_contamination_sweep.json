@@ -3,7 +3,7 @@
     {
       "archive": "docs-4v4/results-v2/aging-replay/summary.{json,md}",
       "cited_in": [
-        "docs-4v4/最终报告.md",
+        "docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md",
         "docs-4v4/results-v2/AUDIT_v2.md"
       ],
       "detail": "24 / 73 个 fifo 运行违反，全部落在变体 R3, R3b, R3c-post",
@@ -14,7 +14,7 @@
     {
       "archive": "docs-4v4/results-v2/aging-replay/identity.md",
       "cited_in": [
-        "docs-4v4/最终报告.md",
+        "docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md",
         "docs-4v4/results-v2/AUDIT_v2.md"
       ],
       "detail": "比较列 `NUMERIC_COLUMNS` 共 23 列，含三个已作废列",
@@ -28,7 +28,7 @@
     {
       "archive": "docs-4v4/results-v2/aging-repeat/summary.{json,md}",
       "cited_in": [
-        "docs-4v4/最终报告.md",
+        "docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md",
         "docs-4v4/results-v2/AUDIT_v2.md"
       ],
       "detail": "剔除三列后为 6 / 21（见本诊断第二节）",
@@ -550,7 +550,7 @@
     },
     {
       "marker_ok": true,
-      "path": "docs-4v4/最终报告.md",
+      "path": "docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md",
       "producer": "—",
       "recompute": "不适用",
       "source": "文本引用（报告 / 预注册 / 审计记录）"

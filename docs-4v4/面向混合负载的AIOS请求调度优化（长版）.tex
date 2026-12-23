@@ -2795,9 +2795,9 @@ PYTHONUTF8=1 python -m benchmark.diagnostics_e3n_model_vs_reference_sensitivity 
 # E3o：报告未配对比值的剔除敏感性（预注册、只读、非盲设计）：
 PYTHONUTF8=1 python -m benchmark.diagnostics_e3o_report_ratio_sensitivity 2>&1 | tee docs-4v4/results-v2/diagnostics_e3o_report_ratio_sensitivity_run.log
 # 报告文档再生成（Markdown -> LaTeX 源码；随附 PDF 由离线 Markdown->PDF 转换器生成，不是 XeLaTeX 产物）：
-PYTHONUTF8=1 python -m benchmark.report_latex docs-4v4/最终报告.md docs-4v4/最终报告.tex
+PYTHONUTF8=1 python -m benchmark.report_latex docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md docs-4v4/面向混合负载的AIOS请求调度优化（长版）.tex
 # 把 5 张图按图题所在页插入 office-pdf 生成的正文 PDF（convert_to_pdf 会丢弃 Markdown 图片）：
-PYTHONUTF8=1 python -m benchmark.report_pdf_figures --pdf <正文PDF> --out docs-4v4/最终报告.pdf
+PYTHONUTF8=1 python -m benchmark.report_pdf_figures --pdf <正文PDF> --out docs-4v4/面向混合负载的AIOS请求调度优化（长版）.pdf
 \end{codeblock}
 
 \phantomsection

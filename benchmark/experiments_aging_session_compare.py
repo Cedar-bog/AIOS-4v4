@@ -30,7 +30,7 @@ THRESH_H_H3_ARCHIVE = 0.20
 G1_EVIDENCE = (
     "`git diff --name-status --diff-filter=MD 29fcbc8..HEAD` 的结果只有 "
     "`README.md`、`docs-4v4/results-v2/AUDIT_v2.md`、`docs-4v4/results-v2/PREREG_v2.md`、"
-    "`docs-4v4/最终报告.{md,tex,pdf}`；**没有任何 .py / .yaml 被修改或删除**。"
+    "`docs-4v4/面向混合负载的AIOS请求调度优化（长版）.{md,tex,pdf}`；**没有任何 .py / .yaml 被修改或删除**。"
     "E3f/E3h 脚本从 `experiments_aging.py`（未修改）导入 `CALIBRATION_SEED_OFFSET`、"
     "`CONDITIONS`、`CONFIG_DIR`，并使用未修改的 `runner` / `metrics` / `predictors` / `scenario`。"
 )

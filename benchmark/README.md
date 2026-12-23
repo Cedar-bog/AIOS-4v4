@@ -88,18 +88,18 @@ python -m benchmark.experiments_v2 --experiments mech,policies,sensitivity,multi
 python -m benchmark.aggregate_v2
 python -m benchmark.plot_v2
 python -m benchmark.report_tables_v2
-python -m benchmark.report_latex docs-4v4/最终报告.md docs-4v4/最终报告.tex
-python -m benchmark.report_docx docs-4v4/最终报告.md docs-4v4/最终报告.docx
+python -m benchmark.report_latex docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md docs-4v4/面向混合负载的AIOS请求调度优化（长版）.tex
+python -m benchmark.report_docx docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md docs-4v4/最终报告.docx
 ```
 
 `plot_v2` 与 `report_docx` 需要系统 Python 的 matplotlib / python-docx（`.venv` 中未安装）。
 `report_latex` 生成可由 XeLaTeX 编译的 `ctexart` 源码，编译前需安装 TeX Live / TinyTeX（含 `ctex`、`xeCJK`、`fancyvrb`、`booktabs`、`tabularx` 等宏包）：
 
 ```bash
-cd docs-4v4 && xelatex -interaction=nonstopmode 最终报告.tex && xelatex -interaction=nonstopmode 最终报告.tex
+cd docs-4v4 && xelatex -interaction=nonstopmode 面向混合负载的AIOS请求调度优化（长版）.tex && xelatex -interaction=nonstopmode 面向混合负载的AIOS请求调度优化（长版）.tex
 ```
 
-当前冻结的成果为 `docs-4v4/最终报告.pdf`（23 页，TinyTeX 2026.12、XeLaTeX 三遍编译，0 Overfull、0 Missing character）及其源码 `docs-4v4/最终报告.tex`。
+当前冻结的成果为 `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.pdf`（23 页，TinyTeX 2026.12、XeLaTeX 三遍编译，0 Overfull、0 Missing character）及其源码 `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.tex`。
 
 单个条件也可以直接用 `runner` 指定调度器类型与种子：
 

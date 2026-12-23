@@ -18,6 +18,7 @@ from typing import List, Optional, Tuple
 INLINE_RE = re.compile(r"(\*\*.+?\*\*|`[^`]+`|(?<!\*)\*(?!\*)[^*\n]+\*(?!\*))")
 TABLE_SEP_RE = re.compile(r"^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$")
 ORDERED_RE = re.compile(r"^(\d+)\.\s+(.*)$")
+BRACKET_RE = re.compile(r"^\[(\d+)\]\s+(.*)$")
 BULLET_RE = re.compile(r"^[-*+]\s+(.*)$")
 IMAGE_RE = re.compile(r"^!\[(.*?)\]\((.*?)\)\s*$")
 LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
@@ -174,11 +175,11 @@ def render_paragraph(lines: List[str]) -> str:
     return render_inline(" ".join(line.strip() for line in lines))
 
 
-def convert(md_path: Path, out_path: Path) -> None:
+def convert(md_path: Path, out_path: Path, toc: bool = True) -> None:
     lines = md_path.read_text(encoding="utf-8").splitlines()
     base_dir = md_path.parent
     title = ""
-    metadata: List[str] = []
+    front: List[str] = []
     body: List[str] = []
     pending_caption: Optional[str] = None
 
@@ -194,8 +195,22 @@ def convert(md_path: Path, out_path: Path) -> None:
                 title = heading.group(2).strip()
                 i += 1
                 continue
+            if TABLE_SEP_RE.match(stripped) or stripped in ("---", "***", "___"):
+                i += 1
+                continue
+            if stripped.startswith("|") and stripped.endswith("|"):
+                header = parse_table_row(stripped)
+                rows: List[List[str]] = []
+                i += 1
+                if i < len(lines) and TABLE_SEP_RE.match(lines[i].strip()):
+                    i += 1
+                while i < len(lines) and lines[i].strip().startswith("|"):
+                    rows.append(parse_table_row(lines[i]))
+                    i += 1
+                front.extend(render_table(header, rows))
+                continue
             if stripped and not stripped.startswith("##") and not stripped.startswith("<!--"):
-                metadata.append(stripped)
+                front.append(render_inline(stripped) + r" \\[4pt]")
                 i += 1
                 continue
             if stripped.startswith("## ") or stripped.startswith("<!--"):
@@ -349,6 +364,30 @@ def convert(md_path: Path, out_path: Path) -> None:
             body.append("")
             continue
 
+        bracketed = BRACKET_RE.match(stripped)
+        if bracketed:
+            start = int(bracketed.group(1))
+            items = []
+            while i < len(lines):
+                current = lines[i].strip()
+                m = BRACKET_RE.match(current)
+                if m:
+                    items.append([m.group(2)])
+                    i += 1
+                elif current and lines[i].startswith((" ", "\t")):
+                    if items:
+                        items[-1].append(current)
+                    i += 1
+                else:
+                    break
+            body.append(r"{\raggedright")
+            body.append(f"\\begin{{enumerate}}[label={{[\\arabic*]}}, start={start}, leftmargin=3em]")
+            for item in items:
+                body.append(r"\item " + render_paragraph(item))
+            body.append(r"\end{enumerate}}")
+            body.append("")
+            continue
+
         paragraph = [line]
         i += 1
         while i < len(lines):
@@ -359,6 +398,7 @@ def convert(md_path: Path, out_path: Path) -> None:
             if HEADING_RE.match(ns) or ns.startswith("```") or ns.startswith("|") \
                     or ns.startswith("<!--") or ns.startswith(">") \
                     or IMAGE_RE.match(ns) or BULLET_RE.match(ns) or ORDERED_RE.match(ns) \
+                    or BRACKET_RE.match(ns) \
                     or ns in ("---", "***", "___") or TABLE_SEP_RE.match(ns):
                 break
             paragraph.append(nxt)
@@ -366,7 +406,7 @@ def convert(md_path: Path, out_path: Path) -> None:
         body.append(render_paragraph(paragraph))
         body.append("")
 
-    metadata_tex = " \\\\[4pt]\n".join(render_inline(item) for item in metadata)
+    metadata_tex = "\n".join(front)
     title_tex = escape_text(title)
     preamble = rf"""\documentclass[UTF8,fontset=windows,11pt,a4paper]{{ctexart}}
 \usepackage[margin=2.4cm,top=2.3cm,bottom=2.3cm]{{geometry}}
@@ -416,9 +456,7 @@ def convert(md_path: Path, out_path: Path) -> None:
 {{\large {metadata_tex}\par}}
 \vfill
 \end{{titlepage}}
-\tableofcontents
-\clearpage
-"""
+""" + ("\\tableofcontents\n\\clearpage\n" if toc else "")
     footer = "\n\\end{document}\n"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(preamble + "\n".join(body) + footer, encoding="utf-8")
@@ -428,8 +466,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--no-toc", action="store_true", help="不生成目录页")
     args = parser.parse_args()
-    convert(args.input, args.output)
+    convert(args.input, args.output, toc=not args.no_toc)
     print(f"written {args.output}")
     return 0
 

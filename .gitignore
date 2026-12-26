@@ -221,8 +221,3 @@ Cerebrum/*
 
 # mem0
 /.mem0
-# v3 实验临时目录（每轮实验自建，结束后删除）
-/.v3_tmp_runs/
-/.v3_tmp_smoke/
-/.v3_smoke_info/
-/.v3_smoke_real/

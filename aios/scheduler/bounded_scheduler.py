@@ -56,7 +56,6 @@ class BoundedScheduler(FIFOScheduler):
 
     def _enqueue_waiting(self, syscall: Any) -> None:
         with self._cv:
-            syscall._scheduler_enqueue_monotonic = time.monotonic()
             self._waiting.append(syscall)
             self._cv.notify_all()
 

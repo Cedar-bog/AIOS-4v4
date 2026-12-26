@@ -11,67 +11,6 @@
 
 AIOS is the AI Agent Operating System, which embeds large language model (LLM) into the operating system and facilitates the development and deployment of LLM-based AI Agents. AIOS is designed to address problems (e.g., scheduling, context switch, memory management, storage management, tool management, Agent SDK management, etc.) during the development and deployment of LLM-based agents, towards a better AIOS-Agent ecosystem for agent developers and agent users. AIOS includes the AIOS Kernel (this [AIOS](https://github.com/agiresearch/AIOS) repository) and the AIOS SDK (the [Cerebrum](https://github.com/agiresearch/Cerebrum) repository). AIOS supports both Web UI and Terminal UI.
 
-## 📄 本仓库的课程项目：AIOS 调度优化（2026 秋季《操作系统》）
-
-本仓库在 AIOS 内核的 LLM 请求路径上实现并评估了一组调度与耗时预测改进（及时返回、有界持续补位、HRRN / 最短优先 / 老化 / 比例阈值等选择策略、滑动与标定预测器），配套合成负载、公开 Azure trace 重放与真实 API 三类实验，全部实验脚本在 `benchmark/`。
-
-| 文档 | 内容 |
-| --- | --- |
-| `docs-4v4/面向混合负载的AIOS请求调度优化（长版）.md` | 最终报告正文；`面向混合负载的AIOS请求调度优化（长版）.tex` 是由 `benchmark/report_latex.py` 生成的 XeLaTeX 源码；随附的 `面向混合负载的AIOS请求调度优化（长版）.pdf` 由离线 Markdown→PDF 转换器（office-pdf）生成正文（当前环境未安装 TeX 发行版），**不是** XeLaTeX 编译产物；该转换器会丢弃 Markdown 图片，因此 5 张图由 `benchmark/report_pdf_figures.py` 生成整页图版页并按图题所在页插入（PDF 共 133 页） |
-| 报告 附录 A | 全部实验的复现命令 |
-| 报告 附录 B | 结果与图表清单 |
-| 报告 附录 C | 结论变更总表（加强 / 削弱 / 重新界定）与未通过、null、不判定假设清单 |
-| `docs-4v4/真实API补充实验.md` | 真实 API 补充实验记录（含历史 GLM 数据不可与 DeepSeek 数据混用的说明） |
-| `docs-4v4/results-v2/AUDIT_v2.md` | 审计记录：核验、失败尝试、敏感性分析与负面结果 |
-| `docs-4v4/results-v2/PREREG_v2.md` | 预注册：每个实验的假设、判定标准与运行时机 |
-| `docs-4v4/results-v2/dispatch-reconstruction/` | 补充诊断 F：重建派发时刻口径（口径 R）与真实事件时间戳（口径 T）的逐运行对比 |
-| `docs-4v4/results-v2/aging-replay-noise/` | E3d：在 E3c 的确定性模型里注入 E3b-3 实测的服务时间与估计器输入偏差（576 次重放）；另有补充诊断 L 的只读产物 `posthoc_granularity_uncertainty.*` 与第一次运行的审计留档 `attempt1_superseded/`；运行日志 `aging_replay_noise_run.log` / `diagnostics_e3d_posthoc_run.log` 由 `AUDIT_v2.md` §Y12 的复现核验补录 |
-| `docs-4v4/results-v2/aging-arrival/` | E3f：实盘到达保真与槽位空闲实测（96 次墙钟运行、17280 条逐请求记录；mock 后端，不调用真实 API）；运行日志 `aging_arrival_run.log` |
-| `docs-4v4/results-v2/aging-arrival-posthoc/` | E3f-post：归档执行顺序、槽位利用率与重锚（事后探索、只读） |
-| `docs-4v4/results-v2/fidelity-compare/` | E3f-post2：E3b-3 与 E3f 的保真通道对比（事后探索、只读） |
-| `docs-4v4/results-v2/aging-replay-noise-e3f/` | E3g：用 E3f 的保真数据重新标定噪声并重放（576 次确定性重放）；`raw_runs.csv` 的 md5 在三次独立进程重跑之间恒为 `431c73299ec417614b8dd1940b50f396` |
-
-> **已作废 / 需更正的指标列。** `results-v2/aging/`（E3）、`results-v2/aging-repeat/`（E3b）与
-> `results-v2/aging-replay/`（E3c）归档中的
-> `overtake_pairs` / `overtaken_requests` / `max_overtaken` 三列由有缺陷的派发时刻重建产生，已整体作废；
-> `real-replay*/replay_fidelity.csv` 的 `measured_overtake_pairs` 只有 `real/steady_mechanism/batched`
-> 一行需要更正（归档 3 → 口径 T 下 0）。其余指标与保真度结论不受影响，详见报告 5.22 / 5.23。
-> 引用过这三列的聚合已按剔除后口径重算（补充诊断 A / G / H）：`aging-repeat/identity_noise_no_overtake.*`、
-> `aging-repeat/rejudge_no_overtake.*` 与 `aging/identity_diff_no_overtake.*`；原归档保留未改，
-> 计数与判定一律以剔除后为准（判定类别均未变化），详见报告 5.24 与 `AUDIT_v2.md` §Y8。
-> 全归档含这三列的 70 个文件已按产生脚本逐个清点（补充诊断 I）：
-> `dispatch-reconstruction/overtake_contamination_sweep.*`，详见报告 5.25 与 `AUDIT_v2.md` §Y9。
-> E3c 的保真自检 ①（`fifo` 的 `overtake_pairs == 0`，原记录 24 处违反）用的正是这三列，
-> 按口径 T 确定性重放复核为 0 / 73（补充诊断 J）：`aging-replay/overtake_fidelity_check.*`；
-> 排除 / 包含三个时间戳量化变体的敏感性复核（补充诊断 K）：`aging-replay/variant_sensitivity.*`。
-> 因此 **R3 / R3b 恢复为预注册变体**（R3c-post 仍为事后变体，只作探索性证据），详见报告 5.26
-> 与 `AUDIT_v2.md` §Y10。
-
-> **E3d 的判据通过，但读法必须收缩。** `results-v2/aging-replay-noise/`（E3d，预注册）把 E3b-3
-> 实测的服务时间与估计器输入偏差注入 E3c 的确定性模型，四条验证性假设 H-N1~H-N4 全部通过；
-> 但 `summary.md` 第六节「E3c 系统性低于实盘源于缺失服务时间噪声」这一处置句**不得单独引用**——
-> 补充诊断 L（`posthoc_granularity_uncertainty.*`，事后、只读、未预注册）显示：分场景方向相反
-> （overload 改善、long_heavy 恶化），按种子配对后 long_heavy 的 Δ|比值−1| 区间不含 0 且方向为
-> N1 更差，24 个 (场景, 条件) 单元里 N0 与 N1 的条件均值全部落在 E3 均值的 95% 区间内。
-> 详见报告 5.27 与 `AUDIT_v2.md` §Y11。
-
-> **参照系的影响大于被检验的效应；E3 归档的 overload seed0 批次不可复现。**
-> `results-v2/aging-arrival/`（E3f，预注册）把 E3 的 96 个单元整轮重跑：到达保真 H-A1 边际成立
-> （|偏差| 中位 4.941 ms ≤ 5.0、漂移 −0.806 ms / 100 请求）、**槽位空闲 H-A2 不成立**
-> （`idle_ratio` 中位 0.0032、最大 0.0142）、与 E3 归档的可复现性 H-A3 **只在中位口径下成立**
-> （96 单元中位 1.6%，但 overload p95 44.9%、最大 65.7%）。事后探索（`aging-arrival-posthoc/`、
-> `fidelity-compare/`）显示：偏差集中在归档内 seed0 的 12 个单元（带符号中位 −0.4053，其余四个种子
-> 在 ±2% 内），且 E3d 的噪声标定（E3b-3）尾部明显重于本轮会话（匹配子集 `service_error_ms`
-> p95 55.3 ms 对 11.3 ms、最大 616.1 对 17.7 ms）。只把参照系从 E3 归档换成本轮实盘，
-> overload 上零噪声 `N0` 的平均 |比值−1| 就从 0.2094 掉到 0.0277（18.2 pp），
-> 而 E3d 报告的注入效应是 8.7 pp。
-> `results-v2/aging-replay-noise-e3f/`（E3g，预注册）用 E3f 重新标定后，注入噪声在
-> **两个场景、两个参照系上**都改善（本轮参照 overload 0.0277 → 0.0177、long_heavy 0.0333 → 0.0166），
-> 但**标定与参照同源、部分循环**，不得读作「模型更接近真实系统」。
-> 详见报告 5.28–5.31 与 `AUDIT_v2.md` §Y13–§Y16。
-
-真实 API 实验从环境变量 `DEEPSEEK_API_KEY`（或仓库根目录的 `.env`）读取密钥；`.env` 已被 `.gitignore` 排除，仓库中不含任何凭据。
-
 ## 🏠 Architecture of AIOS
 ### Overview
 <p align="center">

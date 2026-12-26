@@ -1,0 +1,468 @@
+\documentclass[UTF8,fontset=windows,11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black,
+  pdftitle={面向混合负载的 AIOS 请求调度优化},pdfauthor={顶尖 4v4}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+\linespread{1.22}
+\setlength{\emergencystretch}{3em}
+\sloppy
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{fontsize=\small,frame=single,framesep=4pt,rulecolor=\color{gray!50}}
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\Large\bfseries\color{blue!35!black}}{}{0em}{}[\vspace{-0.4em}\rule{\linewidth}{0.5pt}]
+\titleformat{\subsection}{\large\bfseries\color{blue!35!black}}{}{0em}{}[\vspace{-0.4em}]
+\titleformat{\subsubsection}{\normalsize\bfseries\color{black}}{}{0em}{}[\vspace{-0.4em}]
+\titlespacing*{\section}{0pt}{1.2em}{0.7em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.5em}
+\titlespacing*{\subsubsection}{0pt}{0.7em}{0.4em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 面向混合负载的 AIOS 请求调度优化}
+\fancyhead[R]{\small 顶尖 4v4}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setlist[itemize]{leftmargin=2.2em,itemsep=0.15em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.15em,topsep=0.25em}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{3.2cm}
+{\Huge\bfseries\color{blue!35!black} 面向混合负载的 AIOS 请求调度优化\par}
+\vspace{1.3cm}
+{\large \textbf{课程}：操作系统设计与实现 \\[4pt]
+\textbf{小组}：顶尖 4v4 \\[4pt]
+\textbf{小组成员与分工} \\[4pt]
+\begin{table}[H]\centering
+\small
+\begin{tabularx}{\linewidth}{c>{\raggedright\arraybackslash}X}
+\toprule
+成员 & 分工 \\
+\midrule
+郑悫 & 方案设计 · 调度机制实现 · 正确性测试 · 代码集成 \\
+李竞宇 & 资料检索 · 真实 API 实验 · 配对重放验证 · 公开 trace 重放 \\
+陈一沛 & 选题调研 · 需求分析 · 测量体系设计 · 实验设计与分析 · 报告撰写 \\
+冯子航 & 文献调研 · 实验运行与结果汇总 · 图表制作 · 复现文档 · 汇报答辩 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\textbf{日期}：2026 年 12 月 23 日 \\[4pt]\par}
+\vfill
+\end{titlepage}
+\phantomsection
+\section*{摘要}
+\addcontentsline{toc}{section}{摘要}
+
+多个 Agent 并发调用大模型时，请求的服务时长与到达时刻都不一致。AIOS 原始实现按批次收集请求、按模型组并发执行，并在整组完成后统一通知调用方，由此产生三类额外等待：同组内已完成请求等待最慢请求的交付延迟、新请求等待当前批次结束的批次等待，以及有排队时执行顺序带来的策略性等待。
+
+本文在 AIOS 调度路径上实现并系统评估三项改动：\textbf{单请求及时返回}、\textbf{有界并发持续补位}、\textbf{基于耗时估计的队列选择策略}。评价体系为连续长尾合成负载与公开 Azure LLM 推理 trace 重放，指标统一为响应时间均值与分位数、排队时间、有效吞吐、公平性（Jain）与长请求尾部等待，并辅以真实 API 端到端实验与同一服务时间实现内的配对重放。
+
+主要结果有三组。\textbf{机制}：及时返回只改变结果交付时刻，稳态与过载响应均值分别降低 42.1\% 与 41.7\%，吞吐不变；有界并发持续补位相对同样并发上限的固定分批，稳态响应均值由 4746.8 ms 降至 312.0 ms、过载由 5949.2 ms 降至 1143.7 ms，并把并发严格约束在上限之内。\textbf{策略}：18 组合成策略对比中没有一组满足预设的严格胜出标准；最短优先与 HRRN 在过载下分别降低平均响应 10.9\% 与 7.5\%，但都抬高 P95 与长请求尾部并降低公平性。\textbf{边界}：在真实 API 上，采用冻结标定系数、同一实现内配对时 \texttt{hrrn\_\allowbreak{}calibrated} 在 8/8 份服务实现上严格胜出（均值 $-$14.9\%）；但只把 \texttt{max\_\allowbreak{}tokens} 档位抹成常数后，同一策略的配对均值比回到 0.9996\textasciitilde{}1.0046（0/6），而可达上界几乎不变。信息质量实验进一步表明，决定策略收益的是预测值与实测服务时间的\textbf{秩相关}（与响应比的 |$\rho$| 为 0.89\textasciitilde{}1.00），而不是平均绝对误差（0.46\textasciitilde{}0.71）。
+
+结论是：两项机制改动风险低、收益稳健，建议默认开启；耗时感知策略没有无条件胜者，其收益以"准入时可见特征能否区分长短"为必要条件，应作为按队列长度与估计可靠性有条件启用的可选项。
+
+\textbf{关键词}：LLM Agent 操作系统；请求调度；有界并发；耗时感知调度；配对重放
+
+\phantomsection
+\section*{1 引言}
+\addcontentsline{toc}{section}{1 引言}
+
+\phantomsection
+\subsection*{1.1 问题与三个等待来源}
+\addcontentsline{toc}{subsection}{1.1 问题与三个等待来源}
+
+AIOS[1] 通过 syscall 抽象 Agent 对 LLM 的调用，一次请求依次经过：\texttt{SyscallExecutor.\allowbreak{}execute\_\allowbreak{}llm\_\allowbreak{}syscall} $\rightarrow$ 全局 LLM 请求队列 $\rightarrow$ 调度器收集与选择 $\rightarrow$ \texttt{LLMAdapter.\allowbreak{}execute\_\allowbreak{}llm\_\allowbreak{}syscalls} $\rightarrow$ 模型组路由 $\rightarrow$ 线程池执行 $\rightarrow$ \texttt{\_\allowbreak{}notify\_\allowbreak{}syscall} 写回结果并唤醒调用方。
+
+沿这条路径，原始实现存在三个等待来源：
+
+\begin{enumerate}[label=\arabic*., start=1]
+\item \textbf{组屏障导致的交付延迟}：同一模型组内所有请求结束后才逐个通知调用方，短请求完成后再陪跑长请求；
+\item \textbf{批次边界导致的批次等待}：调度器按批次收集请求，整批结束后才收集下一批，容量充足时新请求仍要等当前批次；
+\item \textbf{排队选择导致的策略性等待}：有并发上限或容量不足时，先到先服务会让短请求排在一批长请求之后。
+\end{enumerate}
+
+前两类是机制缺陷，与策略无关；第三类是调度策略本身的取舍。本文把三者拆开，逐项实现并量化。
+
+\phantomsection
+\subsection*{1.2 本文工作}
+\addcontentsline{toc}{subsection}{1.2 本文工作}
+
+本文的贡献有三条：
+
+\begin{itemize}
+\item \textbf{机制}：把结果发布与整组完成解耦（及时返回），用等待列表与在途集合替换批次调度（有界并发持续补位），使并发严格受控且空闲槽位立即补位；
+\item \textbf{策略}：实现基于耗时估计的选择策略族（最短优先、HRRN、老化、简化 MLFQ）与一个仅供上界分析的 oracle 策略，并给出"何时值得启用"的判定条件；
+\item \textbf{测量}：建立可复现的评测体系（连续长尾合成负载、公开 trace 重放、真实 API 端到端运行），提出把策略效应与服务时间实现噪声分离的\textbf{同一实现内配对重放}，并对测量本身做了效度审计。
+\end{itemize}
+
+\phantomsection
+\subsection*{1.3 结论概览}
+\addcontentsline{toc}{subsection}{1.3 结论概览}
+
+两项机制改动在合成负载、多步任务、公开 trace 与真实 API 上一致地带来大幅延迟改善。耗时感知策略的收益则高度有条件：合成负载上没有任何策略干净胜出；真实 API 上收益真实存在且跨总体可复现，但完全依赖请求元数据提供的长度信息。本文因此主张"先修机制，再按信息可得性有条件地启用策略"。
+
+\phantomsection
+\section*{2 相关工作}
+\addcontentsline{toc}{section}{2 相关工作}
+
+经典调度策略中，FIFO 按到达顺序服务，尾部公平性好但平均响应易受长任务拖累；最短优先（SJF/SPT）降低平均响应时间，但可能使长任务饥饿；HRRN 以响应比 \texttt{1 + 等待时间 /\allowbreak{} 预计服务时间} 在短任务与已等待任务之间折中；多级反馈队列（MLFQ）与老化通过等待时间提升优先级防止饥饿[2][3]。这些策略的共同前提是"调度器知道每个任务大概要跑多久"，而 LLM 请求的服务时长由输出长度决定，准入时只能看到提示长度与声明的输出上限，因此预测质量成为收益上限。AIOS 本身及其社区改进主要关注优先级、等待提升与公平性统计；本文的不同之处在于把"及时交付、持续补位、耗时感知选择"三项改动拆开逐项消融，并把"策略收益依赖多少准入信息"作为可测量的量（秩相关、oracle 差距的份额），而不是把估计器质量当作一个标量。公开数据方面，本文使用 Azure 公开的 LLM 推理 trace[5]（由 Splitwise 工作发布[4]）的 \texttt{AzureLLMInferenceTrace\_\allowbreak{}Code} 与 \texttt{AzureLLMInferenceTrace\_\allowbreak{}Conv} 两份请求日志（CC BY 4.0），提供真实的请求长度联合分布。
+
+\phantomsection
+\section*{3 设计}
+\addcontentsline{toc}{section}{3 设计}
+
+\phantomsection
+\subsection*{3.1 单请求及时返回}
+\addcontentsline{toc}{subsection}{3.1 单请求及时返回}
+
+原始实现在一个模型组全部结束后才统一写回结果。改动把"结果发布"与"整组完成"解耦：每个请求的线程一结束就调用 \texttt{LLMAdapter.\allowbreak{}\_\allowbreak{}notify\_\allowbreak{}syscall} 写回结果、状态与时间戳并唤醒调用方；用 \texttt{\_\allowbreak{}result\_\allowbreak{}notified} 标记保证成功、异常、超时三条路径上每个请求恰好通知一次；组线程仍等待全部请求结束以复用原有调度结构，但调用方不再陪跑。
+
+\phantomsection
+\subsection*{3.2 有界并发持续补位}
+\addcontentsline{toc}{subsection}{3.2 有界并发持续补位}
+
+\texttt{aios/\allowbreak{}scheduler/\allowbreak{}bounded\_\allowbreak{}scheduler.\allowbreak{}py} 用等待列表与在途集合替换批次调度：
+
+\begin{itemize}
+\item 同时在跑的后端调用数不超过并发上限 \texttt{C}；
+\item 任一请求结束或异常返回，立即补入下一个等待请求；有空位时新到请求直接进入执行；
+\item 超时路径先通知调用方 408，但底层调用继续跟踪，实际结束才释放名额，避免后台调用导致并发越限；
+\item 关闭时停止接收新请求，排空排队与在途请求并唤醒调用方；
+\item 每个请求入队时记录单调时钟时刻，使等待类策略不受墙钟跳变影响。
+\end{itemize}
+
+\phantomsection
+\subsection*{3.3 耗时估计与选择策略}
+\addcontentsline{toc}{subsection}{3.3 耗时估计与选择策略}
+
+\texttt{aios/\allowbreak{}scheduler/\allowbreak{}duration.\allowbreak{}py} 中的 \texttt{DurationPredictor} 只依据请求本身估计服务时长，不读取场景的真实服务时间：特征键为 \texttt{(模型名, 输入 token 分桶, 输出上限分桶)}，输入 token 以消息字符数除以 4 粗估，输出上限取不小于 \texttt{max\_\allowbreak{}tokens} 的 2 的幂；分组内使用已完成请求服务时长的滑动均值，冷启动取 500 ms，运行中只由真实完成请求更新。另提供固定值估计器与直接读取真实耗时的 oracle 估计器，用于预测质量与上界分析。
+
+\begin{table}[H]\centering
+\caption*{表 1 选择策略及排序规则}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+策略 & 规则 \\
+\midrule
+\texttt{fifo} & 最早到达优先 \\
+\texttt{shortest} & 预计耗时最短优先 \\
+\texttt{hrrn} & 响应比 \texttt{1 + 等待时长 /\allowbreak{} 预计耗时} 最大优先 \\
+\texttt{aging\_\allowbreak{}shortest} & 等待达到阈值（默认 5 s）的最老请求优先，否则最短优先 \\
+\texttt{mlfq} & 简化多级反馈队列：按等待时长每 1.25 s 升一级，高级优先；同级按预计耗时，最高级按到达顺序 \\
+\texttt{oracle\_\allowbreak{}shortest} & 以真实服务时长为预测值的最短优先，仅作理论上界对照 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\phantomsection
+\subsection*{3.4 实现范围}
+\addcontentsline{toc}{subsection}{3.4 实现范围}
+
+功能代码集中在调度与通知路径（\texttt{bounded\_\allowbreak{}scheduler.\allowbreak{}py}、\texttt{duration.\allowbreak{}py}、\texttt{policies.\allowbreak{}py}、\texttt{fifo\_\allowbreak{}scheduler.\allowbreak{}py} 与适配器通知逻辑），约 750 行；其余为评测与报告工具（场景生成、运行器、指标聚合、trace 重放、真实 API 适配器、绘图）。真实 API 适配器只从环境变量或 \texttt{.\allowbreak{}env} 读取密钥，不打印、不写入日志与归档。
+
+\phantomsection
+\section*{4 实验设置}
+\addcontentsline{toc}{section}{4 实验设置}
+
+\phantomsection
+\subsection*{4.1 负载}
+\addcontentsline{toc}{subsection}{4.1 负载}
+
+\begin{table}[H]\centering
+\caption*{表 2 负载配置}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xc>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+负载 & 规模 & 并发上限 & 利用率 $\rho$ & 说明 \\
+\midrule
+\texttt{v2\_\allowbreak{}continuous\_\allowbreak{}steady} & 180 请求 & 8 & 0.85 & 连续长尾输入/输出 \\
+\texttt{v2\_\allowbreak{}continuous\_\allowbreak{}overload} & 180 请求 & 8 & 1.5 & 同上，过载 \\
+\texttt{v2\_\allowbreak{}continuous\_\allowbreak{}short\_\allowbreak{}heavy} / \texttt{long\_\allowbreak{}heavy} & 180 请求 & 8 & 1.2 & 短请求占多数 / 长请求占多数 \\
+\texttt{v2\_\allowbreak{}continuous\_\allowbreak{}multi\_\allowbreak{}step} & 80 任务、239 请求 & 8 & 0.85 & 每任务 2\textasciitilde{}4 步，步间有间隔 \\
+\texttt{azure\_\allowbreak{}code} / \texttt{azure\_\allowbreak{}conv} & 500 请求 & 4 & 0.65\textasciitilde{}1.5 & 公开 trace 重放 \\
+真实 API（DeepSeek 端点） & 每条件 40\textasciitilde{}80 请求 & 3 或 1 & 0.41 或 1.02\textasciitilde{}1.20 & 到达率 0.15 req/s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+合成负载的服务时间模型为 \texttt{20 + 0.\allowbreak{}02×输入 token + 5.\allowbreak{}0×输出 token} 毫秒并叠加对数正态抖动；输入与输出长度均为截断对数正态分布，输出超出声明上限的样本重采样以避免在截断点堆积；到达过程按目标利用率生成泊松到达，使不同策略共享同一场景。trace 重放把每条请求的 \texttt{(上下文 token, 生成 token)} 映射到同一服务模型并按目标利用率生成到达，因此它验证的是真实请求长度分布下的调度行为，而非真实服务器时延。
+
+\phantomsection
+\subsection*{4.2 指标与预设胜出标准}
+\addcontentsline{toc}{subsection}{4.2 指标与预设胜出标准}
+
+指标统一为：有效吞吐（成功请求/时间跨度）、响应时间均值与 P50/P95/P99、排队时间（入队到真正开始执行）、成功率与 429 率、总完成时间、峰值并发、公平性（slowdown 的 Jain 指数）与长请求尾部排队（P99）。调度内部的瞬态分量（批次等待、调度等待、通知延迟）仅作诊断保留。
+
+预设胜出标准（相对同场景 FIFO，运行前写定）：平均响应 $\leq$ 0.95$\times$、P95 $\leq$ 1.05$\times$、长请求 P99 排队 $\leq$ 1.20$\times$、Jain 不低于参照 0.05。四项同时成立记为严格胜出；仅均值达标记为均值条件性胜出。
+
+\phantomsection
+\subsection*{4.3 测量效度}
+\addcontentsline{toc}{subsection}{4.3 测量效度}
+
+三点必须与结果一起读。
+
+\textbf{打点时钟。} 本机 \texttt{time.\allowbreak{}monotonic()} 按 15.625 ms 节拍前进并只返回整数毫秒。蒙特卡洛评估给出：响应均值的偏差 $\leq$ 0.04 ms；P95 与长请求 P99 排队的单次偏移上界是 $\pm$15.5 ms，约占各自容差的一半；Jain 是唯一被实质影响的指标（单次偏移最大 0.16），因此本文把 Jain 的"不可解释"门槛从 0.03 放宽到 0.10。
+
+\textbf{无上限变体的单次运行不可复现。} 进程隔离复现（60 次运行）测得：无并发上限的对照变体同一格 4 次运行的极差达均值的 48.0\% 与 44.1\%，而有上限的两个变体只有 6.4\% 与 2.5\%。因此凡以无上限变体为分母的百分比都带 $\pm$5\textasciitilde{}18 个百分点的不确定性，只能作量级结论。
+
+\textbf{配对重放。} 真实 API 的单次运行同时包含策略效应与服务时间实现噪声，且条件执行顺序固定、无法区分策略效应与时间漂移，因此所有因果结论都来自\textbf{同一份实测服务时间向量内}的重放比较，现场（未配对）比值只作为"会高估多少"的示例保留。另有一项指标被证伪：早期归档中的越位对数在重建派发顺序时存在定义缺陷，该列及其派生指标全部作废。
+
+\phantomsection
+\section*{5 结果}
+\addcontentsline{toc}{section}{5 结果}
+
+\phantomsection
+\subsection*{5.1 机制：及时返回与有界并发持续补位}
+\addcontentsline{toc}{subsection}{5.1 机制：及时返回与有界并发持续补位}
+
+\begin{table}[H]\centering
+\caption*{表 3 机制消融的绝对指标（10 种子；响应均值为均值 $\pm$ 95\% CI）}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+情形 & 方法 & 响应均值 ms & P95 ms & 长请求 P99 排队 ms & 有效吞吐 req/s & 完成时间 ms \\
+\midrule
+稳态 & \texttt{original} & 2366.7 $\pm$ 448.8 & 3842.3 & 2842.1 & 24.9 & 7271.9 \\
+稳态 & \texttt{notify} & 1370.5 $\pm$ 176.7 & 2667.1 & 2631.2 & 25.0 & 7254.7 \\
+稳态 & \texttt{batched} & 4746.8 $\pm$ 647.1 & 8748.4 & 9190.7 & 11.7 & 15578.1 \\
+稳态 & \texttt{bounded\_\allowbreak{}fifo} & 312.0 $\pm$ 41.4 & 670.2 & 279.7 & 27.2 & 6678.3 \\
+过载 & \texttt{original} & 3161.4 $\pm$ 610.8 & 4479.5 & 2917.1 & 35.0 & 5260.9 \\
+过载 & \texttt{notify} & 1843.4 $\pm$ 230.5 & 3142.1 & 3034.3 & 36.6 & 4992.2 \\
+过载 & \texttt{batched} & 5949.2 $\pm$ 669.4 & 11086.0 & 11684.4 & 11.7 & 15548.3 \\
+过载 & \texttt{bounded\_\allowbreak{}fifo} & 1143.7 $\pm$ 118.7 & 2004.7 & 1840.6 & 30.7 & 5907.7 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures-v2/mechanism_ablation.png}
+\caption*{图 1 机制消融：稳态与过载下的平均响应、P95 响应与有效吞吐}
+\end{figure}
+
+\begin{table}[H]\centering
+\caption*{表 4 机制效应按种子配对（响应均值相对 \texttt{original} 的比值，$\pm$ 为比值的标准误）}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccc}
+\toprule
+对比 & 主实验（n=10） & 进程隔离复现（n=5） \\
+\midrule
+\texttt{notify /\allowbreak{} original} & 0.594 $\pm$ 0.027（$-$40.6\%） & 0.650 $\pm$ 0.055（$-$35.0\%） \\
+\texttt{batched /\allowbreak{} original} & 2.059 $\pm$ 0.103（+105.9\%） & 2.267 $\pm$ 0.078（+126.7\%） \\
+\texttt{bounded\_\allowbreak{}fifo /\allowbreak{} original} & 0.135 $\pm$ 0.006（$-$86.5\%） & 0.149 $\pm$ 0.011（$-$85.1\%） \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\texttt{original} 为原始实现（批次 + 组屏障 + 无并发上限），\texttt{notify} 只加入及时返回，\texttt{batched} 为固定批次上限（与有界方案同为 C=8）加及时通知，\texttt{bounded\_\allowbreak{}fifo} 为有界并发持续补位。
+
+\textbf{及时返回只改交付时刻。} 稳态响应均值由 2366.7 ms 降至 1370.5 ms（$-$42.1\%），过载由 3161.4 ms 降至 1843.4 ms（$-$41.7\%），P95 分别降低 30.6\% 与 29.9\%；而排队均值、有效吞吐与总完成时间的变化置信区间均跨过 0，符合"不改变服务容量"的预期。双时钟实测把这段量了出来：原始实现的"通知 $-$ 后端完成"中位 719.3 ms，及时返回后为 0.135 ms。
+
+\textbf{持续补位相对固定分批是数量级改善。} 同样 C=8 时，固定分批要求整批全部结束才取下一批，长尾请求会拖住整批：稳态响应均值 4746.8 ms 对 312.0 ms（为分批的 6.6\%），有效吞吐 11.7 对 27.2 req/s（+133\%），长请求 P99 排队 9190.7 对 279.7 ms；过载同样成立（5949.2 对 1143.7 ms，$-$80.8\%）。多步任务把批次等待逐步骤放大，持续补位的任务完成均值由分批的 10665.8 ms 降至 1106.9 ms（$-$89.6\%）。
+
+\textbf{相对无上限原版是用吞吐换受控并发。} 过载下有界方案的有效吞吐比无上限原版低 12.3\%、总完成时间长 12.3\%，代价是原版峰值并发达 151.8（相当于同时向模型发起远超 C=8 的请求）。在假后端上这不受罚，但在真实 API 上会直接触发并发配额与限流：早期真实 API 补充实验中，受控并发把 429 率从 17.8\% 降到 0。
+
+\phantomsection
+\subsection*{5.2 选择策略：均值收益与尾部代价的取舍}
+\addcontentsline{toc}{subsection}{5.2 选择策略：均值收益与尾部代价的取舍}
+
+\begin{table}[H]\centering
+\caption*{表 5 选择策略的绝对指标与相对 FIFO 的配对差（C=8，10 种子）}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+情形 & 策略 & 响应均值 ms & 相对 FIFO 的配对差 ms & P95 比 & 长请求 P99 比 & Jain \\
+\midrule
+稳态 & \texttt{fifo} & 310.6 $\pm$ 40.2 & — & 1.000 & 1.000 & 0.813 \\
+稳态 & \texttt{shortest} & 300.7 $\pm$ 34.1 & $-$9.9 [$-$16.6, $-$3.2] & 1.143 & 3.538 & 0.698 \\
+稳态 & \texttt{hrrn} & 305.2 $\pm$ 34.4 & $-$5.4 [$-$12.3, 1.5] & 1.014 & 1.301 & 0.824 \\
+稳态 & \texttt{aging\_\allowbreak{}shortest} & 316.0 $\pm$ 33.5 & +5.4 [$-$7.2, 18.0] & 1.192 & 3.942 & 0.689 \\
+稳态 & \texttt{mlfq} & 380.5 $\pm$ 157.8 & +69.9 [$-$80.2, 220.0] & 1.482 & 3.619 & 0.669 \\
+稳态 & \texttt{oracle\_\allowbreak{}shortest} & 284.5 $\pm$ 22.4 & $-$26.1 [$-$45.8, $-$6.4] & 1.141 & 2.511 & 0.932 \\
+过载 & \texttt{fifo} & 1141.9 $\pm$ 117.6 & — & 1.000 & 1.000 & 0.581 \\
+过载 & \texttt{shortest} & 1017.9 $\pm$ 95.8 & $-$124.0 [$-$190.0, $-$58.0] & 1.689 & 2.154 & 0.341 \\
+过载 & \texttt{hrrn} & 1056.0 $\pm$ 95.6 & $-$85.9 [$-$118.0, $-$53.7] & 1.179 & 1.564 & 0.535 \\
+过载 & \texttt{aging\_\allowbreak{}shortest} & 1017.6 $\pm$ 97.5 & $-$124.2 [$-$196.4, $-$52.1] & 1.698 & 2.136 & 0.337 \\
+过载 & \texttt{mlfq} & 1170.2 $\pm$ 315.0 & +28.3 [$-$226.0, 282.6] & 1.267 & 1.395 & 0.487 \\
+过载 & \texttt{oracle\_\allowbreak{}shortest} & 622.1 $\pm$ 62.3 & $-$519.7 [$-$595.9, $-$443.5] & 1.441 & 2.188 & 0.662 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures-v2/policy_tradeoff.png}
+\caption*{图 2 策略在稳态与过载下的平均响应与 P95 响应}
+\end{figure}
+
+\textbf{稳态下几乎没有无损收益空间。} 稳态时 FIFO 自身平均排队只有 76.2 ms，绝大多数请求到达即有空槽。\texttt{shortest} 把平均响应降低 9.9 ms（$-$3.2\%），幅度低于 5\% 门槛，同时长请求 P99 排队增加约 3.5 倍、Jain 下降 0.116；\texttt{hrrn} 的均值改善置信区间跨 0。
+
+\textbf{过载下均值收益显著，但全部以尾部与公平性为代价。} \texttt{shortest} 与 \texttt{aging\_\allowbreak{}shortest} 平均响应降低 10.9\%，但 P95 上升约 69\%、长请求 P99 排队上升约 115\%、Jain 从 0.581 降至 0.34；\texttt{hrrn} 的代价最小——平均响应降低 7.5\%，P95 上升 17.9\%，长请求 P99 上升 56.4\%，Jain 降至 0.535。\texttt{oracle\_\allowbreak{}shortest} 把平均响应降低 45.5\%，但 P95 上升 44.1\%、长请求 P99 上升 118.8\%，有效吞吐还下降 7.1\%：即便完美预测，最短优先的结构性尾部代价仍然存在。
+
+\textbf{固定阈值的老化与 MLFQ 没有成为稳定折中。} 默认 5 s 老化阈值在合成负载的排队尺度下极少触发，\texttt{aging\_\allowbreak{}shortest} 退化为 \texttt{shortest}（触发与否取决于该配置实际产生的排队尺度：零噪声确定性重放在模型内实测触发率为 0.202\%，实盘触发率仍不可判定）；简化 MLFQ 在过载下相对 \texttt{shortest} 收敛了 P95、长请求尾部与 Jain，但相对 FIFO 仍无干净胜出，在稳态下还对时序敏感（一种子均值 985.1 ms，其余 246\textasciitilde{}439 ms）。
+
+\textbf{判定。} 18 组非 FIFO 对比中，严格胜出 0 组，均值条件性胜出 9 组，无干净胜出 9 组。组成敏感性实验给出同向结论：短请求占多数时四个策略都能改善均值 $\geq$5\%，长请求占多数时全部不足 5\% 且尾部显著恶化。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures-v2/sensitivity.png}
+\caption*{图 3 短多与长多组成下各策略的平均响应与长请求 P99 排队}
+\end{figure}
+
+\phantomsection
+\subsection*{5.3 公开 trace 重放}
+\addcontentsline{toc}{subsection}{5.3 公开 trace 重放}
+
+在两条公开 trace 的真实请求长度联合分布下（各 500 请求、C=4、10 种子、多个利用率水平），机制结论保持：固定分批的平均响应是持续补位 FIFO 的 3.7\textasciitilde{}54.1 倍。策略侧，\texttt{shortest} 的平均响应比为 0.585\textasciitilde{}0.995、\texttt{hrrn} 为 0.71\textasciitilde{}0.996、\texttt{oracle\_\allowbreak{}shortest} 为 0.277\textasciitilde{}0.952，40 组对比中严格胜出 0 组，与合成负载一致。
+
+需要说明构造限制：该 trace 只记录 token 对、不含真实服务秒数，服务时间由与合成实验一致的模型映射而来；且重放中预测器看到的输出上限固定为 1024，不携带长度信息，因此策略收益小是构造使然，不能读作"真实长度分布下耗时感知策略无效"。把输出上限替换为真实输出长度后，\texttt{shortest} 在 code trace 上的均值比由 0.942\textasciitilde{}0.995 降到 0.652\textasciitilde{}0.968，即档位信息确实携带可被策略利用的信号。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures-v2/trace_code_tradeoff.png}
+\caption*{图 4 code trace：各策略相对 FIFO 的平均响应与 P95 比值}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures-v2/trace_conv_tradeoff.png}
+\caption*{图 5 conv trace：各策略相对 FIFO 的平均响应与 P95 比值}
+\end{figure}
+
+\phantomsection
+\subsection*{5.4 真实 API：现场读数不可引用，配对重放才可解释}
+\addcontentsline{toc}{subsection}{5.4 真实 API：现场读数不可引用，配对重放才可解释}
+
+真实 API 实验在 DeepSeek 端点上完成（到达率 0.15 req/s、长请求占比 0.75、条件间冷却 65 s，五个条件全部 429 率 0、成功率 1.0）。稳态条件下，固定分批的平均响应为 12746.2 ms，有界持续补位为 8144.5 ms，Jain 由 0.398 升到 1.000，再次确认机制结论。
+
+跨总体检验（2 种子 $\times$ 4 条件、8 份服务时间实现，重放使用与训练总体不重叠的冻结标定系数）给出三条结论：
+
+\begin{table}[H]\centering
+\caption*{表 6 真实 API 跨总体检验：现场（未配对）与同一实现内配对重放}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+条件 & 现场均值比 & 现场判定 & 配对均值比（范围） & 配对严格胜出 & 现场降幅 & 配对降幅 \\
+\midrule
+\texttt{hrrn\_\allowbreak{}calibrated} & 0.6891 & 严格胜出 & 0.851（0.833\textasciitilde{}0.865） & 8/8 & $-$31.1\% & $-$14.9\% \\
+\texttt{hrrn\_\allowbreak{}sliding} & 0.9079 & 均值条件性胜出 & 0.879（0.863\textasciitilde{}0.890） & 8/8 & $-$9.2\% & $-$12.1\% \\
+\texttt{shortest\_\allowbreak{}calibrated} & 0.7291 & 均值条件性胜出 & 0.811（0.758\textasciitilde{}0.832） & 0/8 & $-$27.1\% & $-$18.9\% \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures-v2/real_field_vs_paired.png}
+\caption*{图 6 真实 API：现场读数与配对重放的平均响应比}
+\end{figure}
+
+其一，\textbf{策略效应跨总体成立}：\texttt{hrrn\_\allowbreak{}calibrated} 在 8/8 份实现上严格胜出，均值 $-$14.9\%，方向与同总体结果（5/5）一致。其二，\textbf{单次现场读数不可单独引用}：现场比值把效应高估 2.09 倍，来源是"偏慢的 FIFO 实现"去除"最快的被比较实现"；同一场景 4 份实现的重放响应均值极差达 42.1\%，即单次运行里约 6\% 以内的差异不可解释。\texttt{hrrn\_\allowbreak{}sliding} 的现场判定与配对方向相反，记为未决。其三，\textbf{过载串行会放大服务时间波动}：在 $\rho$ > 1、C = 1 的饱和串行队列中，响应均值 $\approx$ ½(服务总量 $-$ 到达跨度) + 服务均值，因此服务总量 5\% 的波动被放大成响应均值 42\% 的波动（实测 8.30 倍，公式预测 8.28 倍）。这不是 API 抖动，而是排队结构本身。
+
+随后的利用率扫描（复用同一批真实服务时间向量、只缩放到达时间轴）把这条边界变成实测：$\rho$ = 0.50 处放大倍数为 1.000 与 1.004（无放大）；$\rho$ $\leq$ 0.70 时 \texttt{hrrn\_\allowbreak{}calibrated} 与 FIFO 逐位相同，说明策略收益完全来自排队机会；放大倍数随 $\rho$ 单峰，深度过载时回落；朴素放大公式只在 $\rho$ 约 1.1 以上才成立。
+
+\phantomsection
+\subsection*{5.5 档位信息是耗时感知策略收益的必要条件}
+\addcontentsline{toc}{subsection}{5.5 档位信息是耗时感知策略收益的必要条件}
+
+在真实端点上做单字段消融：同一批请求、同一份提示、同一到达时刻与类别分配，只把 \texttt{max\_\allowbreak{}tokens} 从 32/128/1600 抹成常数 1600 后重跑。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures-v2/tier_ablation.png}
+\caption*{图 7 档位信息消融：v3 保留档位，v7 抹平档位}
+\end{figure}
+
+结果非常干净：配对口径下 \texttt{hrrn\_\allowbreak{}calibrated} 相对 FIFO 的均值比从 0.833\textasciitilde{}0.865（8/8 严格胜出）回到 0.9996\textasciitilde{}1.0046（0/6）。同时负载异质性（服务时间变异系数 0.54\textasciitilde{}0.65、长短请求比 10.4\textasciitilde{}13.6）与调度机会（\texttt{oracle\_\allowbreak{}shortest} 上界 0.750\textasciitilde{}0.819）几乎不变——可达上界只少 2.1 个百分点，而实际收益从 14.9\% 掉到 0.06\%。因此档位信息是这一族策略收益的\textbf{必要条件}，而不是 HRRN 单独的前提：保留档位时整族策略都有效（0.772\textasciitilde{}0.879），抹平后只有 oracle 有效（0.793），其余全部 $\geq$ 1.0。
+
+损失按策略对预测的信任度单调排列：HRRN +0.001、阈值比值策略 +0.005\textasciitilde{}+0.048、最短优先 +0.069\textasciitilde{}+0.076。也就是说 HRRN 的"安全"来自保守性（等待在分子、判据形状温和），不是来自它更懂预测；纯最短优先则把错误信息直接变成损失（长请求 P99 排队比 1.64\textasciitilde{}4.55）。
+
+\phantomsection
+\subsection*{5.6 什么决定收益：秩相关，而不是平均绝对误差}
+\addcontentsline{toc}{subsection}{5.6 什么决定收益：秩相关，而不是平均绝对误差}
+
+合成负载上的信息质量矩阵（2 场景 $\times$ 2 策略 $\times$ 7 个信息水平，300 次运行）给出本轮最实质的机制修正：\textbf{决定策略收益的是预测值与实测服务时间的秩相关，而不是平均绝对误差}。四个格点里秩相关与平均响应比的 |$\rho$| 为 0.89\textasciitilde{}1.00，而 MAE/服务 只有 0.46\textasciitilde{}0.71。最直接的证据是噪声档 \texttt{noisy}（$\sigma$ = 1.0）：它的 MAE 是全阶梯最差的（为服务均值的 1.05\textasciitilde{}1.18 倍），秩相关却排第 4，在过载 \texttt{shortest} 下的响应比 0.6369 远好于 MAE 贴近信息上限的标定估计器（0.8356）。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures-v2/info_ladder.png}
+\caption*{图 8 信息阶梯：平均响应比随秩相关单调下降}
+\end{figure}
+
+这条机制在真实 API 上同向成立：标定估计器秩相关 0.69、滑动均值 0.59、零信息档 $-$0.11，而唯一 8/8 严格胜出的正是秩相关最高的标定估计器。同一个标定估计器在合成负载上秩相关只有 0.33、收益接近 0，在真实 API 上达到 0.69、收益 $-$14.9\%。
+
+同时得到一个负面结果：\textbf{信息质量的中段最危险}。280 次策略运行中有 7 次劣化超过 5\%，其中 6 次是长请求饿死（长请求 P99 排队比 2.43\textasciitilde{}6.85 倍），这 6 次里 5 次落在滑动均值与标定两档——估计器好到足以区分长短、又差到会排错。按档位统计劣化率为中段 5/80、零信息档 1/40、高信息档 1/160，oracle 的 40 次运行劣化 0 次。
+
+结构检验把这条从相关升级为性质：对 \texttt{shortest}/\texttt{aging\_\allowbreak{}shortest}/\texttt{mlfq} 一族，2106 次严格递增变换的派发轨迹逐位相同，而同一批比较里 MAE/服务 最高达 11005——这一族策略只消费预测值的序，MAE 在结构上与它们无关。
+
+\phantomsection
+\section*{6 讨论、局限与结论}
+\addcontentsline{toc}{section}{6 讨论、局限与结论}
+
+\phantomsection
+\subsection*{6.1 讨论}
+\addcontentsline{toc}{subsection}{6.1 讨论}
+
+\textbf{三项改动的收益来源不同。} 及时返回只改变结果交付时刻，收益集中在响应时间与短请求交付，吞吐与并发基本不变；持续补位改变批次边界与空闲槽位利用，因此相对同样并发上限的固定分批是数量级改善，相对无上限原版则是用约 12\% 的有效吞吐换受控并发与低延迟；选择策略只重新分配等待时间、不增加容量，均值收益必然伴随尾部与公平性代价。
+
+\textbf{FIFO 在尾部与公平性上仍然强。} FIFO 的到达顺序保证任何请求的等待被限制在先到者服务时间之和内，长请求不会持续被新到短请求插队。HRRN 虽让等待增长进入判据，但只有当等待相对预测耗时足够大时才翻盘，在重尾与预测不准时仍会抬高长请求尾部；固定阈值的老化与 MLFQ 则对时间尺度极度敏感，阈值相对实际排队尺度太小就从不触发、太大就退化为 FIFO。
+
+\textbf{收益上限由准入信息量决定，而不是由估计器质量决定。} 估计器缺口可以靠更好的预测器缩小，但合成负载上标定估计器的 MAE 已贴近信息上限，真正缺的是排序能力；信息缺口不可消除，因为 oracle 能看到准入时不可观测的输出长度。即使信息完备，尾部代价依然存在（oracle 均值 $-$45.5\%，长请求 P99 排队 +118.8\%）。估计器一侧有一条可操作的改进：在公开 trace 重放上把输入 token 分桶从 256 调粗到 1024，可达份额由 0.583 升到 0.739，窗口长度几乎无关；但把划分随机打乱后键命中率几乎不变、份额却由正转负，说明命中率不是估计器可用的验收指标。
+
+\phantomsection
+\subsection*{6.2 局限}
+\addcontentsline{toc}{subsection}{6.2 局限}
+
+\begin{enumerate}[label=\arabic*., start=1]
+\item \textbf{合成后端与真实服务的差异}：假后端用可控睡眠模拟服务时间，无法复现网络抖动、服务端排队与限流。真实端点的限流把到达率钉在 0.15 req/s、实测并发峰值只到 2，机制与策略的定量幅度不能从合成直接搬到真实。
+\item \textbf{真实 API 结论的适用边界}：全部真实 API 结论来自过载串行区间（$\rho$ > 1、C = 1），$\rho$ < 1 的稳态区间只有离线缩放的间接证据；条件执行顺序固定，现场比值无法区分策略效应与时间漂移；档位消融只有 6 份服务实现、只抹平了一个字段，极端值不能作点估计。
+\item \textbf{测量分辨率与运行间离散度}：15.625 ms 的打点节拍使 P95 与长请求 P99 的单次偏移上界约占容差的一半，Jain 在 ms 口径下只能作"没有大幅恶化"的粗筛；无上限对照变体的单次运行极差达均值的 48\%，涉及它的百分比只作量级结论。
+\item \textbf{trace 重放假设}：公开 trace 只有 token 对，服务时间由与合成实验一致的模型映射、到达由目标利用率生成，验证的是真实长度分布下的调度行为而非真实服务器时延；策略侧还受固定输出上限的构造限制。
+\item \textbf{样本独立性}：信息质量、秩/标度结构与判据形状三组实验共用同一批冻结的真实服务时间实现，独立到达模式只有约 6\textasciitilde{}7 个，其中计数类结论需要独立确认。
+\item \textbf{未通过与不可判定的预注册假设如实保留}：一批预注册假设未通过或不可判定（常数档等价性、利用率扫描的四项阈值、trace 份额的两项门槛、粗档位标签置换的两项等），均按原样记录、未因结果修改判据或重跑，明细见审计文档的结论变更总表。
+\end{enumerate}
+
+\phantomsection
+\subsection*{6.3 结论与工程建议}
+\addcontentsline{toc}{subsection}{6.3 结论与工程建议}
+
+\begin{enumerate}[label=\arabic*., start=1]
+\item \textbf{单请求及时返回}改动小、风险低，建议默认开启。
+\item \textbf{有界并发持续补位}是收益最大、最稳健的机制改进，建议默认开启，并发上限按供应商配额留余量；相对无上限原版它在过载下牺牲约 12\% 的有效吞吐，这是避免超发与限流的必要代价。
+\item \textbf{选择策略作为可选项}：稳态、队列很短或长请求占多数时 FIFO 最稳妥；只有在准入时可见特征能区分长短、队列持续积压且业务能接受长请求尾部损失时，才考虑 HRRN。预测可靠性未验证时不要启用纯最短优先——信息同样不可靠时，HRRN 只是无收益也无损失，而最短优先会把错误信息直接变成损失。
+\item \textbf{固定等待阈值的老化与 MLFQ 不宜作为默认策略}：阈值必须与该配置实际产生的排队尺度同量级。
+\item \textbf{比较策略或复现数字时必须连同重放口径一起记录}：留一标定口径下的数字会随实现集合变化（加一个实现改 49 格、最大 122.9 ms），冻结标定加固定容量的口径则逐位不变。
+\item \textbf{启用耗时感知策略前，先调估计器的输入分桶，再考虑换模型}；不要把键命中率当作估计器可用的验收指标。
+\end{enumerate}
+
+\phantomsection
+\section*{参考文献}
+\addcontentsline{toc}{section}{参考文献}
+
+{\raggedright
+\begin{enumerate}[label={[\arabic*]}, start=1, leftmargin=3em]
+\item MEI K, ZHU X, XU W, et al. AIOS: LLM Agent Operating System[J]. arXiv:2403.16971, 2024.
+\item SILBERSCHATZ A, GALVIN P B, GAGNE G. Operating System Concepts[M]. 10th ed. Hoboken: Wiley, 2018.
+\item KLEINROCK L. Queueing Systems, Volume 1: Theory[M]. New York: Wiley, 1975.
+\item PATEL P, et al. Splitwise: Efficient Generative LLM Inference Using Phase Splitting[C]//Proceedings of the 51st Annual International Symposium on Computer Architecture (ISCA). 2024.
+\item MICROSOFT AZURE. Azure Public LLM Inference Trace (2023): AzureLLMInferenceTrace\_Code, AzureLLMInferenceTrace\_Conv[DB/OL]. CC BY 4.0.
+\end{enumerate}}
+
+\end{document}

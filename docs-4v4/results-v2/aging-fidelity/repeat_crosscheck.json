@@ -1,0 +1,148 @@
+{
+  "band_N": 359.76599999999996,
+  "band_source": "E3b-2（仅 shortest / ratio_inf，3 次重复的极差最大值）",
+  "entries": [
+    {
+      "band_N": 359.76599999999996,
+      "band_measured_on_this_label": false,
+      "exceeds_band": false,
+      "label": "fifo",
+      "max": 2287.85,
+      "mean": 2254.15,
+      "min": 2220.45,
+      "runs": 2,
+      "seed": 0,
+      "sources": [
+        "E3/seed",
+        "E3b-3/order0"
+      ],
+      "spread": 67.4,
+      "values": [
+        2220.45,
+        2287.85
+      ]
+    },
+    {
+      "band_N": 359.76599999999996,
+      "band_measured_on_this_label": true,
+      "exceeds_band": true,
+      "label": "ratio_inf",
+      "max": 1520.478,
+      "mean": 1273.336,
+      "min": 1006.456,
+      "runs": 4,
+      "seed": 0,
+      "sources": [
+        "E3/seed",
+        "E3b-2/rep0",
+        "E3b-2/rep1",
+        "E3b-2/rep2"
+      ],
+      "spread": 514.022,
+      "values": [
+        1520.478,
+        1006.456,
+        1200.189,
+        1366.222
+      ]
+    },
+    {
+      "band_N": 359.76599999999996,
+      "band_measured_on_this_label": true,
+      "exceeds_band": true,
+      "label": "shortest",
+      "max": 1769.317,
+      "mean": 1292.86,
+      "min": 1021.194,
+      "runs": 5,
+      "seed": 0,
+      "sources": [
+        "E3/seed",
+        "E3b-2/rep0",
+        "E3b-2/rep1",
+        "E3b-2/rep2",
+        "E3b-3/order1"
+      ],
+      "spread": 748.123,
+      "values": [
+        1769.317,
+        1096.278,
+        1021.194,
+        1326.372,
+        1251.139
+      ]
+    },
+    {
+      "band_N": 359.76599999999996,
+      "band_measured_on_this_label": false,
+      "exceeds_band": true,
+      "label": "fifo",
+      "max": 1989.372,
+      "mean": 1602.186,
+      "min": 1215.0,
+      "runs": 2,
+      "seed": 1,
+      "sources": [
+        "E3/seed",
+        "E3b-3/order2"
+      ],
+      "spread": 774.372,
+      "values": [
+        1989.372,
+        1215.0
+      ]
+    },
+    {
+      "band_N": 359.76599999999996,
+      "band_measured_on_this_label": true,
+      "exceeds_band": false,
+      "label": "ratio_inf",
+      "max": 1218.533,
+      "mean": 1058.287,
+      "min": 955.817,
+      "runs": 4,
+      "seed": 1,
+      "sources": [
+        "E3/seed",
+        "E3b-2/rep0",
+        "E3b-2/rep1",
+        "E3b-2/rep2"
+      ],
+      "spread": 262.716,
+      "values": [
+        1095.622,
+        1218.533,
+        955.817,
+        963.178
+      ]
+    },
+    {
+      "band_N": 359.76599999999996,
+      "band_measured_on_this_label": true,
+      "exceeds_band": true,
+      "label": "shortest",
+      "max": 1553.978,
+      "mean": 1140.553,
+      "min": 961.461,
+      "runs": 5,
+      "seed": 1,
+      "sources": [
+        "E3/seed",
+        "E3b-2/rep0",
+        "E3b-2/rep1",
+        "E3b-2/rep2",
+        "E3b-3/order3"
+      ],
+      "spread": 592.517,
+      "values": [
+        1553.978,
+        1259.967,
+        961.461,
+        964.861,
+        962.5
+      ]
+    }
+  ],
+  "metric": "response_mean",
+  "scenario": "v2_continuous_overload"
+}

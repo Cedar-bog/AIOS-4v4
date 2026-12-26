@@ -1,0 +1,65 @@
+# 真实 API v3 策略对比（估计器修复后）。
+# 与 v2_real_overload 保持同一端点、同一到达率（0.15 req/s ≈ 9 RPM，避开约 15 RPM 的限流），
+# 只改两处：
+#   1) 类别比例 short/medium/long = 0.15/0.15/0.70。v2 的 0.10/0.15/0.75 在 40 条里只留下
+#      3 条短、5 条中，短/中类在分组估计器里几乎没有样本；0.15/0.15/0.70 配合 80 条请求
+#      把短/中样本提高到约 12/12，同时 E[S]≈7.2 s、C=1 时 rho≈1.08，队列仍持续增长。
+#   2) 请求数 40 → 80，把每个条件的时长拉到约 9 分钟，使 rho>1 的队列深度足以让策略重排。
+# 单次调用 timeout 25s，仅超时重试 2 次，429 不重试。
+# 密钥从项目根目录 .env 的 DEEPSEEK_API_KEY 读取。
+name: v3_real_policy
+seed: 0
+num_tasks: 80
+batch_interval: 0.1
+max_concurrency: 1
+
+steps:
+  min: 1
+  max: 1
+
+arrival:
+  pattern: uniform
+  rate_per_sec: 0.15
+  jitter: 0.15
+
+prompt:
+  distribution: lognormal
+  median_tokens: 300
+  sigma: 0.7
+  tokens_min: 100
+  tokens_max: 1200
+
+output:
+  median_tokens: 40
+  sigma: 0.9
+  min_tokens: 1
+  cap_mode: resample
+
+max_tokens: 512
+classes:
+  short: {ratio: 0.15, max_tokens: 32}
+  medium: {ratio: 0.15, max_tokens: 128}
+  long: {ratio: 0.70, max_tokens: 1600}
+
+model:
+  base_ms: 20.0
+  prefill_ms_per_token: 0.02
+  decode_ms_per_token: 5.0
+  jitter_sigma: 0.15
+
+faults:
+  error_rate: 0.0
+  timeout_rate: 0.0
+  slow_rate: 0.0
+  slow_extra_ms: 3000.0
+
+llm:
+  backend: real
+  model: deepseek-v4.1-flash-1214
+  llm_backend: openai
+  api_base: https://maas-api.antdigital.com/v1
+  api_key_env: DEEPSEEK_API_KEY
+  timeout: 25
+  timeout_retries: 2
+  temperature: 0.0
+  thinking: disabled

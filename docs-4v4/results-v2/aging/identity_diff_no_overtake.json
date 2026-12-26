@@ -1,0 +1,759 @@
+{
+  "columns_after": [
+    "scenario",
+    "seed",
+    "predictor",
+    "response_mean",
+    "response_p50",
+    "response_p95",
+    "response_p99",
+    "queue_mean",
+    "queue_p95",
+    "queue_max",
+    "long_p99_queue_wait_ms",
+    "jain_slowdown",
+    "jain_response",
+    "goodput_rps",
+    "total_completion_ms",
+    "peak_concurrency",
+    "pred_mae",
+    "pred_bias",
+    "pred_spearman",
+    "delivered",
+    "requests",
+    "notify_missing",
+    "notify_duplicate"
+  ],
+  "columns_before": [
+    "scenario",
+    "seed",
+    "predictor",
+    "response_mean",
+    "response_p50",
+    "response_p95",
+    "response_p99",
+    "queue_mean",
+    "queue_p95",
+    "queue_max",
+    "long_p99_queue_wait_ms",
+    "jain_slowdown",
+    "jain_response",
+    "goodput_rps",
+    "total_completion_ms",
+    "peak_concurrency",
+    "pred_mae",
+    "pred_bias",
+    "pred_spearman",
+    "overtake_pairs",
+    "overtaken_requests",
+    "max_overtaken",
+    "delivered",
+    "requests",
+    "notify_missing",
+    "notify_duplicate"
+  ],
+  "comparisons": [
+    {
+      "after_columns": 23,
+      "after_examples": [
+        {
+          "column": "response_mean",
+          "left": "1877.183",
+          "right": "1769.317",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "1328.0",
+          "right": "906.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "5297.0",
+          "right": "5047.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "5625.0",
+          "right": "5656.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "1571.839",
+          "right": "1493.056",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "4984.0",
+          "right": "4844.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "5203.0",
+          "right": "5859.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "5203.0",
+          "right": "5859.0",
+          "seed": 0
+        }
+      ],
+      "after_mismatches": 72,
+      "after_values": 115,
+      "before_columns": 26,
+      "before_examples": [
+        {
+          "column": "response_mean",
+          "left": "1877.183",
+          "right": "1769.317",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "1328.0",
+          "right": "906.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "5297.0",
+          "right": "5047.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "5625.0",
+          "right": "5656.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "1571.839",
+          "right": "1493.056",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "4984.0",
+          "right": "4844.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "5203.0",
+          "right": "5859.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "5203.0",
+          "right": "5859.0",
+          "seed": 0
+        }
+      ],
+      "before_mismatches": 86,
+      "before_values": 130,
+      "hypothesis": "H3.1",
+      "left": "aging_5.0",
+      "right": "shortest",
+      "scenario": "v2_continuous_overload",
+      "seeds": 5,
+      "still_not_identical": true,
+      "voided_mismatches": 14,
+      "voided_values": 15
+    },
+    {
+      "after_columns": 23,
+      "after_examples": [
+        {
+          "column": "response_mean",
+          "left": "1111.461",
+          "right": "1079.672",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "437.0",
+          "right": "453.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "3578.0",
+          "right": "3297.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "6375.0",
+          "right": "6578.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "784.917",
+          "right": "753.633",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "3391.0",
+          "right": "3188.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "5062.0",
+          "right": "5266.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "5062.0",
+          "right": "5266.0",
+          "seed": 0
+        }
+      ],
+      "after_mismatches": 45,
+      "after_values": 69,
+      "before_columns": 26,
+      "before_examples": [
+        {
+          "column": "response_mean",
+          "left": "1111.461",
+          "right": "1079.672",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "437.0",
+          "right": "453.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "3578.0",
+          "right": "3297.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "6375.0",
+          "right": "6578.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "784.917",
+          "right": "753.633",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "3391.0",
+          "right": "3188.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "5062.0",
+          "right": "5266.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "5062.0",
+          "right": "5266.0",
+          "seed": 0
+        }
+      ],
+      "before_mismatches": 53,
+      "before_values": 78,
+      "hypothesis": "H3.1 只报告（跨负载）",
+      "left": "aging_5.0",
+      "right": "shortest",
+      "scenario": "v2_continuous_long_heavy",
+      "seeds": 3,
+      "still_not_identical": true,
+      "voided_mismatches": 8,
+      "voided_values": 9
+    },
+    {
+      "after_columns": 23,
+      "after_examples": [
+        {
+          "column": "response_mean",
+          "left": "1966.722",
+          "right": "1913.739",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "1703.0",
+          "right": "1515.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "3953.0",
+          "right": "4109.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "4703.0",
+          "right": "4859.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "1674.467",
+          "right": "1649.456",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "3688.0",
+          "right": "3906.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "4093.0",
+          "right": "4375.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "4093.0",
+          "right": "4375.0",
+          "seed": 0
+        }
+      ],
+      "after_mismatches": 75,
+      "after_values": 115,
+      "before_columns": 26,
+      "before_examples": [
+        {
+          "column": "response_mean",
+          "left": "1966.722",
+          "right": "1913.739",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "1703.0",
+          "right": "1515.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "3953.0",
+          "right": "4109.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "4703.0",
+          "right": "4859.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "1674.467",
+          "right": "1649.456",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "3688.0",
+          "right": "3906.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "4093.0",
+          "right": "4375.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "4093.0",
+          "right": "4375.0",
+          "seed": 0
+        }
+      ],
+      "before_mismatches": 90,
+      "before_values": 130,
+      "hypothesis": "H3.4",
+      "left": "ratio_0",
+      "right": "hrrn",
+      "scenario": "v2_continuous_overload",
+      "seeds": 5,
+      "still_not_identical": true,
+      "voided_mismatches": 15,
+      "voided_values": 15
+    },
+    {
+      "after_columns": 23,
+      "after_examples": [
+        {
+          "column": "response_mean",
+          "left": "1520.478",
+          "right": "1769.317",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "782.0",
+          "right": "906.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "4296.0",
+          "right": "5047.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "5406.0",
+          "right": "5656.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "1229.567",
+          "right": "1493.056",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "4109.0",
+          "right": "4844.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "5156.0",
+          "right": "5859.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "5156.0",
+          "right": "5859.0",
+          "seed": 0
+        }
+      ],
+      "after_mismatches": 74,
+      "after_values": 115,
+      "before_columns": 26,
+      "before_examples": [
+        {
+          "column": "response_mean",
+          "left": "1520.478",
+          "right": "1769.317",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "782.0",
+          "right": "906.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "4296.0",
+          "right": "5047.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "5406.0",
+          "right": "5656.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "1229.567",
+          "right": "1493.056",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "4109.0",
+          "right": "4844.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "5156.0",
+          "right": "5859.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "5156.0",
+          "right": "5859.0",
+          "seed": 0
+        }
+      ],
+      "before_mismatches": 89,
+      "before_values": 130,
+      "hypothesis": "H3.4",
+      "left": "ratio_inf",
+      "right": "shortest",
+      "scenario": "v2_continuous_overload",
+      "seeds": 5,
+      "still_not_identical": true,
+      "voided_mismatches": 15,
+      "voided_values": 15
+    },
+    {
+      "after_columns": 23,
+      "after_examples": [
+        {
+          "column": "response_mean",
+          "left": "1231.939",
+          "right": "1235.211",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "1047.0",
+          "right": "1032.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "2766.0",
+          "right": "2765.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "3343.0",
+          "right": "3390.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "905.889",
+          "right": "908.472",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "2375.0",
+          "right": "2359.0",
+          "seed": 0
+        },
+        {
+          "column": "jain_slowdown",
+          "left": "0.5092",
+          "right": "0.5248",
+          "seed": 0
+        },
+        {
+          "column": "jain_response",
+          "left": "0.6775",
+          "right": "0.6765",
+          "seed": 0
+        }
+      ],
+      "after_mismatches": 43,
+      "after_values": 69,
+      "before_columns": 26,
+      "before_examples": [
+        {
+          "column": "response_mean",
+          "left": "1231.939",
+          "right": "1235.211",
+          "seed": 0
+        },
+        {
+          "column": "response_p50",
+          "left": "1047.0",
+          "right": "1032.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "2766.0",
+          "right": "2765.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "3343.0",
+          "right": "3390.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "905.889",
+          "right": "908.472",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "2375.0",
+          "right": "2359.0",
+          "seed": 0
+        },
+        {
+          "column": "jain_slowdown",
+          "left": "0.5092",
+          "right": "0.5248",
+          "seed": 0
+        },
+        {
+          "column": "jain_response",
+          "left": "0.6775",
+          "right": "0.6765",
+          "seed": 0
+        }
+      ],
+      "before_mismatches": 51,
+      "before_values": 78,
+      "hypothesis": "H3.4",
+      "left": "ratio_0",
+      "right": "hrrn",
+      "scenario": "v2_continuous_long_heavy",
+      "seeds": 3,
+      "still_not_identical": true,
+      "voided_mismatches": 8,
+      "voided_values": 9
+    },
+    {
+      "after_columns": 23,
+      "after_examples": [
+        {
+          "column": "response_mean",
+          "left": "1120.222",
+          "right": "1079.672",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "3688.0",
+          "right": "3297.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "6531.0",
+          "right": "6578.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "794.694",
+          "right": "753.633",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "3453.0",
+          "right": "3188.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "5218.0",
+          "right": "5266.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "5218.0",
+          "right": "5266.0",
+          "seed": 0
+        },
+        {
+          "column": "jain_slowdown",
+          "left": "0.2699",
+          "right": "0.2572",
+          "seed": 0
+        }
+      ],
+      "after_mismatches": 44,
+      "after_values": 69,
+      "before_columns": 26,
+      "before_examples": [
+        {
+          "column": "response_mean",
+          "left": "1120.222",
+          "right": "1079.672",
+          "seed": 0
+        },
+        {
+          "column": "response_p95",
+          "left": "3688.0",
+          "right": "3297.0",
+          "seed": 0
+        },
+        {
+          "column": "response_p99",
+          "left": "6531.0",
+          "right": "6578.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_mean",
+          "left": "794.694",
+          "right": "753.633",
+          "seed": 0
+        },
+        {
+          "column": "queue_p95",
+          "left": "3453.0",
+          "right": "3188.0",
+          "seed": 0
+        },
+        {
+          "column": "queue_max",
+          "left": "5218.0",
+          "right": "5266.0",
+          "seed": 0
+        },
+        {
+          "column": "long_p99_queue_wait_ms",
+          "left": "5218.0",
+          "right": "5266.0",
+          "seed": 0
+        },
+        {
+          "column": "jain_slowdown",
+          "left": "0.2699",
+          "right": "0.2572",
+          "seed": 0
+        }
+      ],
+      "before_mismatches": 52,
+      "before_values": 78,
+      "hypothesis": "H3.4",
+      "left": "ratio_inf",
+      "right": "shortest",
+      "scenario": "v2_continuous_long_heavy",
+      "seeds": 3,
+      "still_not_identical": true,
+      "voided_mismatches": 8,
+      "voided_values": 9
+    }
+  ],
+  "self_check_matches_archive": true,
+  "voided_metrics": [
+    "overtake_pairs",
+    "overtaken_requests",
+    "max_overtaken"
+  ]
+}

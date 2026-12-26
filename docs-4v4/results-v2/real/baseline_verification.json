@@ -1,0 +1,49 @@
+{
+  "required_events": [
+    "arrive",
+    "enqueue",
+    "batch",
+    "exec_start",
+    "backend_done",
+    "notify",
+    "return"
+  ],
+  "cases": [
+    {
+      "case": "overload_policies\\bounded_aging_shortest",
+      "rows": 40,
+      "events": 520,
+      "problem_count": 0,
+      "problems": []
+    },
+    {
+      "case": "overload_policies\\bounded_fifo",
+      "rows": 40,
+      "events": 520,
+      "problem_count": 0,
+      "problems": []
+    },
+    {
+      "case": "overload_policies\\bounded_hrrn",
+      "rows": 40,
+      "events": 520,
+      "problem_count": 0,
+      "problems": []
+    },
+    {
+      "case": "steady_mechanism\\batched",
+      "rows": 40,
+      "events": 422,
+      "problem_count": 0,
+      "problems": []
+    },
+    {
+      "case": "steady_mechanism\\bounded_fifo",
+      "rows": 40,
+      "events": 520,
+      "problem_count": 0,
+      "problems": []
+    }
+  ],
+  "all_clean": true
+}

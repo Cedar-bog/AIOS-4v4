@@ -1,0 +1,111 @@
+{
+  "calibration": {
+    "samples": 200,
+    "slope": -1.617891601241101,
+    "intercepts": {
+      "2048": 10506.210036856372,
+      "128": 1892.4742342158772,
+      "32": 1396.1402339295587
+    },
+    "default_intercept": 8746.2378263068,
+    "source": "docs-4v4/results-v2/real (冻结基线五个条件)"
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "label": "fifo",
+      "response_mean_ms": 40209.625,
+      "response_p95_ms": 76187.0,
+      "queue_mean_ms": 32555.725,
+      "goodput_rps": 0.131,
+      "success_rate": 1.0,
+      "rate_429": 0.0,
+      "pred_mae_ms": 3591.369,
+      "clean": true
+    },
+    {
+      "seed": 0,
+      "label": "hrrn_sliding",
+      "response_mean_ms": 39293.188,
+      "response_p95_ms": 90297.0,
+      "queue_mean_ms": 31441.625,
+      "goodput_rps": 0.127,
+      "success_rate": 1.0,
+      "rate_429": 0.0,
+      "pred_mae_ms": 1543.83,
+      "clean": true
+    },
+    {
+      "seed": 0,
+      "label": "hrrn_calibrated",
+      "response_mean_ms": 25355.088,
+      "response_p95_ms": 61312.0,
+      "queue_mean_ms": 17891.6,
+      "goodput_rps": 0.134,
+      "success_rate": 1.0,
+      "rate_429": 0.0,
+      "pred_mae_ms": 878.455,
+      "clean": true
+    },
+    {
+      "seed": 0,
+      "label": "shortest_calibrated",
+      "response_mean_ms": 27351.35,
+      "response_p95_ms": 106031.0,
+      "queue_mean_ms": 19772.4,
+      "goodput_rps": 0.132,
+      "success_rate": 1.0,
+      "rate_429": 0.0,
+      "pred_mae_ms": 863.801,
+      "clean": true
+    },
+    {
+      "seed": 1,
+      "label": "fifo",
+      "response_mean_ms": 22777.762,
+      "response_p95_ms": 47453.0,
+      "queue_mean_ms": 16044.737,
+      "goodput_rps": 0.142,
+      "success_rate": 1.0,
+      "rate_429": 0.0,
+      "pred_mae_ms": 4134.644,
+      "clean": true
+    },
+    {
+      "seed": 1,
+      "label": "hrrn_sliding",
+      "response_mean_ms": 17890.625,
+      "response_p95_ms": 42187.0,
+      "queue_mean_ms": 11171.263,
+      "goodput_rps": 0.142,
+      "success_rate": 1.0,
+      "rate_429": 0.0,
+      "pred_mae_ms": 1673.611,
+      "clean": true
+    },
+    {
+      "seed": 1,
+      "label": "hrrn_calibrated",
+      "response_mean_ms": 18051.525,
+      "response_p95_ms": 36672.0,
+      "queue_mean_ms": 11363.25,
+      "goodput_rps": 0.143,
+      "success_rate": 1.0,
+      "rate_429": 0.0,
+      "pred_mae_ms": 769.92,
+      "clean": true
+    },
+    {
+      "seed": 1,
+      "label": "shortest_calibrated",
+      "response_mean_ms": 18575.8,
+      "response_p95_ms": 48812.0,
+      "queue_mean_ms": 11733.25,
+      "goodput_rps": 0.14,
+      "success_rate": 1.0,
+      "rate_429": 0.0,
+      "pred_mae_ms": 809.438,
+      "clean": true
+    }
+  ]
+}

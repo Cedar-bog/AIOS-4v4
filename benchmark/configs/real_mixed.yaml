@@ -1,0 +1,50 @@
+# 真实 API 稳态混合负载：60 个单步请求，泊松到达 1.1 req/s，长短各半，C=4。
+# 实测：短请求 ≈1.0s，长请求 ≈5s，均值 ≈3s；C=4 容量 ≈1.33 req/s，1.1 约为 0.85 倍容量。
+name: real_mixed
+seed: 42
+num_tasks: 60
+batch_interval: 0.1
+max_concurrency: 4
+
+steps:
+  min: 1
+  max: 1
+
+arrival:
+  pattern: poisson
+  rate_per_sec: 1.1
+
+prompt:
+  tokens_min: 100
+  tokens_max: 300
+
+output:          # 仅 mock 用
+  median_tokens: 80
+  sigma: 1.0
+
+max_tokens: 512
+
+classes:
+  short: {ratio: 0.5, max_tokens: 16}
+  long: {ratio: 0.5, max_tokens: 600}
+
+model:           # 仅 mock 用
+  base_ms: 20.0
+  prefill_ms_per_token: 0.02
+  decode_ms_per_token: 5.0
+  jitter_sigma: 0.15
+
+faults:
+  error_rate: 0.0
+  timeout_rate: 0.0
+  slow_rate: 0.0
+
+llm:
+  backend: real
+  model: glm-5.3-flash
+  llm_backend: openai
+  api_base: https://open.bigmodel.cn/api/coding/paas/v4
+  api_key_env: ZHIPUAI_API_KEY
+  timeout: 120
+  temperature: 0.0
+  thinking: disabled

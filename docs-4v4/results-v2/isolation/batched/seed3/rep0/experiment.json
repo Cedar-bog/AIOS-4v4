@@ -1,0 +1,119 @@
+{
+  "config_path": "benchmark\\configs\\v2_continuous_steady.yaml",
+  "config": {
+    "name": "v2_continuous_steady",
+    "seed": 3,
+    "num_tasks": 180,
+    "max_concurrency": 8,
+    "steps": {
+      "min": 1,
+      "max": 1,
+      "gap_ms": 200.0
+    },
+    "arrival": {
+      "pattern": "poisson",
+      "rate_per_sec": 20.0,
+      "jitter": 0.5,
+      "utilization": 0.85
+    },
+    "burst": {
+      "size": 10,
+      "gap_ms": 300.0
+    },
+    "prompt": {
+      "tokens_min": 50,
+      "tokens_max": 4000,
+      "distribution": "lognormal",
+      "median_tokens": 300,
+      "sigma": 0.8
+    },
+    "output": {
+      "median_tokens": 40,
+      "sigma": 0.9,
+      "min_tokens": 1,
+      "cap_mode": "resample"
+    },
+    "max_tokens": 512,
+    "max_tokens_tiers": [
+      {
+        "max_tokens": 32,
+        "ratio": 0.3
+      },
+      {
+        "max_tokens": 128,
+        "ratio": 0.35
+      },
+      {
+        "max_tokens": 512,
+        "ratio": 0.35
+      }
+    ],
+    "model": {
+      "base_ms": 20.0,
+      "prefill_ms_per_token": 0.02,
+      "decode_ms_per_token": 5.0,
+      "jitter_sigma": 0.15
+    },
+    "faults": {
+      "error_rate": 0.0,
+      "timeout_rate": 0.0,
+      "slow_rate": 0.0,
+      "slow_extra_ms": 3000.0
+    },
+    "batch_interval": 0.1
+  },
+  "batch_interval": 0.1,
+  "max_concurrency": 8,
+  "scheduler_kind": "batched",
+  "selection_policy": "fifo",
+  "predictor_mode": "sliding",
+  "cold_start_ms": 500.0,
+  "predictor_window": 32,
+  "request_timeout": null,
+  "llm": {
+    "backend": "mock",
+    "model": "glm-5.3-flash",
+    "llm_backend": "openai",
+    "api_base": "https://open.bigmodel.cn/api/coding/paas/v4",
+    "api_key_env": "ZHIPUAI_API_KEY",
+    "timeout": 120.0,
+    "timeout_retries": 0,
+    "temperature": null,
+    "thinking": "disabled"
+  },
+  "scenario": "docs-4v4\\results-v2\\isolation\\batched\\seed3\\rep0\\scenario.jsonl",
+  "requests": 180,
+  "tasks": 180,
+  "runs": [
+    {
+      "events": "docs-4v4\\results-v2\\isolation\\batched\\seed3\\rep0\\run_00\\events.jsonl",
+      "event_count": 1666,
+      "batch_interval": 0.1,
+      "max_concurrency": 8,
+      "scheduler_kind": "batched",
+      "selection_policy": "fifo",
+      "predictor_mode": "sliding",
+      "predictor_params": {},
+      "selection_params": {},
+      "cold_start_ms": 500.0,
+      "predictor_window": 32,
+      "request_timeout": null,
+      "model_name": "mock-model",
+      "llm": {
+        "backend": "mock",
+        "model": "mock-model"
+      },
+      "temperature": null,
+      "git_head": "10e80ca",
+      "started_wall": 1797964148.5898547,
+      "summary": {
+        "tasks": 180,
+        "requests": 180,
+        "delivered": 180,
+        "failed": 0,
+        "wall_ms": 14125.0
+      },
+      "error": null
+    }
+  ]
+}

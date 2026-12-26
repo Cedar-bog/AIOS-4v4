@@ -1,0 +1,74 @@
+{
+  "label": "bounded_hrrn",
+  "matrix": "overload_policies",
+  "overview": {
+    "requests": 40,
+    "delivered": 40,
+    "successful_requests": 40,
+    "failed_requests": 0,
+    "success_rate": 1.0,
+    "error_rate": 0.0,
+    "rate_429": 0.0,
+    "notify_missing": 0,
+    "notify_duplicate": 0,
+    "total_completion_ms": 320953.0,
+    "throughput_rps": 0.125,
+    "goodput_rps": 0.125,
+    "peak_concurrency": 1,
+    "batches": {
+      "count": 0,
+      "mean_size": null,
+      "max_size": null
+    },
+    "status_codes": {
+      "200": 40
+    },
+    "total_prompt_tokens": 37390,
+    "total_completion_tokens": 35727,
+    "jain_slowdown": 0.4483,
+    "jain_response": 0.8269,
+    "long_p99_queue_wait_ms": 41312.0,
+    "long_max_queue_wait_ms": 41312.0
+  },
+  "response_ms": {
+    "n": 40,
+    "mean": 25413.6,
+    "median": 23657.0,
+    "p50": 23657.0,
+    "p90": 40375.0,
+    "p95": 45125.0,
+    "p99": 53343.0,
+    "max": 53343.0
+  },
+  "queue_wait_ms": {
+    "n": 40,
+    "mean": 17392.525,
+    "median": 16828.0,
+    "p50": 16828.0,
+    "p90": 30406.0,
+    "p95": 36688.0,
+    "p99": 41312.0,
+    "max": 41312.0
+  },
+  "pred_abs_error_ms": {
+    "n": 40,
+    "mean": 8325.184,
+    "median": 9007.598,
+    "p50": 9007.598,
+    "p90": 10420.583,
+    "p95": 11269.641,
+    "p99": 11654.296,
+    "max": 11654.296
+  },
+  "llm": {
+    "backend": "real",
+    "model": "deepseek-v4.1-flash-1214",
+    "llm_backend": "openai",
+    "api_base": "https://maas-api.antdigital.com/v1",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "timeout": 25,
+    "timeout_retries": 2,
+    "temperature": 0.0,
+    "thinking": "disabled"
+  }
+}

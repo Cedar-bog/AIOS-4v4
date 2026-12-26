@@ -1,3 +1,11 @@
+## 说明
+
+- 本仓库为南京大学2026年秋 ｢操作系统设计与实现｣ 课程作业。
+- 部分信息已脱敏处理。
+- 以下为原 README：
+
+---
+
 # AIOS: AI Agent Operating System
 
 <a href='https://arxiv.org/abs/2403.16971'><img src='https://img.shields.io/badge/Paper-PDF-red'></a>

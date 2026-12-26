@@ -1,0 +1,305 @@
+source,realization,base_predictor,policy,replay_policy,capacity,replay_capacity,response_mean_e11e12,response_p95_e11e12,response_p99_e11e12,queue_mean_e11e12,response_mean_replay,response_p95_replay,response_p99_replay,queue_mean_replay,delta_response_mean,delta_response_p95,delta_response_p99,delta_queue_mean,overtake_pairs_e11e12,overtake_pairs_replay,status
+E11 identity,real/overload_policies/bounded_aging_shortest,oracle,shortest,oracle_shortest,1,1,22683.614,72236.388,169162.709,14678.539,22683.614,72236.388,169162.709,14678.539,0.0,0.0,0.0,0.0,48,48,一致
+E11 identity,real/overload_policies/bounded_aging_shortest,calibrated,shortest,shortest_calibrated,1,1,22829.314,54361.388,169162.709,14824.239,22829.314,54361.388,169162.709,14824.239,0.0,0.0,0.0,0.0,49,49,一致
+E11 identity,real/overload_policies/bounded_aging_shortest,calibrated,hrrn,hrrn_calibrated,1,1,25637.839,50246.454,52840.783,17632.764,25637.839,50246.454,52840.783,17632.764,0.0,0.0,0.0,0.0,11,11,一致
+E11 identity,real/overload_policies/bounded_aging_shortest,calibrated,ratio_1,ratio_1,1,1,25624.539,50246.454,52840.783,17619.464,25624.539,50246.454,52840.783,17619.464,0.0,0.0,0.0,0.0,13,13,一致
+E11 identity,real/overload_policies/bounded_aging_shortest,calibrated,ratio_4,ratio_4,1,1,24682.064,61209.709,68793.691,16676.989,24682.064,61209.709,68793.691,16676.989,0.0,0.0,0.0,0.0,33,33,一致
+E11 identity,real/overload_policies/bounded_aging_shortest,sliding,shortest,shortest_sliding,1,1,26465.714,113668.691,132278.711,18460.639,26465.714,113668.691,132278.711,18460.639,0.0,0.0,0.0,0.0,42,42,一致
+E11 identity,real/overload_policies/bounded_aging_shortest,sliding,hrrn,hrrn_sliding,1,1,26722.239,50246.454,52840.783,18717.164,26722.239,50246.454,52840.783,18717.164,0.0,0.0,0.0,0.0,7,7,一致
+E11 identity,real/overload_policies/bounded_aging_shortest,sliding,aging_1,aging_1,1,1,28016.414,50246.454,52840.783,20011.339,28016.414,50246.454,52840.783,20011.339,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real/overload_policies/bounded_fifo,oracle,shortest,oracle_shortest,1,1,22624.847,66650.853,116563.133,14606.872,22624.847,66650.853,116563.133,14606.872,0.0,0.0,0.0,0.0,38,38,一致
+E11 identity,real/overload_policies/bounded_fifo,calibrated,shortest,shortest_calibrated,1,1,24002.172,73127.388,169433.583,15984.197,24002.172,73127.388,169433.583,15984.197,0.0,0.0,0.0,0.0,51,51,一致
+E11 identity,real/overload_policies/bounded_fifo,calibrated,hrrn,hrrn_calibrated,1,1,24565.547,47189.327,53111.657,16547.572,24565.547,47189.327,53111.657,16547.572,0.0,0.0,0.0,0.0,10,10,一致
+E11 identity,real/overload_policies/bounded_fifo,calibrated,ratio_1,ratio_1,1,1,24574.522,47189.327,53111.657,16556.547,24574.522,47189.327,53111.657,16556.547,0.0,0.0,0.0,0.0,11,11,一致
+E11 identity,real/overload_policies/bounded_fifo,calibrated,ratio_4,ratio_4,1,1,23982.272,59792.653,60428.014,15964.297,23982.272,59792.653,60428.014,15964.297,0.0,0.0,0.0,0.0,30,30,一致
+E11 identity,real/overload_policies/bounded_fifo,sliding,shortest,shortest_sliding,1,1,24795.622,52011.653,132533.584,16777.647,24795.622,52011.653,132533.584,16777.647,0.0,0.0,0.0,0.0,41,41,一致
+E11 identity,real/overload_policies/bounded_fifo,sliding,hrrn,hrrn_sliding,1,1,25491.347,47189.327,53111.657,17473.372,25491.347,47189.327,53111.657,17473.372,0.0,0.0,0.0,0.0,6,6,一致
+E11 identity,real/overload_policies/bounded_fifo,sliding,aging_1,aging_1,1,1,26923.397,47189.327,53111.657,18905.422,26923.397,47189.327,53111.657,18905.422,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real/overload_policies/bounded_hrrn,oracle,shortest,oracle_shortest,1,1,21893.847,95395.879,138406.24,13873.172,21893.847,95395.879,138406.24,13873.172,0.0,0.0,0.0,0.0,40,40,一致
+E11 identity,real/overload_policies/bounded_hrrn,calibrated,shortest,shortest_calibrated,1,1,23013.672,77141.388,155042.605,14992.997,23013.672,77141.388,155042.605,14992.997,0.0,0.0,0.0,0.0,50,50,一致
+E11 identity,real/overload_policies/bounded_hrrn,calibrated,hrrn,hrrn_calibrated,1,1,23616.472,45000.327,53219.657,15595.797,23616.472,45000.327,53219.657,15595.797,0.0,0.0,0.0,0.0,13,13,一致
+E11 identity,real/overload_policies/bounded_hrrn,calibrated,ratio_1,ratio_1,1,1,23732.097,45000.327,53219.657,15711.422,23732.097,45000.327,53219.657,15711.422,0.0,0.0,0.0,0.0,14,14,一致
+E11 identity,real/overload_policies/bounded_hrrn,calibrated,ratio_4,ratio_4,1,1,23819.972,57031.327,60536.014,15799.297,23819.972,57031.327,60536.014,15799.297,0.0,0.0,0.0,0.0,33,33,一致
+E11 identity,real/overload_policies/bounded_hrrn,sliding,shortest,shortest_sliding,1,1,26549.222,51649.589,134641.584,18528.547,26549.222,51649.589,134641.584,18528.547,0.0,0.0,0.0,0.0,36,36,一致
+E11 identity,real/overload_policies/bounded_hrrn,sliding,hrrn,hrrn_sliding,1,1,25343.447,45000.327,53219.657,17322.772,25343.447,45000.327,53219.657,17322.772,0.0,0.0,0.0,0.0,5,5,一致
+E11 identity,real/overload_policies/bounded_hrrn,sliding,aging_1,aging_1,1,1,26495.747,45000.327,53219.657,18475.072,26495.747,45000.327,53219.657,18475.072,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real/steady_mechanism/batched,oracle,shortest,oracle_shortest,1,1,21744.039,75280.719,153797.366,13565.764,21744.039,75280.719,153797.366,13565.764,0.0,0.0,0.0,0.0,38,38,一致
+E11 identity,real/steady_mechanism/batched,calibrated,shortest,shortest_calibrated,1,1,23966.589,70035.388,178527.709,15788.314,23966.589,70035.388,178527.709,15788.314,0.0,0.0,0.0,0.0,52,52,一致
+E11 identity,real/steady_mechanism/batched,calibrated,hrrn,hrrn_calibrated,1,1,25439.964,57735.454,62205.783,17261.689,25439.964,57735.454,62205.783,17261.689,0.0,0.0,0.0,0.0,10,10,一致
+E11 identity,real/steady_mechanism/batched,calibrated,ratio_1,ratio_1,1,1,25561.064,57735.454,62205.783,17382.789,25561.064,57735.454,62205.783,17382.789,0.0,0.0,0.0,0.0,12,12,一致
+E11 identity,real/steady_mechanism/batched,calibrated,ratio_4,ratio_4,1,1,24764.564,64609.691,69522.14,16586.289,24764.564,64609.691,69522.14,16586.289,0.0,0.0,0.0,0.0,35,35,一致
+E11 identity,real/steady_mechanism/batched,sliding,shortest,shortest_sliding,1,1,27288.889,123033.691,142908.711,19110.614,27288.889,123033.691,142908.711,19110.614,0.0,0.0,0.0,0.0,45,45,一致
+E11 identity,real/steady_mechanism/batched,sliding,hrrn,hrrn_sliding,1,1,26364.539,57735.454,62205.783,18186.264,26364.539,57735.454,62205.783,18186.264,0.0,0.0,0.0,0.0,7,7,一致
+E11 identity,real/steady_mechanism/batched,sliding,aging_1,aging_1,1,1,27612.164,57735.454,62205.783,19433.889,27612.164,57735.454,62205.783,19433.889,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real/steady_mechanism/bounded_fifo,oracle,shortest,oracle_shortest,1,1,24422.297,80571.853,181510.913,16280.547,24422.297,80571.853,181510.913,16280.547,0.0,0.0,0.0,0.0,54,54,一致
+E11 identity,real/steady_mechanism/bounded_fifo,calibrated,shortest,shortest_calibrated,1,1,25741.047,98078.565,174384.583,17599.297,25741.047,98078.565,174384.583,17599.297,0.0,0.0,0.0,0.0,62,62,一致
+E11 identity,real/steady_mechanism/bounded_fifo,calibrated,hrrn,hrrn_calibrated,1,1,27037.447,52796.327,58062.657,18895.697,27037.447,52796.327,58062.657,18895.697,0.0,0.0,0.0,0.0,11,11,一致
+E11 identity,real/steady_mechanism/bounded_fifo,calibrated,ratio_1,ratio_1,1,1,27008.947,52796.327,58062.657,18867.197,27008.947,52796.327,58062.657,18867.197,0.0,0.0,0.0,0.0,12,12,一致
+E11 identity,real/steady_mechanism/bounded_fifo,calibrated,ratio_4,ratio_4,1,1,26226.622,61274.605,65403.592,18084.872,26226.622,61274.605,65403.592,18084.872,0.0,0.0,0.0,0.0,32,32,一致
+E11 identity,real/steady_mechanism/bounded_fifo,sliding,shortest,shortest_sliding,1,1,25649.672,118890.565,137328.584,17507.922,25649.672,118890.565,137328.584,17507.922,0.0,0.0,0.0,0.0,48,48,一致
+E11 identity,real/steady_mechanism/bounded_fifo,sliding,hrrn,hrrn_sliding,1,1,28150.722,52796.327,58062.657,20008.972,28150.722,52796.327,58062.657,20008.972,0.0,0.0,0.0,0.0,6,6,一致
+E11 identity,real/steady_mechanism/bounded_fifo,sliding,aging_1,aging_1,1,1,29541.772,52796.327,58062.657,21400.022,29541.772,52796.327,58062.657,21400.022,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v3/seed0/fifo,oracle,shortest,oracle_shortest,1,1,29287.19,105533.327,461502.875,21634.465,29287.19,105533.327,461502.875,21634.465,0.0,0.0,0.0,0.0,167,167,一致
+E11 identity,real-v3/seed0/fifo,calibrated,shortest,shortest_calibrated,1,1,30367.765,105533.327,462470.875,22715.04,30367.765,105533.327,462470.875,22715.04,0.0,0.0,0.0,0.0,167,167,一致
+E11 identity,real-v3/seed0/fifo,calibrated,hrrn,hrrn_calibrated,1,1,33390.302,75872.22,88096.977,25737.577,33390.302,75872.22,88096.977,25737.577,0.0,0.0,0.0,0.0,59,59,一致
+E11 identity,real-v3/seed0/fifo,calibrated,ratio_1,ratio_1,1,1,33372.915,75872.22,88096.977,25720.19,33372.915,75872.22,88096.977,25720.19,0.0,0.0,0.0,0.0,60,60,一致
+E11 identity,real-v3/seed0/fifo,calibrated,ratio_4,ratio_4,1,1,33034.477,75872.22,88096.977,25381.752,33034.477,75872.22,88096.977,25381.752,0.0,0.0,0.0,0.0,94,94,一致
+E11 identity,real-v3/seed0/fifo,sliding,shortest,shortest_sliding,1,1,32341.477,117480.007,209697.704,24688.752,32341.477,117480.007,209697.704,24688.752,0.0,0.0,0.0,0.0,152,152,一致
+E11 identity,real-v3/seed0/fifo,sliding,hrrn,hrrn_sliding,1,1,34583.115,75872.22,88096.977,26930.39,34583.115,75872.22,88096.977,26930.39,0.0,0.0,0.0,0.0,53,53,一致
+E11 identity,real-v3/seed0/fifo,sliding,aging_1,aging_1,1,1,40086.415,75918.467,80828.021,32433.69,40086.415,75918.467,80828.021,32433.69,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v3/seed0/hrrn_calibrated,oracle,shortest,oracle_shortest,1,1,23342.956,95652.532,180703.392,15880.069,23342.956,95652.532,180703.392,15880.069,0.0,0.0,0.0,0.0,103,103,一致
+E11 identity,real-v3/seed0/hrrn_calibrated,calibrated,shortest,shortest_calibrated,1,1,24312.181,98482.838,227803.214,16849.294,24312.181,98482.838,227803.214,16849.294,0.0,0.0,0.0,0.0,108,108,一致
+E11 identity,real-v3/seed0/hrrn_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,25238.506,61070.977,69731.532,17775.619,25238.506,61070.977,69731.532,17775.619,0.0,0.0,0.0,0.0,38,38,一致
+E11 identity,real-v3/seed0/hrrn_calibrated,calibrated,ratio_1,ratio_1,1,1,25253.156,61070.977,69731.532,17790.269,25253.156,61070.977,69731.532,17790.269,0.0,0.0,0.0,0.0,39,39,一致
+E11 identity,real-v3/seed0/hrrn_calibrated,calibrated,ratio_4,ratio_4,1,1,24929.294,63816.309,69731.532,17466.406,24929.294,63816.309,69731.532,17466.406,0.0,0.0,0.0,0.0,68,68,一致
+E11 identity,real-v3/seed0/hrrn_calibrated,sliding,shortest,shortest_sliding,1,1,24335.344,100126.305,116081.309,16872.456,24335.344,100126.305,116081.309,16872.456,0.0,0.0,0.0,0.0,93,93,一致
+E11 identity,real-v3/seed0/hrrn_calibrated,sliding,hrrn,hrrn_sliding,1,1,26306.606,60540.73,76711.517,18843.719,26306.606,60540.73,76711.517,18843.719,0.0,0.0,0.0,0.0,34,34,一致
+E11 identity,real-v3/seed0/hrrn_calibrated,sliding,aging_1,aging_1,1,1,29570.131,62174.803,67856.532,22107.244,29570.131,62174.803,67856.532,22107.244,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v3/seed0/hrrn_sliding,oracle,shortest,oracle_shortest,1,1,33024.152,111286.153,449783.584,25173.565,33024.152,111286.153,449783.584,25173.565,0.0,0.0,0.0,0.0,195,195,一致
+E11 identity,real-v3/seed0/hrrn_sliding,calibrated,shortest,shortest_calibrated,1,1,36895.827,130204.443,361860.327,29045.24,36895.827,130204.443,361860.327,29045.24,0.0,0.0,0.0,0.0,204,204,一致
+E11 identity,real-v3/seed0/hrrn_sliding,calibrated,hrrn,hrrn_calibrated,1,1,37838.79,90060.22,104456.977,29988.202,37838.79,90060.22,104456.977,29988.202,0.0,0.0,0.0,0.0,64,64,一致
+E11 identity,real-v3/seed0/hrrn_sliding,calibrated,ratio_1,ratio_1,1,1,37802.065,90060.22,104456.977,29951.477,37802.065,90060.22,104456.977,29951.477,0.0,0.0,0.0,0.0,65,65,一致
+E11 identity,real-v3/seed0/hrrn_sliding,calibrated,ratio_4,ratio_4,1,1,37519.94,90060.22,104456.977,29669.352,37519.94,90060.22,104456.977,29669.352,0.0,0.0,0.0,0.0,96,96,一致
+E11 identity,real-v3/seed0/hrrn_sliding,sliding,shortest,shortest_sliding,1,1,37763.29,112040.704,285549.063,29912.702,37763.29,112040.704,285549.063,29912.702,0.0,0.0,0.0,0.0,181,181,一致
+E11 identity,real-v3/seed0/hrrn_sliding,sliding,hrrn,hrrn_sliding,1,1,39266.902,90060.22,108532.021,31416.315,39266.902,90060.22,108532.021,31416.315,0.0,0.0,0.0,0.0,56,56,一致
+E11 identity,real-v3/seed0/hrrn_sliding,sliding,aging_1,aging_1,1,1,45139.215,91897.293,97580.021,37288.627,45139.215,91897.293,97580.021,37288.627,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v3/seed0/shortest_calibrated,oracle,shortest,oracle_shortest,1,1,25128.252,111310.704,192956.24,17550.277,25128.252,111310.704,192956.24,17550.277,0.0,0.0,0.0,0.0,125,125,一致
+E11 identity,real-v3/seed0/shortest_calibrated,calibrated,shortest,shortest_calibrated,1,1,27253.74,105782.22,263810.549,19675.765,27253.74,105782.22,263810.549,19675.765,0.0,0.0,0.0,0.0,126,126,一致
+E11 identity,real-v3/seed0/shortest_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,27900.652,67517.22,83256.977,20322.677,27900.652,67517.22,83256.977,20322.677,0.0,0.0,0.0,0.0,46,46,一致
+E11 identity,real-v3/seed0/shortest_calibrated,calibrated,ratio_1,ratio_1,1,1,27865.277,67517.22,83256.977,20287.302,27865.277,67517.22,83256.977,20287.302,0.0,0.0,0.0,0.0,48,48,一致
+E11 identity,real-v3/seed0/shortest_calibrated,calibrated,ratio_4,ratio_4,1,1,27957.427,67517.22,83256.977,20379.452,27957.427,67517.22,83256.977,20379.452,0.0,0.0,0.0,0.0,77,77,一致
+E11 identity,real-v3/seed0/shortest_calibrated,sliding,shortest,shortest_sliding,1,1,27972.902,111500.007,140716.96,20394.927,27972.902,111500.007,140716.96,20394.927,0.0,0.0,0.0,0.0,108,108,一致
+E11 identity,real-v3/seed0/shortest_calibrated,sliding,hrrn,hrrn_sliding,1,1,28910.44,67517.22,83256.977,21332.465,28910.44,67517.22,83256.977,21332.465,0.0,0.0,0.0,0.0,41,41,一致
+E11 identity,real-v3/seed0/shortest_calibrated,sliding,aging_1,aging_1,1,1,33019.952,69938.467,75387.103,25441.977,33019.952,69938.467,75387.103,25441.977,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v3/seed1/fifo,oracle,shortest,oracle_shortest,1,1,17487.831,39990.526,192305.804,10755.181,17487.831,39990.526,192305.804,10755.181,0.0,0.0,0.0,0.0,73,73,一致
+E11 identity,real-v3/seed1/fifo,calibrated,shortest,shortest_calibrated,1,1,17948.118,53713.954,196086.804,11215.468,17948.118,53713.954,196086.804,11215.468,0.0,0.0,0.0,0.0,78,78,一致
+E11 identity,real-v3/seed1/fifo,calibrated,hrrn,hrrn_calibrated,1,1,19525.581,48916.654,54114.424,12792.931,19525.581,48916.654,54114.424,12792.931,0.0,0.0,0.0,0.0,30,30,一致
+E11 identity,real-v3/seed1/fifo,calibrated,ratio_1,ratio_1,1,1,19479.456,48916.654,54114.424,12746.806,19479.456,48916.654,54114.424,12746.806,0.0,0.0,0.0,0.0,33,33,一致
+E11 identity,real-v3/seed1/fifo,calibrated,ratio_4,ratio_4,1,1,19016.068,59962.804,66554.932,12283.418,19016.068,59962.804,66554.932,12283.418,0.0,0.0,0.0,0.0,52,52,一致
+E11 identity,real-v3/seed1/fifo,sliding,shortest,shortest_sliding,1,1,18608.443,60728.966,127970.181,11875.793,18608.443,60728.966,127970.181,11875.793,0.0,0.0,0.0,0.0,69,69,一致
+E11 identity,real-v3/seed1/fifo,sliding,hrrn,hrrn_sliding,1,1,20054.906,48916.654,54114.424,13322.256,20054.906,48916.654,54114.424,13322.256,0.0,0.0,0.0,0.0,27,27,一致
+E11 identity,real-v3/seed1/fifo,sliding,aging_1,aging_1,1,1,22745.293,47385.654,51583.424,16012.643,22745.293,47385.654,51583.424,16012.643,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v3/seed1/hrrn_calibrated,oracle,shortest,oracle_shortest,1,1,16702.307,40950.459,220469.319,10014.032,16702.307,40950.459,220469.319,10014.032,0.0,0.0,0.0,0.0,65,65,一致
+E11 identity,real-v3/seed1/hrrn_calibrated,calibrated,shortest,shortest_calibrated,1,1,17221.444,63095.267,155758.804,10533.169,17221.444,63095.267,155758.804,10533.169,0.0,0.0,0.0,0.0,71,71,一致
+E11 identity,real-v3/seed1/hrrn_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,18020.619,36590.593,43321.966,11332.344,18020.619,36590.593,43321.966,11332.344,0.0,0.0,0.0,0.0,28,28,一致
+E11 identity,real-v3/seed1/hrrn_calibrated,calibrated,ratio_1,ratio_1,1,1,17910.882,36590.593,43321.966,11222.607,17910.882,36590.593,43321.966,11222.607,0.0,0.0,0.0,0.0,32,32,一致
+E11 identity,real-v3/seed1/hrrn_calibrated,calibrated,ratio_4,ratio_4,1,1,17971.532,54499.071,61205.267,11283.257,17971.532,54499.071,61205.267,11283.257,0.0,0.0,0.0,0.0,57,57,一致
+E11 identity,real-v3/seed1/hrrn_calibrated,sliding,shortest,shortest_sliding,1,1,17606.132,53485.181,142501.583,10917.857,17606.132,53485.181,142501.583,10917.857,0.0,0.0,0.0,0.0,68,68,一致
+E11 identity,real-v3/seed1/hrrn_calibrated,sliding,hrrn,hrrn_sliding,1,1,18664.782,36590.593,43321.966,11976.507,18664.782,36590.593,43321.966,11976.507,0.0,0.0,0.0,0.0,24,24,一致
+E11 identity,real-v3/seed1/hrrn_calibrated,sliding,aging_1,aging_1,1,1,21097.207,35762.593,41681.966,14408.932,21097.207,35762.593,41681.966,14408.932,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v3/seed1/hrrn_sliding,oracle,shortest,oracle_shortest,1,1,16171.316,38752.491,151018.57,9452.754,16171.316,38752.491,151018.57,9452.754,0.0,0.0,0.0,0.0,54,54,一致
+E11 identity,real-v3/seed1/hrrn_sliding,calibrated,shortest,shortest_calibrated,1,1,16690.441,31783.267,195178.804,9971.879,16690.441,31783.267,195178.804,9971.879,0.0,0.0,0.0,0.0,68,68,一致
+E11 identity,real-v3/seed1/hrrn_sliding,calibrated,hrrn,hrrn_calibrated,1,1,17360.554,42122.859,46222.424,10641.991,17360.554,42122.859,46222.424,10641.991,0.0,0.0,0.0,0.0,25,25,一致
+E11 identity,real-v3/seed1/hrrn_sliding,calibrated,ratio_1,ratio_1,1,1,17390.804,42122.859,46222.424,10672.241,17390.804,42122.859,46222.424,10672.241,0.0,0.0,0.0,0.0,28,28,一致
+E11 identity,real-v3/seed1/hrrn_sliding,calibrated,ratio_4,ratio_4,1,1,16724.954,56149.804,64022.932,10006.391,16724.954,56149.804,64022.932,10006.391,0.0,0.0,0.0,0.0,50,50,一致
+E11 identity,real-v3/seed1/hrrn_sliding,sliding,shortest,shortest_sliding,1,1,16641.454,54720.181,105031.583,9922.891,16641.454,54720.181,105031.583,9922.891,0.0,0.0,0.0,0.0,56,56,一致
+E11 identity,real-v3/seed1/hrrn_sliding,sliding,hrrn,hrrn_sliding,1,1,17863.079,42122.859,46222.424,11144.516,17863.079,42122.859,46222.424,11144.516,0.0,0.0,0.0,0.0,22,22,一致
+E11 identity,real-v3/seed1/hrrn_sliding,sliding,aging_1,aging_1,1,1,20070.766,41019.084,42948.593,13352.204,20070.766,41019.084,42948.593,13352.204,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v3/seed1/shortest_calibrated,oracle,shortest,oracle_shortest,1,1,17887.48,49080.491,167704.181,11045.318,17887.48,49080.491,167704.181,11045.318,0.0,0.0,0.0,0.0,70,70,一致
+E11 identity,real-v3/seed1/shortest_calibrated,calibrated,shortest,shortest_calibrated,1,1,18559.255,48798.267,200118.804,11717.093,18559.255,48798.267,200118.804,11717.093,0.0,0.0,0.0,0.0,69,69,一致
+E11 identity,real-v3/seed1/shortest_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,19257.668,46932.654,52993.966,12415.505,19257.668,46932.654,52993.966,12415.505,0.0,0.0,0.0,0.0,28,28,一致
+E11 identity,real-v3/seed1/shortest_calibrated,calibrated,ratio_1,ratio_1,1,1,19200.243,46932.654,52993.966,12358.08,19200.243,46932.654,52993.966,12358.08,0.0,0.0,0.0,0.0,31,31,一致
+E11 identity,real-v3/seed1/shortest_calibrated,calibrated,ratio_4,ratio_4,1,1,18658.08,53641.198,65247.459,11815.918,18658.08,53641.198,65247.459,11815.918,0.0,0.0,0.0,0.0,50,50,一致
+E11 identity,real-v3/seed1/shortest_calibrated,sliding,shortest,shortest_sliding,1,1,18901.98,41579.267,155939.583,12059.818,18901.98,41579.267,155939.583,12059.818,0.0,0.0,0.0,0.0,67,67,一致
+E11 identity,real-v3/seed1/shortest_calibrated,sliding,hrrn,hrrn_sliding,1,1,19643.793,46932.654,52993.966,12801.63,19643.793,46932.654,52993.966,12801.63,0.0,0.0,0.0,0.0,25,25,一致
+E11 identity,real-v3/seed1/shortest_calibrated,sliding,aging_1,aging_1,1,1,22329.055,46115.084,50353.966,15486.893,22329.055,46115.084,50353.966,15486.893,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed0/fifo,oracle,shortest,oracle_shortest,1,1,22962.677,94273.089,186909.881,15567.577,22962.677,94273.089,186909.881,15567.577,0.0,0.0,0.0,0.0,111,111,一致
+E11 identity,real-v7/seed0/fifo,calibrated,shortest,shortest_calibrated,1,1,32803.502,95995.007,244821.476,25408.402,32803.502,95995.007,244821.476,25408.402,0.0,0.0,0.0,0.0,167,167,一致
+E11 identity,real-v7/seed0/fifo,calibrated,hrrn,hrrn_calibrated,1,1,29662.965,57786.293,63562.021,22267.865,29662.965,57786.293,63562.021,22267.865,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed0/fifo,calibrated,ratio_1,ratio_1,1,1,29662.965,57786.293,63562.021,22267.865,29662.965,57786.293,63562.021,22267.865,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed0/fifo,calibrated,ratio_4,ratio_4,1,1,30291.065,58678.558,63562.021,22895.965,30291.065,58678.558,63562.021,22895.965,0.0,0.0,0.0,0.0,55,55,一致
+E11 identity,real-v7/seed0/fifo,sliding,shortest,shortest_sliding,1,1,29272.515,92488.795,147932.098,21877.415,29272.515,92488.795,147932.098,21877.415,0.0,0.0,0.0,0.0,107,107,一致
+E11 identity,real-v7/seed0/fifo,sliding,hrrn,hrrn_sliding,1,1,29764.127,57786.293,63562.021,22369.027,29764.127,57786.293,63562.021,22369.027,0.0,0.0,0.0,0.0,1,1,一致
+E11 identity,real-v7/seed0/fifo,sliding,aging_1,aging_1,1,1,29662.965,57786.293,63562.021,22267.865,29662.965,57786.293,63562.021,22267.865,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed0/hrrn_calibrated,oracle,shortest,oracle_shortest,1,1,23649.815,84827.913,212810.704,16368.515,23649.815,84827.913,212810.704,16368.515,0.0,0.0,0.0,0.0,120,120,一致
+E11 identity,real-v7/seed0/hrrn_calibrated,calibrated,shortest,shortest_calibrated,1,1,36463.515,145004.565,350384.879,29182.215,36463.515,145004.565,350384.879,29182.215,0.0,0.0,0.0,0.0,218,218,一致
+E11 identity,real-v7/seed0/hrrn_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,31526.702,50767.22,55072.293,24245.402,31526.702,50767.22,55072.293,24245.402,0.0,0.0,0.0,0.0,2,2,一致
+E11 identity,real-v7/seed0/hrrn_calibrated,calibrated,ratio_1,ratio_1,1,1,31551.115,50767.22,55072.293,24269.815,31551.115,50767.22,55072.293,24269.815,0.0,0.0,0.0,0.0,4,4,一致
+E11 identity,real-v7/seed0/hrrn_calibrated,calibrated,ratio_4,ratio_4,1,1,32665.427,55072.293,60299.104,25384.127,32665.427,55072.293,60299.104,25384.127,0.0,0.0,0.0,0.0,56,56,一致
+E11 identity,real-v7/seed0/hrrn_calibrated,sliding,shortest,shortest_sliding,1,1,34532.702,79342.098,350384.879,27251.402,34532.702,79342.098,350384.879,27251.402,0.0,0.0,0.0,0.0,173,173,一致
+E11 identity,real-v7/seed0/hrrn_calibrated,sliding,hrrn,hrrn_sliding,1,1,31533.152,49225.977,61138.103,24251.852,31533.152,49225.977,61138.103,24251.852,0.0,0.0,0.0,0.0,3,3,一致
+E11 identity,real-v7/seed0/hrrn_calibrated,sliding,aging_1,aging_1,1,1,31538.415,49225.977,52360.007,24257.115,31538.415,49225.977,52360.007,24257.115,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed0/hrrn_sliding,oracle,shortest,oracle_shortest,1,1,18174.836,51340.711,127876.925,10993.574,18174.836,51340.711,127876.925,10993.574,0.0,0.0,0.0,0.0,68,68,一致
+E11 identity,real-v7/seed0/hrrn_sliding,calibrated,shortest,shortest_calibrated,1,1,26726.861,68769.224,244067.603,19545.599,26726.861,68769.224,244067.603,19545.599,0.0,0.0,0.0,0.0,130,130,一致
+E11 identity,real-v7/seed0/hrrn_sliding,calibrated,hrrn,hrrn_calibrated,1,1,22184.086,43092.104,47480.148,15002.824,22184.086,43092.104,47480.148,15002.824,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed0/hrrn_sliding,calibrated,ratio_1,ratio_1,1,1,22293.049,43092.104,47480.148,15111.786,22293.049,43092.104,47480.148,15111.786,0.0,0.0,0.0,0.0,4,4,一致
+E11 identity,real-v7/seed0/hrrn_sliding,calibrated,ratio_4,ratio_4,1,1,23290.461,48317.086,54460.133,16109.199,23290.461,48317.086,54460.133,16109.199,0.0,0.0,0.0,0.0,52,52,一致
+E11 identity,real-v7/seed0/hrrn_sliding,sliding,shortest,shortest_sliding,1,1,24913.749,71007.133,116703.005,17732.486,24913.749,71007.133,116703.005,17732.486,0.0,0.0,0.0,0.0,89,89,一致
+E11 identity,real-v7/seed0/hrrn_sliding,sliding,hrrn,hrrn_sliding,1,1,22063.974,43092.104,47480.148,14882.711,22063.974,43092.104,47480.148,14882.711,0.0,0.0,0.0,0.0,1,1,一致
+E11 identity,real-v7/seed0/hrrn_sliding,sliding,aging_1,aging_1,1,1,22184.086,43092.104,47480.148,15002.824,22184.086,43092.104,47480.148,15002.824,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed1/fifo,oracle,shortest,oracle_shortest,1,1,15999.528,35790.57,216971.491,9525.503,15999.528,35790.57,216971.491,9525.503,0.0,0.0,0.0,0.0,65,65,一致
+E11 identity,real-v7/seed1/fifo,calibrated,shortest,shortest_calibrated,1,1,19167.691,73595.899,149204.583,12693.666,19167.691,73595.899,149204.583,12693.666,0.0,0.0,0.0,0.0,85,85,一致
+E11 identity,real-v7/seed1/fifo,calibrated,hrrn,hrrn_calibrated,1,1,20370.903,43670.859,51000.198,13896.878,20370.903,43670.859,51000.198,13896.878,0.0,0.0,0.0,0.0,2,2,一致
+E11 identity,real-v7/seed1/fifo,calibrated,ratio_1,ratio_1,1,1,20373.266,43670.859,51000.198,13899.241,20373.266,43670.859,51000.198,13899.241,0.0,0.0,0.0,0.0,4,4,一致
+E11 identity,real-v7/seed1/fifo,calibrated,ratio_4,ratio_4,1,1,20743.703,48207.424,55440.319,14269.678,20743.703,48207.424,55440.319,14269.678,0.0,0.0,0.0,0.0,28,28,一致
+E11 identity,real-v7/seed1/fifo,sliding,shortest,shortest_sliding,1,1,21752.341,94752.319,123532.899,15278.316,21752.341,94752.319,123532.899,15278.316,0.0,0.0,0.0,0.0,84,84,一致
+E11 identity,real-v7/seed1/fifo,sliding,hrrn,hrrn_sliding,1,1,20379.678,44486.899,51000.198,13905.653,20379.678,44486.899,51000.198,13905.653,0.0,0.0,0.0,0.0,5,5,一致
+E11 identity,real-v7/seed1/fifo,sliding,aging_1,aging_1,1,1,20278.128,43670.859,48207.424,13804.103,20278.128,43670.859,48207.424,13804.103,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed1/hrrn_calibrated,oracle,shortest,oracle_shortest,1,1,15392.211,51102.57,112297.198,8776.198,15392.211,51102.57,112297.198,8776.198,0.0,0.0,0.0,0.0,53,53,一致
+E11 identity,real-v7/seed1/hrrn_calibrated,calibrated,shortest,shortest_calibrated,1,1,19036.486,77080.899,119520.75,12420.473,19036.486,77080.899,119520.75,12420.473,0.0,0.0,0.0,0.0,81,81,一致
+E11 identity,real-v7/seed1/hrrn_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,18951.573,43932.654,48630.424,12335.561,18951.573,43932.654,48630.424,12335.561,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed1/hrrn_calibrated,calibrated,ratio_1,ratio_1,1,1,19173.261,43932.654,48630.424,12557.248,19173.261,43932.654,48630.424,12557.248,0.0,0.0,0.0,0.0,2,2,一致
+E11 identity,real-v7/seed1/hrrn_calibrated,calibrated,ratio_4,ratio_4,1,1,20519.711,47806.966,50641.198,13903.698,20519.711,47806.966,50641.198,13903.698,0.0,0.0,0.0,0.0,33,33,一致
+E11 identity,real-v7/seed1/hrrn_calibrated,sliding,shortest,shortest_sliding,1,1,21152.098,91864.424,130549.899,14536.086,21152.098,91864.424,130549.899,14536.086,0.0,0.0,0.0,0.0,83,83,一致
+E11 identity,real-v7/seed1/hrrn_calibrated,sliding,hrrn,hrrn_sliding,1,1,18933.998,45262.593,49286.424,12317.986,18933.998,45262.593,49286.424,12317.986,0.0,0.0,0.0,0.0,3,3,一致
+E11 identity,real-v7/seed1/hrrn_calibrated,sliding,aging_1,aging_1,1,1,18951.573,43932.654,48630.424,12335.561,18951.573,43932.654,48630.424,12335.561,0.0,0.0,0.0,0.0,0,0,一致
+E11 identity,real-v7/seed1/hrrn_sliding,oracle,shortest,oracle_shortest,1,1,17485.406,37167.593,215158.491,10821.931,17485.406,37167.593,215158.491,10821.931,0.0,0.0,0.0,0.0,71,71,一致
+E11 identity,real-v7/seed1/hrrn_sliding,calibrated,shortest,shortest_calibrated,1,1,21560.243,77128.898,166594.583,14896.768,21560.243,77128.898,166594.583,14896.768,0.0,0.0,0.0,0.0,103,103,一致
+E11 identity,real-v7/seed1/hrrn_sliding,calibrated,hrrn,hrrn_calibrated,1,1,21550.618,48589.593,55094.198,14887.143,21550.618,48589.593,55094.198,14887.143,0.0,0.0,0.0,0.0,1,1,一致
+E11 identity,real-v7/seed1/hrrn_sliding,calibrated,ratio_1,ratio_1,1,1,21744.556,48589.593,55094.198,15081.081,21744.556,48589.593,55094.198,15081.081,0.0,0.0,0.0,0.0,3,3,一致
+E11 identity,real-v7/seed1/hrrn_sliding,calibrated,ratio_4,ratio_4,1,1,23131.731,50229.477,55094.198,16468.256,23131.731,50229.477,55094.198,16468.256,0.0,0.0,0.0,0.0,36,36,一致
+E11 identity,real-v7/seed1/hrrn_sliding,sliding,shortest,shortest_sliding,1,1,22945.968,95112.319,126097.75,16282.493,22945.968,95112.319,126097.75,16282.493,0.0,0.0,0.0,0.0,87,87,一致
+E11 identity,real-v7/seed1/hrrn_sliding,sliding,hrrn,hrrn_sliding,1,1,21569.768,48589.593,53567.424,14906.293,21569.768,48589.593,53567.424,14906.293,0.0,0.0,0.0,0.0,3,3,一致
+E11 identity,real-v7/seed1/hrrn_sliding,sliding,aging_1,aging_1,1,1,21559.593,48385.654,52973.424,14896.118,21559.593,48385.654,52973.424,14896.118,0.0,0.0,0.0,0.0,0,0,一致
+E12 gamma=1.0,real/overload_policies/bounded_aging_shortest,calibrated,hrrn,hrrn_calibrated,1,1,25637.839,50246.454,52840.783,17632.764,25637.839,50246.454,52840.783,17632.764,0.0,0.0,0.0,0.0,,11,一致
+E12 gamma=1.0,real/overload_policies/bounded_aging_shortest,sliding,hrrn,hrrn_sliding,1,1,26722.239,50246.454,52840.783,18717.164,26722.239,50246.454,52840.783,18717.164,0.0,0.0,0.0,0.0,,7,一致
+E12 gamma=1.0,real/overload_policies/bounded_fifo,calibrated,hrrn,hrrn_calibrated,1,1,24565.547,47189.327,53111.657,16547.572,24565.547,47189.327,53111.657,16547.572,0.0,0.0,0.0,0.0,,10,一致
+E12 gamma=1.0,real/overload_policies/bounded_fifo,sliding,hrrn,hrrn_sliding,1,1,25491.347,47189.327,53111.657,17473.372,25491.347,47189.327,53111.657,17473.372,0.0,0.0,0.0,0.0,,6,一致
+E12 gamma=1.0,real/overload_policies/bounded_hrrn,calibrated,hrrn,hrrn_calibrated,1,1,23616.472,45000.327,53219.657,15595.797,23616.472,45000.327,53219.657,15595.797,0.0,0.0,0.0,0.0,,13,一致
+E12 gamma=1.0,real/overload_policies/bounded_hrrn,sliding,hrrn,hrrn_sliding,1,1,25343.447,45000.327,53219.657,17322.772,25343.447,45000.327,53219.657,17322.772,0.0,0.0,0.0,0.0,,5,一致
+E12 gamma=1.0,real/steady_mechanism/batched,calibrated,hrrn,hrrn_calibrated,1,1,25439.964,57735.454,62205.783,17261.689,25439.964,57735.454,62205.783,17261.689,0.0,0.0,0.0,0.0,,10,一致
+E12 gamma=1.0,real/steady_mechanism/batched,sliding,hrrn,hrrn_sliding,1,1,26364.539,57735.454,62205.783,18186.264,26364.539,57735.454,62205.783,18186.264,0.0,0.0,0.0,0.0,,7,一致
+E12 gamma=1.0,real/steady_mechanism/bounded_fifo,calibrated,hrrn,hrrn_calibrated,1,1,27037.447,52796.327,58062.657,18895.697,27037.447,52796.327,58062.657,18895.697,0.0,0.0,0.0,0.0,,11,一致
+E12 gamma=1.0,real/steady_mechanism/bounded_fifo,sliding,hrrn,hrrn_sliding,1,1,28150.722,52796.327,58062.657,20008.972,28150.722,52796.327,58062.657,20008.972,0.0,0.0,0.0,0.0,,6,一致
+E12 gamma=1.0,real-v3/seed0/fifo,calibrated,hrrn,hrrn_calibrated,1,1,33390.302,75872.22,88096.977,25737.577,33390.302,75872.22,88096.977,25737.577,0.0,0.0,0.0,0.0,,59,一致
+E12 gamma=1.0,real-v3/seed0/fifo,sliding,hrrn,hrrn_sliding,1,1,34583.115,75872.22,88096.977,26930.39,34583.115,75872.22,88096.977,26930.39,0.0,0.0,0.0,0.0,,53,一致
+E12 gamma=1.0,real-v3/seed0/hrrn_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,25238.506,61070.977,69731.532,17775.619,25238.506,61070.977,69731.532,17775.619,0.0,0.0,0.0,0.0,,38,一致
+E12 gamma=1.0,real-v3/seed0/hrrn_calibrated,sliding,hrrn,hrrn_sliding,1,1,26306.606,60540.73,76711.517,18843.719,26306.606,60540.73,76711.517,18843.719,0.0,0.0,0.0,0.0,,34,一致
+E12 gamma=1.0,real-v3/seed0/hrrn_sliding,calibrated,hrrn,hrrn_calibrated,1,1,37838.79,90060.22,104456.977,29988.202,37838.79,90060.22,104456.977,29988.202,0.0,0.0,0.0,0.0,,64,一致
+E12 gamma=1.0,real-v3/seed0/hrrn_sliding,sliding,hrrn,hrrn_sliding,1,1,39266.902,90060.22,108532.021,31416.315,39266.902,90060.22,108532.021,31416.315,0.0,0.0,0.0,0.0,,56,一致
+E12 gamma=1.0,real-v3/seed0/shortest_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,27900.652,67517.22,83256.977,20322.677,27900.652,67517.22,83256.977,20322.677,0.0,0.0,0.0,0.0,,46,一致
+E12 gamma=1.0,real-v3/seed0/shortest_calibrated,sliding,hrrn,hrrn_sliding,1,1,28910.44,67517.22,83256.977,21332.465,28910.44,67517.22,83256.977,21332.465,0.0,0.0,0.0,0.0,,41,一致
+E12 gamma=1.0,real-v3/seed1/fifo,calibrated,hrrn,hrrn_calibrated,1,1,19525.581,48916.654,54114.424,12792.931,19525.581,48916.654,54114.424,12792.931,0.0,0.0,0.0,0.0,,30,一致
+E12 gamma=1.0,real-v3/seed1/fifo,sliding,hrrn,hrrn_sliding,1,1,20054.906,48916.654,54114.424,13322.256,20054.906,48916.654,54114.424,13322.256,0.0,0.0,0.0,0.0,,27,一致
+E12 gamma=1.0,real-v3/seed1/hrrn_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,18020.619,36590.593,43321.966,11332.344,18020.619,36590.593,43321.966,11332.344,0.0,0.0,0.0,0.0,,28,一致
+E12 gamma=1.0,real-v3/seed1/hrrn_calibrated,sliding,hrrn,hrrn_sliding,1,1,18664.782,36590.593,43321.966,11976.507,18664.782,36590.593,43321.966,11976.507,0.0,0.0,0.0,0.0,,24,一致
+E12 gamma=1.0,real-v3/seed1/hrrn_sliding,calibrated,hrrn,hrrn_calibrated,1,1,17360.554,42122.859,46222.424,10641.991,17360.554,42122.859,46222.424,10641.991,0.0,0.0,0.0,0.0,,25,一致
+E12 gamma=1.0,real-v3/seed1/hrrn_sliding,sliding,hrrn,hrrn_sliding,1,1,17863.079,42122.859,46222.424,11144.516,17863.079,42122.859,46222.424,11144.516,0.0,0.0,0.0,0.0,,22,一致
+E12 gamma=1.0,real-v3/seed1/shortest_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,19257.668,46932.654,52993.966,12415.505,19257.668,46932.654,52993.966,12415.505,0.0,0.0,0.0,0.0,,28,一致
+E12 gamma=1.0,real-v3/seed1/shortest_calibrated,sliding,hrrn,hrrn_sliding,1,1,19643.793,46932.654,52993.966,12801.63,19643.793,46932.654,52993.966,12801.63,0.0,0.0,0.0,0.0,,25,一致
+E12 gamma=1.0,real-v7/seed0/fifo,calibrated,hrrn,hrrn_calibrated,1,1,29662.965,57786.293,63562.021,22267.865,29662.965,57786.293,63562.021,22267.865,0.0,0.0,0.0,0.0,,0,一致
+E12 gamma=1.0,real-v7/seed0/fifo,sliding,hrrn,hrrn_sliding,1,1,29764.127,57786.293,63562.021,22369.027,29764.127,57786.293,63562.021,22369.027,0.0,0.0,0.0,0.0,,1,一致
+E12 gamma=1.0,real-v7/seed0/hrrn_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,31526.702,50767.22,55072.293,24245.402,31526.702,50767.22,55072.293,24245.402,0.0,0.0,0.0,0.0,,2,一致
+E12 gamma=1.0,real-v7/seed0/hrrn_calibrated,sliding,hrrn,hrrn_sliding,1,1,31533.152,49225.977,61138.103,24251.852,31533.152,49225.977,61138.103,24251.852,0.0,0.0,0.0,0.0,,3,一致
+E12 gamma=1.0,real-v7/seed0/hrrn_sliding,calibrated,hrrn,hrrn_calibrated,1,1,22184.086,43092.104,47480.148,15002.824,22184.086,43092.104,47480.148,15002.824,0.0,0.0,0.0,0.0,,0,一致
+E12 gamma=1.0,real-v7/seed0/hrrn_sliding,sliding,hrrn,hrrn_sliding,1,1,22063.974,43092.104,47480.148,14882.711,22063.974,43092.104,47480.148,14882.711,0.0,0.0,0.0,0.0,,1,一致
+E12 gamma=1.0,real-v7/seed1/fifo,calibrated,hrrn,hrrn_calibrated,1,1,20370.903,43670.859,51000.198,13896.878,20370.903,43670.859,51000.198,13896.878,0.0,0.0,0.0,0.0,,2,一致
+E12 gamma=1.0,real-v7/seed1/fifo,sliding,hrrn,hrrn_sliding,1,1,20379.678,44486.899,51000.198,13905.653,20379.678,44486.899,51000.198,13905.653,0.0,0.0,0.0,0.0,,5,一致
+E12 gamma=1.0,real-v7/seed1/hrrn_calibrated,calibrated,hrrn,hrrn_calibrated,1,1,18951.573,43932.654,48630.424,12335.561,18951.573,43932.654,48630.424,12335.561,0.0,0.0,0.0,0.0,,0,一致
+E12 gamma=1.0,real-v7/seed1/hrrn_calibrated,sliding,hrrn,hrrn_sliding,1,1,18933.998,45262.593,49286.424,12317.986,18933.998,45262.593,49286.424,12317.986,0.0,0.0,0.0,0.0,,3,一致
+E12 gamma=1.0,real-v7/seed1/hrrn_sliding,calibrated,hrrn,hrrn_calibrated,1,1,21550.618,48589.593,55094.198,14887.143,21550.618,48589.593,55094.198,14887.143,0.0,0.0,0.0,0.0,,1,一致
+E12 gamma=1.0,real-v7/seed1/hrrn_sliding,sliding,hrrn,hrrn_sliding,1,1,21569.768,48589.593,53567.424,14906.293,21569.768,48589.593,53567.424,14906.293,0.0,0.0,0.0,0.0,,3,一致
+E12 reference fifo,real/overload_policies/bounded_aging_shortest,oracle,fifo,fifo,1,1,28016.414,50246.454,52840.783,20011.339,28016.414,50246.454,52840.783,20011.339,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/overload_policies/bounded_aging_shortest,oracle,shortest,oracle_shortest,1,1,22683.614,72236.388,169162.709,14678.539,22683.614,72236.388,169162.709,14678.539,0.0,0.0,0.0,0.0,,48,一致
+E12 reference fifo,real/overload_policies/bounded_aging_shortest,calibrated,fifo,fifo,1,1,28016.414,50246.454,52840.783,20011.339,28016.414,50246.454,52840.783,20011.339,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/overload_policies/bounded_aging_shortest,calibrated,shortest,shortest_calibrated,1,1,22829.314,54361.388,169162.709,14824.239,22829.314,54361.388,169162.709,14824.239,0.0,0.0,0.0,0.0,,49,一致
+E12 reference fifo,real/overload_policies/bounded_aging_shortest,sliding,fifo,fifo,1,1,28016.414,50246.454,52840.783,20011.339,28016.414,50246.454,52840.783,20011.339,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/overload_policies/bounded_aging_shortest,sliding,shortest,shortest_sliding,1,1,26465.714,113668.691,132278.711,18460.639,26465.714,113668.691,132278.711,18460.639,0.0,0.0,0.0,0.0,,42,一致
+E12 reference fifo,real/overload_policies/bounded_fifo,oracle,fifo,fifo,1,1,26923.397,47189.327,53111.657,18905.422,26923.397,47189.327,53111.657,18905.422,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/overload_policies/bounded_fifo,oracle,shortest,oracle_shortest,1,1,22624.847,66650.853,116563.133,14606.872,22624.847,66650.853,116563.133,14606.872,0.0,0.0,0.0,0.0,,38,一致
+E12 reference fifo,real/overload_policies/bounded_fifo,calibrated,fifo,fifo,1,1,26923.397,47189.327,53111.657,18905.422,26923.397,47189.327,53111.657,18905.422,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/overload_policies/bounded_fifo,calibrated,shortest,shortest_calibrated,1,1,24002.172,73127.388,169433.583,15984.197,24002.172,73127.388,169433.583,15984.197,0.0,0.0,0.0,0.0,,51,一致
+E12 reference fifo,real/overload_policies/bounded_fifo,sliding,fifo,fifo,1,1,26923.397,47189.327,53111.657,18905.422,26923.397,47189.327,53111.657,18905.422,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/overload_policies/bounded_fifo,sliding,shortest,shortest_sliding,1,1,24795.622,52011.653,132533.584,16777.647,24795.622,52011.653,132533.584,16777.647,0.0,0.0,0.0,0.0,,41,一致
+E12 reference fifo,real/overload_policies/bounded_hrrn,oracle,fifo,fifo,1,1,26495.747,45000.327,53219.657,18475.072,26495.747,45000.327,53219.657,18475.072,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/overload_policies/bounded_hrrn,oracle,shortest,oracle_shortest,1,1,21893.847,95395.879,138406.24,13873.172,21893.847,95395.879,138406.24,13873.172,0.0,0.0,0.0,0.0,,40,一致
+E12 reference fifo,real/overload_policies/bounded_hrrn,calibrated,fifo,fifo,1,1,26495.747,45000.327,53219.657,18475.072,26495.747,45000.327,53219.657,18475.072,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/overload_policies/bounded_hrrn,calibrated,shortest,shortest_calibrated,1,1,23013.672,77141.388,155042.605,14992.997,23013.672,77141.388,155042.605,14992.997,0.0,0.0,0.0,0.0,,50,一致
+E12 reference fifo,real/overload_policies/bounded_hrrn,sliding,fifo,fifo,1,1,26495.747,45000.327,53219.657,18475.072,26495.747,45000.327,53219.657,18475.072,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/overload_policies/bounded_hrrn,sliding,shortest,shortest_sliding,1,1,26549.222,51649.589,134641.584,18528.547,26549.222,51649.589,134641.584,18528.547,0.0,0.0,0.0,0.0,,36,一致
+E12 reference fifo,real/steady_mechanism/batched,oracle,fifo,fifo,1,1,27612.164,57735.454,62205.783,19433.889,27612.164,57735.454,62205.783,19433.889,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/steady_mechanism/batched,oracle,shortest,oracle_shortest,1,1,21744.039,75280.719,153797.366,13565.764,21744.039,75280.719,153797.366,13565.764,0.0,0.0,0.0,0.0,,38,一致
+E12 reference fifo,real/steady_mechanism/batched,calibrated,fifo,fifo,1,1,27612.164,57735.454,62205.783,19433.889,27612.164,57735.454,62205.783,19433.889,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/steady_mechanism/batched,calibrated,shortest,shortest_calibrated,1,1,23966.589,70035.388,178527.709,15788.314,23966.589,70035.388,178527.709,15788.314,0.0,0.0,0.0,0.0,,52,一致
+E12 reference fifo,real/steady_mechanism/batched,sliding,fifo,fifo,1,1,27612.164,57735.454,62205.783,19433.889,27612.164,57735.454,62205.783,19433.889,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/steady_mechanism/batched,sliding,shortest,shortest_sliding,1,1,27288.889,123033.691,142908.711,19110.614,27288.889,123033.691,142908.711,19110.614,0.0,0.0,0.0,0.0,,45,一致
+E12 reference fifo,real/steady_mechanism/bounded_fifo,oracle,fifo,fifo,1,1,29541.772,52796.327,58062.657,21400.022,29541.772,52796.327,58062.657,21400.022,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/steady_mechanism/bounded_fifo,oracle,shortest,oracle_shortest,1,1,24422.297,80571.853,181510.913,16280.547,24422.297,80571.853,181510.913,16280.547,0.0,0.0,0.0,0.0,,54,一致
+E12 reference fifo,real/steady_mechanism/bounded_fifo,calibrated,fifo,fifo,1,1,29541.772,52796.327,58062.657,21400.022,29541.772,52796.327,58062.657,21400.022,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/steady_mechanism/bounded_fifo,calibrated,shortest,shortest_calibrated,1,1,25741.047,98078.565,174384.583,17599.297,25741.047,98078.565,174384.583,17599.297,0.0,0.0,0.0,0.0,,62,一致
+E12 reference fifo,real/steady_mechanism/bounded_fifo,sliding,fifo,fifo,1,1,29541.772,52796.327,58062.657,21400.022,29541.772,52796.327,58062.657,21400.022,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real/steady_mechanism/bounded_fifo,sliding,shortest,shortest_sliding,1,1,25649.672,118890.565,137328.584,17507.922,25649.672,118890.565,137328.584,17507.922,0.0,0.0,0.0,0.0,,48,一致
+E12 reference fifo,real-v3/seed0/fifo,oracle,fifo,fifo,1,1,40086.415,75918.467,80828.021,32433.69,40086.415,75918.467,80828.021,32433.69,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/fifo,oracle,shortest,oracle_shortest,1,1,29287.19,105533.327,461502.875,21634.465,29287.19,105533.327,461502.875,21634.465,0.0,0.0,0.0,0.0,,167,一致
+E12 reference fifo,real-v3/seed0/fifo,calibrated,fifo,fifo,1,1,40086.415,75918.467,80828.021,32433.69,40086.415,75918.467,80828.021,32433.69,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/fifo,calibrated,shortest,shortest_calibrated,1,1,30367.765,105533.327,462470.875,22715.04,30367.765,105533.327,462470.875,22715.04,0.0,0.0,0.0,0.0,,167,一致
+E12 reference fifo,real-v3/seed0/fifo,sliding,fifo,fifo,1,1,40086.415,75918.467,80828.021,32433.69,40086.415,75918.467,80828.021,32433.69,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/fifo,sliding,shortest,shortest_sliding,1,1,32341.477,117480.007,209697.704,24688.752,32341.477,117480.007,209697.704,24688.752,0.0,0.0,0.0,0.0,,152,一致
+E12 reference fifo,real-v3/seed0/hrrn_calibrated,oracle,fifo,fifo,1,1,29570.131,62174.803,67856.532,22107.244,29570.131,62174.803,67856.532,22107.244,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/hrrn_calibrated,oracle,shortest,oracle_shortest,1,1,23342.956,95652.532,180703.392,15880.069,23342.956,95652.532,180703.392,15880.069,0.0,0.0,0.0,0.0,,103,一致
+E12 reference fifo,real-v3/seed0/hrrn_calibrated,calibrated,fifo,fifo,1,1,29570.131,62174.803,67856.532,22107.244,29570.131,62174.803,67856.532,22107.244,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/hrrn_calibrated,calibrated,shortest,shortest_calibrated,1,1,24312.181,98482.838,227803.214,16849.294,24312.181,98482.838,227803.214,16849.294,0.0,0.0,0.0,0.0,,108,一致
+E12 reference fifo,real-v3/seed0/hrrn_calibrated,sliding,fifo,fifo,1,1,29570.131,62174.803,67856.532,22107.244,29570.131,62174.803,67856.532,22107.244,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/hrrn_calibrated,sliding,shortest,shortest_sliding,1,1,24335.344,100126.305,116081.309,16872.456,24335.344,100126.305,116081.309,16872.456,0.0,0.0,0.0,0.0,,93,一致
+E12 reference fifo,real-v3/seed0/hrrn_sliding,oracle,fifo,fifo,1,1,45139.215,91897.293,97580.021,37288.627,45139.215,91897.293,97580.021,37288.627,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/hrrn_sliding,oracle,shortest,oracle_shortest,1,1,33024.152,111286.153,449783.584,25173.565,33024.152,111286.153,449783.584,25173.565,0.0,0.0,0.0,0.0,,195,一致
+E12 reference fifo,real-v3/seed0/hrrn_sliding,calibrated,fifo,fifo,1,1,45139.215,91897.293,97580.021,37288.627,45139.215,91897.293,97580.021,37288.627,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/hrrn_sliding,calibrated,shortest,shortest_calibrated,1,1,36895.827,130204.443,361860.327,29045.24,36895.827,130204.443,361860.327,29045.24,0.0,0.0,0.0,0.0,,204,一致
+E12 reference fifo,real-v3/seed0/hrrn_sliding,sliding,fifo,fifo,1,1,45139.215,91897.293,97580.021,37288.627,45139.215,91897.293,97580.021,37288.627,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/hrrn_sliding,sliding,shortest,shortest_sliding,1,1,37763.29,112040.704,285549.063,29912.702,37763.29,112040.704,285549.063,29912.702,0.0,0.0,0.0,0.0,,181,一致
+E12 reference fifo,real-v3/seed0/shortest_calibrated,oracle,fifo,fifo,1,1,33019.952,69938.467,75387.103,25441.977,33019.952,69938.467,75387.103,25441.977,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/shortest_calibrated,oracle,shortest,oracle_shortest,1,1,25128.252,111310.704,192956.24,17550.277,25128.252,111310.704,192956.24,17550.277,0.0,0.0,0.0,0.0,,125,一致
+E12 reference fifo,real-v3/seed0/shortest_calibrated,calibrated,fifo,fifo,1,1,33019.952,69938.467,75387.103,25441.977,33019.952,69938.467,75387.103,25441.977,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/shortest_calibrated,calibrated,shortest,shortest_calibrated,1,1,27253.74,105782.22,263810.549,19675.765,27253.74,105782.22,263810.549,19675.765,0.0,0.0,0.0,0.0,,126,一致
+E12 reference fifo,real-v3/seed0/shortest_calibrated,sliding,fifo,fifo,1,1,33019.952,69938.467,75387.103,25441.977,33019.952,69938.467,75387.103,25441.977,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed0/shortest_calibrated,sliding,shortest,shortest_sliding,1,1,27972.902,111500.007,140716.96,20394.927,27972.902,111500.007,140716.96,20394.927,0.0,0.0,0.0,0.0,,108,一致
+E12 reference fifo,real-v3/seed1/fifo,oracle,fifo,fifo,1,1,22745.293,47385.654,51583.424,16012.643,22745.293,47385.654,51583.424,16012.643,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/fifo,oracle,shortest,oracle_shortest,1,1,17487.831,39990.526,192305.804,10755.181,17487.831,39990.526,192305.804,10755.181,0.0,0.0,0.0,0.0,,73,一致
+E12 reference fifo,real-v3/seed1/fifo,calibrated,fifo,fifo,1,1,22745.293,47385.654,51583.424,16012.643,22745.293,47385.654,51583.424,16012.643,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/fifo,calibrated,shortest,shortest_calibrated,1,1,17948.118,53713.954,196086.804,11215.468,17948.118,53713.954,196086.804,11215.468,0.0,0.0,0.0,0.0,,78,一致
+E12 reference fifo,real-v3/seed1/fifo,sliding,fifo,fifo,1,1,22745.293,47385.654,51583.424,16012.643,22745.293,47385.654,51583.424,16012.643,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/fifo,sliding,shortest,shortest_sliding,1,1,18608.443,60728.966,127970.181,11875.793,18608.443,60728.966,127970.181,11875.793,0.0,0.0,0.0,0.0,,69,一致
+E12 reference fifo,real-v3/seed1/hrrn_calibrated,oracle,fifo,fifo,1,1,21097.207,35762.593,41681.966,14408.932,21097.207,35762.593,41681.966,14408.932,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/hrrn_calibrated,oracle,shortest,oracle_shortest,1,1,16702.307,40950.459,220469.319,10014.032,16702.307,40950.459,220469.319,10014.032,0.0,0.0,0.0,0.0,,65,一致
+E12 reference fifo,real-v3/seed1/hrrn_calibrated,calibrated,fifo,fifo,1,1,21097.207,35762.593,41681.966,14408.932,21097.207,35762.593,41681.966,14408.932,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/hrrn_calibrated,calibrated,shortest,shortest_calibrated,1,1,17221.444,63095.267,155758.804,10533.169,17221.444,63095.267,155758.804,10533.169,0.0,0.0,0.0,0.0,,71,一致
+E12 reference fifo,real-v3/seed1/hrrn_calibrated,sliding,fifo,fifo,1,1,21097.207,35762.593,41681.966,14408.932,21097.207,35762.593,41681.966,14408.932,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/hrrn_calibrated,sliding,shortest,shortest_sliding,1,1,17606.132,53485.181,142501.583,10917.857,17606.132,53485.181,142501.583,10917.857,0.0,0.0,0.0,0.0,,68,一致
+E12 reference fifo,real-v3/seed1/hrrn_sliding,oracle,fifo,fifo,1,1,20070.766,41019.084,42948.593,13352.204,20070.766,41019.084,42948.593,13352.204,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/hrrn_sliding,oracle,shortest,oracle_shortest,1,1,16171.316,38752.491,151018.57,9452.754,16171.316,38752.491,151018.57,9452.754,0.0,0.0,0.0,0.0,,54,一致
+E12 reference fifo,real-v3/seed1/hrrn_sliding,calibrated,fifo,fifo,1,1,20070.766,41019.084,42948.593,13352.204,20070.766,41019.084,42948.593,13352.204,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/hrrn_sliding,calibrated,shortest,shortest_calibrated,1,1,16690.441,31783.267,195178.804,9971.879,16690.441,31783.267,195178.804,9971.879,0.0,0.0,0.0,0.0,,68,一致
+E12 reference fifo,real-v3/seed1/hrrn_sliding,sliding,fifo,fifo,1,1,20070.766,41019.084,42948.593,13352.204,20070.766,41019.084,42948.593,13352.204,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/hrrn_sliding,sliding,shortest,shortest_sliding,1,1,16641.454,54720.181,105031.583,9922.891,16641.454,54720.181,105031.583,9922.891,0.0,0.0,0.0,0.0,,56,一致
+E12 reference fifo,real-v3/seed1/shortest_calibrated,oracle,fifo,fifo,1,1,22329.055,46115.084,50353.966,15486.893,22329.055,46115.084,50353.966,15486.893,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/shortest_calibrated,oracle,shortest,oracle_shortest,1,1,17887.48,49080.491,167704.181,11045.318,17887.48,49080.491,167704.181,11045.318,0.0,0.0,0.0,0.0,,70,一致
+E12 reference fifo,real-v3/seed1/shortest_calibrated,calibrated,fifo,fifo,1,1,22329.055,46115.084,50353.966,15486.893,22329.055,46115.084,50353.966,15486.893,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/shortest_calibrated,calibrated,shortest,shortest_calibrated,1,1,18559.255,48798.267,200118.804,11717.093,18559.255,48798.267,200118.804,11717.093,0.0,0.0,0.0,0.0,,69,一致
+E12 reference fifo,real-v3/seed1/shortest_calibrated,sliding,fifo,fifo,1,1,22329.055,46115.084,50353.966,15486.893,22329.055,46115.084,50353.966,15486.893,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v3/seed1/shortest_calibrated,sliding,shortest,shortest_sliding,1,1,18901.98,41579.267,155939.583,12059.818,18901.98,41579.267,155939.583,12059.818,0.0,0.0,0.0,0.0,,67,一致
+E12 reference fifo,real-v7/seed0/fifo,oracle,fifo,fifo,1,1,29662.965,57786.293,63562.021,22267.865,29662.965,57786.293,63562.021,22267.865,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed0/fifo,oracle,shortest,oracle_shortest,1,1,22962.677,94273.089,186909.881,15567.577,22962.677,94273.089,186909.881,15567.577,0.0,0.0,0.0,0.0,,111,一致
+E12 reference fifo,real-v7/seed0/fifo,calibrated,fifo,fifo,1,1,29662.965,57786.293,63562.021,22267.865,29662.965,57786.293,63562.021,22267.865,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed0/fifo,calibrated,shortest,shortest_calibrated,1,1,32803.502,95995.007,244821.476,25408.402,32803.502,95995.007,244821.476,25408.402,0.0,0.0,0.0,0.0,,167,一致
+E12 reference fifo,real-v7/seed0/fifo,sliding,fifo,fifo,1,1,29662.965,57786.293,63562.021,22267.865,29662.965,57786.293,63562.021,22267.865,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed0/fifo,sliding,shortest,shortest_sliding,1,1,29272.515,92488.795,147932.098,21877.415,29272.515,92488.795,147932.098,21877.415,0.0,0.0,0.0,0.0,,107,一致
+E12 reference fifo,real-v7/seed0/hrrn_calibrated,oracle,fifo,fifo,1,1,31538.415,49225.977,52360.007,24257.115,31538.415,49225.977,52360.007,24257.115,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed0/hrrn_calibrated,oracle,shortest,oracle_shortest,1,1,23649.815,84827.913,212810.704,16368.515,23649.815,84827.913,212810.704,16368.515,0.0,0.0,0.0,0.0,,120,一致
+E12 reference fifo,real-v7/seed0/hrrn_calibrated,calibrated,fifo,fifo,1,1,31538.415,49225.977,52360.007,24257.115,31538.415,49225.977,52360.007,24257.115,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed0/hrrn_calibrated,calibrated,shortest,shortest_calibrated,1,1,36463.515,145004.565,350384.879,29182.215,36463.515,145004.565,350384.879,29182.215,0.0,0.0,0.0,0.0,,218,一致
+E12 reference fifo,real-v7/seed0/hrrn_calibrated,sliding,fifo,fifo,1,1,31538.415,49225.977,52360.007,24257.115,31538.415,49225.977,52360.007,24257.115,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed0/hrrn_calibrated,sliding,shortest,shortest_sliding,1,1,34532.702,79342.098,350384.879,27251.402,34532.702,79342.098,350384.879,27251.402,0.0,0.0,0.0,0.0,,173,一致
+E12 reference fifo,real-v7/seed0/hrrn_sliding,oracle,fifo,fifo,1,1,22184.086,43092.104,47480.148,15002.824,22184.086,43092.104,47480.148,15002.824,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed0/hrrn_sliding,oracle,shortest,oracle_shortest,1,1,18174.836,51340.711,127876.925,10993.574,18174.836,51340.711,127876.925,10993.574,0.0,0.0,0.0,0.0,,68,一致
+E12 reference fifo,real-v7/seed0/hrrn_sliding,calibrated,fifo,fifo,1,1,22184.086,43092.104,47480.148,15002.824,22184.086,43092.104,47480.148,15002.824,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed0/hrrn_sliding,calibrated,shortest,shortest_calibrated,1,1,26726.861,68769.224,244067.603,19545.599,26726.861,68769.224,244067.603,19545.599,0.0,0.0,0.0,0.0,,130,一致
+E12 reference fifo,real-v7/seed0/hrrn_sliding,sliding,fifo,fifo,1,1,22184.086,43092.104,47480.148,15002.824,22184.086,43092.104,47480.148,15002.824,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed0/hrrn_sliding,sliding,shortest,shortest_sliding,1,1,24913.749,71007.133,116703.005,17732.486,24913.749,71007.133,116703.005,17732.486,0.0,0.0,0.0,0.0,,89,一致
+E12 reference fifo,real-v7/seed1/fifo,oracle,fifo,fifo,1,1,20278.128,43670.859,48207.424,13804.103,20278.128,43670.859,48207.424,13804.103,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed1/fifo,oracle,shortest,oracle_shortest,1,1,15999.528,35790.57,216971.491,9525.503,15999.528,35790.57,216971.491,9525.503,0.0,0.0,0.0,0.0,,65,一致
+E12 reference fifo,real-v7/seed1/fifo,calibrated,fifo,fifo,1,1,20278.128,43670.859,48207.424,13804.103,20278.128,43670.859,48207.424,13804.103,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed1/fifo,calibrated,shortest,shortest_calibrated,1,1,19167.691,73595.899,149204.583,12693.666,19167.691,73595.899,149204.583,12693.666,0.0,0.0,0.0,0.0,,85,一致
+E12 reference fifo,real-v7/seed1/fifo,sliding,fifo,fifo,1,1,20278.128,43670.859,48207.424,13804.103,20278.128,43670.859,48207.424,13804.103,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed1/fifo,sliding,shortest,shortest_sliding,1,1,21752.341,94752.319,123532.899,15278.316,21752.341,94752.319,123532.899,15278.316,0.0,0.0,0.0,0.0,,84,一致
+E12 reference fifo,real-v7/seed1/hrrn_calibrated,oracle,fifo,fifo,1,1,18951.573,43932.654,48630.424,12335.561,18951.573,43932.654,48630.424,12335.561,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed1/hrrn_calibrated,oracle,shortest,oracle_shortest,1,1,15392.211,51102.57,112297.198,8776.198,15392.211,51102.57,112297.198,8776.198,0.0,0.0,0.0,0.0,,53,一致
+E12 reference fifo,real-v7/seed1/hrrn_calibrated,calibrated,fifo,fifo,1,1,18951.573,43932.654,48630.424,12335.561,18951.573,43932.654,48630.424,12335.561,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed1/hrrn_calibrated,calibrated,shortest,shortest_calibrated,1,1,19036.486,77080.899,119520.75,12420.473,19036.486,77080.899,119520.75,12420.473,0.0,0.0,0.0,0.0,,81,一致
+E12 reference fifo,real-v7/seed1/hrrn_calibrated,sliding,fifo,fifo,1,1,18951.573,43932.654,48630.424,12335.561,18951.573,43932.654,48630.424,12335.561,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed1/hrrn_calibrated,sliding,shortest,shortest_sliding,1,1,21152.098,91864.424,130549.899,14536.086,21152.098,91864.424,130549.899,14536.086,0.0,0.0,0.0,0.0,,83,一致
+E12 reference fifo,real-v7/seed1/hrrn_sliding,oracle,fifo,fifo,1,1,21559.593,48385.654,52973.424,14896.118,21559.593,48385.654,52973.424,14896.118,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed1/hrrn_sliding,oracle,shortest,oracle_shortest,1,1,17485.406,37167.593,215158.491,10821.931,17485.406,37167.593,215158.491,10821.931,0.0,0.0,0.0,0.0,,71,一致
+E12 reference fifo,real-v7/seed1/hrrn_sliding,calibrated,fifo,fifo,1,1,21559.593,48385.654,52973.424,14896.118,21559.593,48385.654,52973.424,14896.118,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed1/hrrn_sliding,calibrated,shortest,shortest_calibrated,1,1,21560.243,77128.898,166594.583,14896.768,21560.243,77128.898,166594.583,14896.768,0.0,0.0,0.0,0.0,,103,一致
+E12 reference fifo,real-v7/seed1/hrrn_sliding,sliding,fifo,fifo,1,1,21559.593,48385.654,52973.424,14896.118,21559.593,48385.654,52973.424,14896.118,0.0,0.0,0.0,0.0,,0,一致
+E12 reference shortest,real-v7/seed1/hrrn_sliding,sliding,shortest,shortest_sliding,1,1,22945.968,95112.319,126097.75,16282.493,22945.968,95112.319,126097.75,16282.493,0.0,0.0,0.0,0.0,,87,一致

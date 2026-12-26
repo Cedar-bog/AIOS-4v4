@@ -1,0 +1,30 @@
+{
+  "events": "docs-4v4\\results-v2\\isolation\\notify\\seed1\\rep1\\run_00\\events.jsonl",
+  "event_count": 1628,
+  "batch_interval": 0.1,
+  "max_concurrency": 8,
+  "scheduler_kind": "notify",
+  "selection_policy": "fifo",
+  "predictor_mode": "sliding",
+  "predictor_params": {},
+  "selection_params": {},
+  "cold_start_ms": 500.0,
+  "predictor_window": 32,
+  "request_timeout": null,
+  "model_name": "mock-model",
+  "llm": {
+    "backend": "mock",
+    "model": "mock-model"
+  },
+  "temperature": null,
+  "git_head": "10e80ca",
+  "started_wall": 1797963569.7188118,
+  "summary": {
+    "tasks": 180,
+    "requests": 180,
+    "delivered": 180,
+    "failed": 0,
+    "wall_ms": 6733.99999999674
+  },
+  "error": null
+}

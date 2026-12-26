@@ -19,11 +19,44 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .compare import compare, format_table
 from .metrics import analyze
+
+_LLM_FLAGS = {
+    "backend": "--backend",
+    "model": "--llm-model",
+    "llm_backend": "--llm-backend",
+    "api_base": "--api-base",
+    "api_key_env": "--api-key-env",
+    "timeout": "--llm-timeout",
+    "temperature": "--temperature",
+    "thinking": "--thinking",
+}
+
+
+def _extra_args(
+    llm_options: Optional[Dict[str, Any]] = None,
+    selection_policy: Optional[str] = None,
+    max_concurrency: Optional[int] = None,
+    request_timeout: Optional[float] = None,
+) -> List[str]:
+    """把可选参数转成 benchmark.runner 的命令行片段。"""
+    args: List[str] = []
+    for key, flag in _LLM_FLAGS.items():
+        value = (llm_options or {}).get(key)
+        if value is not None:
+            args += [flag, str(value)]
+    if selection_policy:
+        args += ["--selection-policy", selection_policy]
+    if max_concurrency is not None:
+        args += ["--max-concurrency", str(max_concurrency)]
+    if request_timeout is not None:
+        args += ["--request-timeout", str(request_timeout)]
+    return args
 
 
 def _sha256(path: Path) -> str:
@@ -48,7 +81,14 @@ def _git_rev(workdir: Path) -> Optional[str]:
         return None
 
 
-def _run_side(workdir: Path, config: str, out_dir: Path, batch_interval: float, model_name: str) -> None:
+def _run_side(
+    workdir: Path,
+    config: str,
+    out_dir: Path,
+    batch_interval: float,
+    model_name: str,
+    extra_args: Optional[List[str]] = None,
+) -> None:
     cmd = [
         sys.executable,
         "-m",
@@ -64,7 +104,7 @@ def _run_side(workdir: Path, config: str, out_dir: Path, batch_interval: float, 
         "--repeats",
         "1",
         "--no-analyze",
-    ]
+    ] + list(extra_args or [])
     subprocess.run(cmd, cwd=str(workdir), check=True)
 
 
@@ -96,12 +136,22 @@ def run_ab(
     out_dir: str,
     batch_interval: float,
     model_name: str = "mock-model",
+    llm_options: Optional[Dict[str, Any]] = None,
+    base_selection_policy: Optional[str] = None,
+    opt_selection_policy: Optional[str] = None,
+    max_concurrency: Optional[int] = None,
+    request_timeout: Optional[float] = None,
+    sleep_between_rounds: float = 0.0,
 ) -> Dict[str, Any]:
     baseline = Path(baseline_dir).resolve()
     optimized = Path(opt_dir).resolve()
     out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
+    common = _extra_args(llm_options, None, max_concurrency, request_timeout)
+    base_args = common + _extra_args(None, base_selection_policy, None, None)
+    opt_args = common + _extra_args(None, opt_selection_policy, None, None)
+    # 两个 worktree 可能是同一分支的不同策略，此时交替运行仍有意义。
     baseline_rounds: List[Path] = []
     opt_rounds: List[Path] = []
 
@@ -111,15 +161,18 @@ def run_ab(
         baseline_rounds.append(baseline_out)
         opt_rounds.append(opt_out)
 
+        if index > 0 and sleep_between_rounds > 0:
+            time.sleep(sleep_between_rounds)
+
         # 交替顺序，抵消运行先后带来的系统状态差异。
         if index % 2 == 0:
             print(f"[ab] 第 {index + 1} 轮：基线 -> 优化")
-            _run_side(baseline, config, baseline_out, batch_interval, model_name)
-            _run_side(optimized, config, opt_out, batch_interval, model_name)
+            _run_side(baseline, config, baseline_out, batch_interval, model_name, base_args)
+            _run_side(optimized, config, opt_out, batch_interval, model_name, opt_args)
         else:
             print(f"[ab] 第 {index + 1} 轮：优化 -> 基线")
-            _run_side(optimized, config, opt_out, batch_interval, model_name)
-            _run_side(baseline, config, baseline_out, batch_interval, model_name)
+            _run_side(optimized, config, opt_out, batch_interval, model_name, opt_args)
+            _run_side(baseline, config, baseline_out, batch_interval, model_name, base_args)
 
     baseline_result = out / "baseline"
     opt_result = out / "optimized"
@@ -137,6 +190,11 @@ def run_ab(
         "rounds": rounds,
         "batch_interval": batch_interval,
         "model_name": model_name,
+        "llm": llm_options,
+        "base_selection_policy": base_selection_policy,
+        "opt_selection_policy": opt_selection_policy,
+        "max_concurrency": max_concurrency,
+        "request_timeout": request_timeout,
         "paired_requests": summary["paired_requests"],
     }
     with open(out / "ab_meta.json", "w", encoding="utf-8") as fh:
@@ -156,6 +214,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--out", required=True, help="输出目录")
     parser.add_argument("--batch-interval", type=float, default=0.1)
     parser.add_argument("--model-name", default="mock-model")
+    parser.add_argument("--backend", choices=["mock", "real"], default=None)
+    parser.add_argument("--llm-model", default=None)
+    parser.add_argument("--llm-backend", default=None)
+    parser.add_argument("--api-base", default=None)
+    parser.add_argument("--api-key-env", default=None)
+    parser.add_argument("--llm-timeout", type=float, default=None)
+    parser.add_argument("--temperature", type=float, default=None)
+    parser.add_argument("--thinking", choices=["disabled", "enabled"], default=None)
+    parser.add_argument("--base-selection-policy", default=None, help="基线侧选择策略，不传则用配置")
+    parser.add_argument("--opt-selection-policy", default=None, help="优化侧选择策略，不传则用配置")
+    parser.add_argument("--max-concurrency", type=int, default=None)
+    parser.add_argument("--request-timeout", type=float, default=None)
+    parser.add_argument("--sleep-between-rounds", type=float, default=0.0, help="轮间休眠秒数，真实 API 建议给")
     args = parser.parse_args(argv)
 
     run_ab(
@@ -166,6 +237,21 @@ def main(argv: Optional[List[str]] = None) -> int:
         out_dir=args.out,
         batch_interval=args.batch_interval,
         model_name=args.model_name,
+        llm_options={
+            "backend": args.backend,
+            "model": args.llm_model,
+            "llm_backend": args.llm_backend,
+            "api_base": args.api_base,
+            "api_key_env": args.api_key_env,
+            "timeout": args.llm_timeout,
+            "temperature": args.temperature,
+            "thinking": args.thinking,
+        },
+        base_selection_policy=args.base_selection_policy,
+        opt_selection_policy=args.opt_selection_policy,
+        max_concurrency=args.max_concurrency,
+        request_timeout=args.request_timeout,
+        sleep_between_rounds=args.sleep_between_rounds,
     )
     return 0
 

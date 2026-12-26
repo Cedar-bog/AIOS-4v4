@@ -1,0 +1,137 @@
+{
+  "config_path": "benchmark\\configs\\v2_real_overload.yaml",
+  "config": {
+    "name": "v2_real_overload",
+    "seed": 0,
+    "num_tasks": 40,
+    "max_concurrency": 1,
+    "steps": {
+      "min": 1,
+      "max": 1,
+      "gap_ms": 200.0
+    },
+    "arrival": {
+      "pattern": "uniform",
+      "rate_per_sec": 0.15,
+      "jitter": 0.15
+    },
+    "burst": {
+      "size": 10,
+      "gap_ms": 300.0
+    },
+    "prompt": {
+      "tokens_min": 100,
+      "tokens_max": 1200,
+      "distribution": "lognormal",
+      "median_tokens": 300,
+      "sigma": 0.7
+    },
+    "output": {
+      "median_tokens": 40,
+      "sigma": 0.9,
+      "min_tokens": 1,
+      "cap_mode": "resample"
+    },
+    "max_tokens": 512,
+    "max_tokens_tiers": null,
+    "model": {
+      "base_ms": 20.0,
+      "prefill_ms_per_token": 0.02,
+      "decode_ms_per_token": 5.0,
+      "jitter_sigma": 0.15
+    },
+    "faults": {
+      "error_rate": 0.0,
+      "timeout_rate": 0.0,
+      "slow_rate": 0.0,
+      "slow_extra_ms": 3000.0
+    },
+    "batch_interval": 0.1,
+    "classes": {
+      "short": {
+        "ratio": 0.1,
+        "max_tokens": 32
+      },
+      "medium": {
+        "ratio": 0.15,
+        "max_tokens": 128
+      },
+      "long": {
+        "ratio": 0.75,
+        "max_tokens": 1600
+      }
+    },
+    "llm": {
+      "backend": "real",
+      "model": "deepseek-v4.1-flash-1214",
+      "llm_backend": "openai",
+      "api_base": "https://maas-api.antdigital.com/v1",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "timeout": 25,
+      "timeout_retries": 2,
+      "temperature": 0.0,
+      "thinking": "disabled"
+    }
+  },
+  "batch_interval": 0.1,
+  "max_concurrency": 1,
+  "scheduler_kind": "bounded",
+  "selection_policy": "aging_shortest",
+  "predictor_mode": "sliding",
+  "cold_start_ms": 500.0,
+  "predictor_window": 32,
+  "request_timeout": null,
+  "llm": {
+    "backend": "real",
+    "model": "deepseek-v4.1-flash-1214",
+    "llm_backend": "openai",
+    "api_base": "https://maas-api.antdigital.com/v1",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "timeout": 25,
+    "timeout_retries": 2,
+    "temperature": 0.0,
+    "thinking": "disabled"
+  },
+  "scenario": "docs-4v4\\results-v2\\real\\overload_policies\\bounded_aging_shortest\\scenario.jsonl",
+  "requests": 40,
+  "tasks": 40,
+  "runs": [
+    {
+      "events": "docs-4v4\\results-v2\\real\\overload_policies\\bounded_aging_shortest\\run_00\\events.jsonl",
+      "event_count": 520,
+      "batch_interval": 0.1,
+      "max_concurrency": 1,
+      "scheduler_kind": "bounded",
+      "selection_policy": "aging_shortest",
+      "predictor_mode": "sliding",
+      "cold_start_ms": 500.0,
+      "predictor_window": 32,
+      "request_timeout": null,
+      "model_name": "mock-model",
+      "llm": {
+        "backend": "real",
+        "llm_backend": "openai",
+        "model": "deepseek-v4.1-flash-1214",
+        "litellm_model": "openai/deepseek-v4.1-flash-1214",
+        "api_base": "https://maas-api.antdigital.com/v1",
+        "api_key_env": "DEEPSEEK_API_KEY",
+        "timeout_s": 25.0,
+        "timeout_retries": 2,
+        "temperature": 0.0,
+        "thinking": "disabled",
+        "max_retries": 0
+      },
+      "temperature": 0.0,
+      "git_head": "7d75215",
+      "started_wall": 1797954737.6310072,
+      "summary": {
+        "tasks": 40,
+        "requests": 40,
+        "delivered": 40,
+        "failed": 0,
+        "wall_ms": 320500.0
+      },
+      "error": null
+    }
+  ]
+}

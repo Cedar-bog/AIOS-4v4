@@ -1,0 +1,1378 @@
+{
+  "runs": {
+    "run_00": {
+      "overview": {
+        "requests": 180,
+        "delivered": 180,
+        "successful_requests": 180,
+        "failed_requests": 0,
+        "success_rate": 1.0,
+        "error_rate": 0.0,
+        "rate_429": 0.0,
+        "notify_missing": 0,
+        "notify_duplicate": 0,
+        "total_completion_ms": 14125.0,
+        "throughput_rps": 12.743,
+        "goodput_rps": 12.743,
+        "peak_concurrency": 8,
+        "batches": {
+          "count": 23,
+          "mean_size": 7.826,
+          "max_size": 8
+        },
+        "status_codes": {
+          "200": 180
+        },
+        "total_prompt_tokens": 0,
+        "total_completion_tokens": 0,
+        "jain_slowdown": 0.549,
+        "jain_response": 0.762,
+        "long_p99_queue_wait_ms": 7718.0,
+        "long_max_queue_wait_ms": 7718.0
+      },
+      "groups": {
+        "all": {
+          "count": 180,
+          "delivered": 180,
+          "notify_missing": 0,
+          "notify_duplicate": 0,
+          "metrics": {
+            "response_ms": {
+              "n": 180,
+              "mean": 3899.611,
+              "median": 4297.0,
+              "p50": 4297.0,
+              "p90": 6812.0,
+              "p95": 7172.0,
+              "p99": 7890.0,
+              "max": 8000.0
+            },
+            "queue_wait_ms": {
+              "n": 180,
+              "mean": 3676.289,
+              "median": 4140.0,
+              "p50": 4140.0,
+              "p90": 6687.0,
+              "p95": 7016.0,
+              "p99": 7687.0,
+              "max": 7718.0
+            },
+            "enqueue_gap_ms": {
+              "n": 180,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "batch_wait_ms": {
+              "n": 180,
+              "mean": 3671.183,
+              "median": 4140.0,
+              "p50": 4140.0,
+              "p90": 6687.0,
+              "p95": 7000.0,
+              "p99": 7578.0,
+              "max": 7609.0
+            },
+            "sched_wait_ms": {
+              "n": 180,
+              "mean": 5.106,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 15.0,
+              "p95": 16.0,
+              "p99": 109.0,
+              "max": 109.0
+            },
+            "service_ms": {
+              "n": 180,
+              "mean": 223.322,
+              "median": 172.0,
+              "p50": 172.0,
+              "p90": 484.0,
+              "p95": 563.0,
+              "p99": 672.0,
+              "max": 937.0
+            },
+            "notify_lag_ms": {
+              "n": 180,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "slowdown": {
+              "n": 180,
+              "mean": 26.47,
+              "median": 20.763,
+              "p50": 20.763,
+              "p90": 54.496,
+              "p95": 74.597,
+              "p99": 125.66,
+              "max": 136.298
+            },
+            "pred_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            }
+          }
+        },
+        "service:long": {
+          "count": 90,
+          "delivered": 90,
+          "notify_missing": 0,
+          "notify_duplicate": 0,
+          "metrics": {
+            "response_ms": {
+              "n": 90,
+              "mean": 3926.178,
+              "median": 4406.0,
+              "p50": 4406.0,
+              "p90": 6906.0,
+              "p95": 7359.0,
+              "p99": 8000.0,
+              "max": 8000.0
+            },
+            "queue_wait_ms": {
+              "n": 90,
+              "mean": 3590.678,
+              "median": 4171.0,
+              "p50": 4171.0,
+              "p90": 6687.0,
+              "p95": 7094.0,
+              "p99": 7718.0,
+              "max": 7718.0
+            },
+            "enqueue_gap_ms": {
+              "n": 90,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "batch_wait_ms": {
+              "n": 90,
+              "mean": 3584.778,
+              "median": 4171.0,
+              "p50": 4171.0,
+              "p90": 6687.0,
+              "p95": 7078.0,
+              "p99": 7609.0,
+              "max": 7609.0
+            },
+            "sched_wait_ms": {
+              "n": 90,
+              "mean": 5.9,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 16.0,
+              "p95": 47.0,
+              "p99": 109.0,
+              "max": 109.0
+            },
+            "service_ms": {
+              "n": 90,
+              "mean": 335.5,
+              "median": 266.0,
+              "p50": 266.0,
+              "p90": 563.0,
+              "p95": 656.0,
+              "p99": 937.0,
+              "max": 937.0
+            },
+            "notify_lag_ms": {
+              "n": 90,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "slowdown": {
+              "n": 90,
+              "mean": 14.346,
+              "median": 12.262,
+              "p50": 12.262,
+              "p90": 29.241,
+              "p95": 36.027,
+              "p99": 39.353,
+              "max": 39.353
+            },
+            "pred_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            }
+          }
+        },
+        "step:first_step": {
+          "count": 180,
+          "delivered": 180,
+          "notify_missing": 0,
+          "notify_duplicate": 0,
+          "metrics": {
+            "response_ms": {
+              "n": 180,
+              "mean": 3899.611,
+              "median": 4297.0,
+              "p50": 4297.0,
+              "p90": 6812.0,
+              "p95": 7172.0,
+              "p99": 7890.0,
+              "max": 8000.0
+            },
+            "queue_wait_ms": {
+              "n": 180,
+              "mean": 3676.289,
+              "median": 4140.0,
+              "p50": 4140.0,
+              "p90": 6687.0,
+              "p95": 7016.0,
+              "p99": 7687.0,
+              "max": 7718.0
+            },
+            "enqueue_gap_ms": {
+              "n": 180,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "batch_wait_ms": {
+              "n": 180,
+              "mean": 3671.183,
+              "median": 4140.0,
+              "p50": 4140.0,
+              "p90": 6687.0,
+              "p95": 7000.0,
+              "p99": 7578.0,
+              "max": 7609.0
+            },
+            "sched_wait_ms": {
+              "n": 180,
+              "mean": 5.106,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 15.0,
+              "p95": 16.0,
+              "p99": 109.0,
+              "max": 109.0
+            },
+            "service_ms": {
+              "n": 180,
+              "mean": 223.322,
+              "median": 172.0,
+              "p50": 172.0,
+              "p90": 484.0,
+              "p95": 563.0,
+              "p99": 672.0,
+              "max": 937.0
+            },
+            "notify_lag_ms": {
+              "n": 180,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "slowdown": {
+              "n": 180,
+              "mean": 26.47,
+              "median": 20.763,
+              "p50": 20.763,
+              "p90": 54.496,
+              "p95": 74.597,
+              "p99": 125.66,
+              "max": 136.298
+            },
+            "pred_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            }
+          }
+        },
+        "fault:ok": {
+          "count": 180,
+          "delivered": 180,
+          "notify_missing": 0,
+          "notify_duplicate": 0,
+          "metrics": {
+            "response_ms": {
+              "n": 180,
+              "mean": 3899.611,
+              "median": 4297.0,
+              "p50": 4297.0,
+              "p90": 6812.0,
+              "p95": 7172.0,
+              "p99": 7890.0,
+              "max": 8000.0
+            },
+            "queue_wait_ms": {
+              "n": 180,
+              "mean": 3676.289,
+              "median": 4140.0,
+              "p50": 4140.0,
+              "p90": 6687.0,
+              "p95": 7016.0,
+              "p99": 7687.0,
+              "max": 7718.0
+            },
+            "enqueue_gap_ms": {
+              "n": 180,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "batch_wait_ms": {
+              "n": 180,
+              "mean": 3671.183,
+              "median": 4140.0,
+              "p50": 4140.0,
+              "p90": 6687.0,
+              "p95": 7000.0,
+              "p99": 7578.0,
+              "max": 7609.0
+            },
+            "sched_wait_ms": {
+              "n": 180,
+              "mean": 5.106,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 15.0,
+              "p95": 16.0,
+              "p99": 109.0,
+              "max": 109.0
+            },
+            "service_ms": {
+              "n": 180,
+              "mean": 223.322,
+              "median": 172.0,
+              "p50": 172.0,
+              "p90": 484.0,
+              "p95": 563.0,
+              "p99": 672.0,
+              "max": 937.0
+            },
+            "notify_lag_ms": {
+              "n": 180,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "slowdown": {
+              "n": 180,
+              "mean": 26.47,
+              "median": 20.763,
+              "p50": 20.763,
+              "p90": 54.496,
+              "p95": 74.597,
+              "p99": 125.66,
+              "max": 136.298
+            },
+            "pred_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            }
+          }
+        },
+        "service:short": {
+          "count": 90,
+          "delivered": 90,
+          "notify_missing": 0,
+          "notify_duplicate": 0,
+          "metrics": {
+            "response_ms": {
+              "n": 90,
+              "mean": 3873.044,
+              "median": 3891.0,
+              "p50": 3891.0,
+              "p90": 6766.0,
+              "p95": 7062.0,
+              "p99": 7859.0,
+              "max": 7859.0
+            },
+            "queue_wait_ms": {
+              "n": 90,
+              "mean": 3761.9,
+              "median": 3781.0,
+              "p50": 3781.0,
+              "p90": 6687.0,
+              "p95": 6922.0,
+              "p99": 7687.0,
+              "max": 7687.0
+            },
+            "enqueue_gap_ms": {
+              "n": 90,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "batch_wait_ms": {
+              "n": 90,
+              "mean": 3757.589,
+              "median": 3781.0,
+              "p50": 3781.0,
+              "p90": 6687.0,
+              "p95": 6906.0,
+              "p99": 7578.0,
+              "max": 7578.0
+            },
+            "sched_wait_ms": {
+              "n": 90,
+              "mean": 4.311,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 15.0,
+              "p95": 16.0,
+              "p99": 109.0,
+              "max": 109.0
+            },
+            "service_ms": {
+              "n": 90,
+              "mean": 111.144,
+              "median": 110.0,
+              "p50": 110.0,
+              "p90": 156.0,
+              "p95": 172.0,
+              "p99": 172.0,
+              "max": 172.0
+            },
+            "notify_lag_ms": {
+              "n": 90,
+              "mean": 0.0,
+              "median": 0.0,
+              "p50": 0.0,
+              "p90": 0.0,
+              "p95": 0.0,
+              "p99": 0.0,
+              "max": 0.0
+            },
+            "slowdown": {
+              "n": 90,
+              "mean": 38.595,
+              "median": 32.688,
+              "p50": 32.688,
+              "p90": 74.597,
+              "p95": 94.746,
+              "p99": 136.298,
+              "max": 136.298
+            },
+            "pred_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            },
+            "pred_abs_error_measured_ms": {
+              "n": 0,
+              "mean": null,
+              "median": null,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null,
+              "max": null
+            }
+          }
+        },
+        "tasks": {
+          "count": 180,
+          "delivered_all_steps": 180,
+          "task_response_ms": {
+            "n": 180,
+            "mean": 3899.611,
+            "median": 4297.0,
+            "p50": 4297.0,
+            "p90": 6812.0,
+            "p95": 7172.0,
+            "p99": 7890.0,
+            "max": 8000.0
+          }
+        }
+      }
+    }
+  },
+  "combined": {
+    "overview": {
+      "requests": 180,
+      "delivered": 180,
+      "successful_requests": 180,
+      "failed_requests": 0,
+      "success_rate": 1.0,
+      "error_rate": 0.0,
+      "rate_429": 0.0,
+      "notify_missing": 0,
+      "notify_duplicate": 0,
+      "total_completion_ms": 14125.0,
+      "throughput_rps": 12.743,
+      "goodput_rps": 12.743,
+      "peak_concurrency": 8,
+      "batches": {
+        "count": 23,
+        "mean_size": 7.826,
+        "max_size": 8
+      },
+      "status_codes": {
+        "200": 180
+      },
+      "total_prompt_tokens": 0,
+      "total_completion_tokens": 0,
+      "jain_slowdown": 0.549,
+      "jain_response": 0.762,
+      "long_p99_queue_wait_ms": 7718.0,
+      "long_max_queue_wait_ms": 7718.0
+    },
+    "groups": {
+      "all": {
+        "count": 180,
+        "delivered": 180,
+        "notify_missing": 0,
+        "notify_duplicate": 0,
+        "metrics": {
+          "response_ms": {
+            "n": 180,
+            "mean": 3899.611,
+            "median": 4297.0,
+            "p50": 4297.0,
+            "p90": 6812.0,
+            "p95": 7172.0,
+            "p99": 7890.0,
+            "max": 8000.0
+          },
+          "queue_wait_ms": {
+            "n": 180,
+            "mean": 3676.289,
+            "median": 4140.0,
+            "p50": 4140.0,
+            "p90": 6687.0,
+            "p95": 7016.0,
+            "p99": 7687.0,
+            "max": 7718.0
+          },
+          "enqueue_gap_ms": {
+            "n": 180,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "batch_wait_ms": {
+            "n": 180,
+            "mean": 3671.183,
+            "median": 4140.0,
+            "p50": 4140.0,
+            "p90": 6687.0,
+            "p95": 7000.0,
+            "p99": 7578.0,
+            "max": 7609.0
+          },
+          "sched_wait_ms": {
+            "n": 180,
+            "mean": 5.106,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 15.0,
+            "p95": 16.0,
+            "p99": 109.0,
+            "max": 109.0
+          },
+          "service_ms": {
+            "n": 180,
+            "mean": 223.322,
+            "median": 172.0,
+            "p50": 172.0,
+            "p90": 484.0,
+            "p95": 563.0,
+            "p99": 672.0,
+            "max": 937.0
+          },
+          "notify_lag_ms": {
+            "n": 180,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "slowdown": {
+            "n": 180,
+            "mean": 26.47,
+            "median": 20.763,
+            "p50": 20.763,
+            "p90": 54.496,
+            "p95": 74.597,
+            "p99": 125.66,
+            "max": 136.298
+          },
+          "pred_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          }
+        }
+      },
+      "service:long": {
+        "count": 90,
+        "delivered": 90,
+        "notify_missing": 0,
+        "notify_duplicate": 0,
+        "metrics": {
+          "response_ms": {
+            "n": 90,
+            "mean": 3926.178,
+            "median": 4406.0,
+            "p50": 4406.0,
+            "p90": 6906.0,
+            "p95": 7359.0,
+            "p99": 8000.0,
+            "max": 8000.0
+          },
+          "queue_wait_ms": {
+            "n": 90,
+            "mean": 3590.678,
+            "median": 4171.0,
+            "p50": 4171.0,
+            "p90": 6687.0,
+            "p95": 7094.0,
+            "p99": 7718.0,
+            "max": 7718.0
+          },
+          "enqueue_gap_ms": {
+            "n": 90,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "batch_wait_ms": {
+            "n": 90,
+            "mean": 3584.778,
+            "median": 4171.0,
+            "p50": 4171.0,
+            "p90": 6687.0,
+            "p95": 7078.0,
+            "p99": 7609.0,
+            "max": 7609.0
+          },
+          "sched_wait_ms": {
+            "n": 90,
+            "mean": 5.9,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 16.0,
+            "p95": 47.0,
+            "p99": 109.0,
+            "max": 109.0
+          },
+          "service_ms": {
+            "n": 90,
+            "mean": 335.5,
+            "median": 266.0,
+            "p50": 266.0,
+            "p90": 563.0,
+            "p95": 656.0,
+            "p99": 937.0,
+            "max": 937.0
+          },
+          "notify_lag_ms": {
+            "n": 90,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "slowdown": {
+            "n": 90,
+            "mean": 14.346,
+            "median": 12.262,
+            "p50": 12.262,
+            "p90": 29.241,
+            "p95": 36.027,
+            "p99": 39.353,
+            "max": 39.353
+          },
+          "pred_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          }
+        }
+      },
+      "step:first_step": {
+        "count": 180,
+        "delivered": 180,
+        "notify_missing": 0,
+        "notify_duplicate": 0,
+        "metrics": {
+          "response_ms": {
+            "n": 180,
+            "mean": 3899.611,
+            "median": 4297.0,
+            "p50": 4297.0,
+            "p90": 6812.0,
+            "p95": 7172.0,
+            "p99": 7890.0,
+            "max": 8000.0
+          },
+          "queue_wait_ms": {
+            "n": 180,
+            "mean": 3676.289,
+            "median": 4140.0,
+            "p50": 4140.0,
+            "p90": 6687.0,
+            "p95": 7016.0,
+            "p99": 7687.0,
+            "max": 7718.0
+          },
+          "enqueue_gap_ms": {
+            "n": 180,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "batch_wait_ms": {
+            "n": 180,
+            "mean": 3671.183,
+            "median": 4140.0,
+            "p50": 4140.0,
+            "p90": 6687.0,
+            "p95": 7000.0,
+            "p99": 7578.0,
+            "max": 7609.0
+          },
+          "sched_wait_ms": {
+            "n": 180,
+            "mean": 5.106,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 15.0,
+            "p95": 16.0,
+            "p99": 109.0,
+            "max": 109.0
+          },
+          "service_ms": {
+            "n": 180,
+            "mean": 223.322,
+            "median": 172.0,
+            "p50": 172.0,
+            "p90": 484.0,
+            "p95": 563.0,
+            "p99": 672.0,
+            "max": 937.0
+          },
+          "notify_lag_ms": {
+            "n": 180,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "slowdown": {
+            "n": 180,
+            "mean": 26.47,
+            "median": 20.763,
+            "p50": 20.763,
+            "p90": 54.496,
+            "p95": 74.597,
+            "p99": 125.66,
+            "max": 136.298
+          },
+          "pred_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          }
+        }
+      },
+      "fault:ok": {
+        "count": 180,
+        "delivered": 180,
+        "notify_missing": 0,
+        "notify_duplicate": 0,
+        "metrics": {
+          "response_ms": {
+            "n": 180,
+            "mean": 3899.611,
+            "median": 4297.0,
+            "p50": 4297.0,
+            "p90": 6812.0,
+            "p95": 7172.0,
+            "p99": 7890.0,
+            "max": 8000.0
+          },
+          "queue_wait_ms": {
+            "n": 180,
+            "mean": 3676.289,
+            "median": 4140.0,
+            "p50": 4140.0,
+            "p90": 6687.0,
+            "p95": 7016.0,
+            "p99": 7687.0,
+            "max": 7718.0
+          },
+          "enqueue_gap_ms": {
+            "n": 180,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "batch_wait_ms": {
+            "n": 180,
+            "mean": 3671.183,
+            "median": 4140.0,
+            "p50": 4140.0,
+            "p90": 6687.0,
+            "p95": 7000.0,
+            "p99": 7578.0,
+            "max": 7609.0
+          },
+          "sched_wait_ms": {
+            "n": 180,
+            "mean": 5.106,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 15.0,
+            "p95": 16.0,
+            "p99": 109.0,
+            "max": 109.0
+          },
+          "service_ms": {
+            "n": 180,
+            "mean": 223.322,
+            "median": 172.0,
+            "p50": 172.0,
+            "p90": 484.0,
+            "p95": 563.0,
+            "p99": 672.0,
+            "max": 937.0
+          },
+          "notify_lag_ms": {
+            "n": 180,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "slowdown": {
+            "n": 180,
+            "mean": 26.47,
+            "median": 20.763,
+            "p50": 20.763,
+            "p90": 54.496,
+            "p95": 74.597,
+            "p99": 125.66,
+            "max": 136.298
+          },
+          "pred_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          }
+        }
+      },
+      "service:short": {
+        "count": 90,
+        "delivered": 90,
+        "notify_missing": 0,
+        "notify_duplicate": 0,
+        "metrics": {
+          "response_ms": {
+            "n": 90,
+            "mean": 3873.044,
+            "median": 3891.0,
+            "p50": 3891.0,
+            "p90": 6766.0,
+            "p95": 7062.0,
+            "p99": 7859.0,
+            "max": 7859.0
+          },
+          "queue_wait_ms": {
+            "n": 90,
+            "mean": 3761.9,
+            "median": 3781.0,
+            "p50": 3781.0,
+            "p90": 6687.0,
+            "p95": 6922.0,
+            "p99": 7687.0,
+            "max": 7687.0
+          },
+          "enqueue_gap_ms": {
+            "n": 90,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "batch_wait_ms": {
+            "n": 90,
+            "mean": 3757.589,
+            "median": 3781.0,
+            "p50": 3781.0,
+            "p90": 6687.0,
+            "p95": 6906.0,
+            "p99": 7578.0,
+            "max": 7578.0
+          },
+          "sched_wait_ms": {
+            "n": 90,
+            "mean": 4.311,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 15.0,
+            "p95": 16.0,
+            "p99": 109.0,
+            "max": 109.0
+          },
+          "service_ms": {
+            "n": 90,
+            "mean": 111.144,
+            "median": 110.0,
+            "p50": 110.0,
+            "p90": 156.0,
+            "p95": 172.0,
+            "p99": 172.0,
+            "max": 172.0
+          },
+          "notify_lag_ms": {
+            "n": 90,
+            "mean": 0.0,
+            "median": 0.0,
+            "p50": 0.0,
+            "p90": 0.0,
+            "p95": 0.0,
+            "p99": 0.0,
+            "max": 0.0
+          },
+          "slowdown": {
+            "n": 90,
+            "mean": 38.595,
+            "median": 32.688,
+            "p50": 32.688,
+            "p90": 74.597,
+            "p95": 94.746,
+            "p99": 136.298,
+            "max": 136.298
+          },
+          "pred_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          },
+          "pred_abs_error_measured_ms": {
+            "n": 0,
+            "mean": null,
+            "median": null,
+            "p50": null,
+            "p90": null,
+            "p95": null,
+            "p99": null,
+            "max": null
+          }
+        }
+      },
+      "tasks": {
+        "count": 180,
+        "delivered_all_steps": 180,
+        "task_response_ms": {
+          "n": 180,
+          "mean": 3899.611,
+          "median": 4297.0,
+          "p50": 4297.0,
+          "p90": 6812.0,
+          "p95": 7172.0,
+          "p99": 7890.0,
+          "max": 8000.0
+        }
+      }
+    }
+  }
+}

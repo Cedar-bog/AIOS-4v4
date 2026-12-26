@@ -1,0 +1,1010 @@
+{
+  "labels": [
+    "shortest",
+    "ratio_inf"
+  ],
+  "repeat_summary": {
+    "columns": [
+      "seed",
+      "response_mean",
+      "response_p50",
+      "response_p95",
+      "response_p99",
+      "queue_mean",
+      "queue_p95",
+      "queue_max",
+      "long_p99_queue_wait_ms",
+      "jain_slowdown",
+      "jain_response",
+      "goodput_rps",
+      "total_completion_ms",
+      "peak_concurrency",
+      "pred_mae",
+      "pred_bias",
+      "pred_spearman",
+      "overtake_pairs",
+      "overtaken_requests",
+      "max_overtaken",
+      "delivered",
+      "requests",
+      "notify_missing",
+      "notify_duplicate"
+    ],
+    "cross_label": [
+      {
+        "columns": 24,
+        "differing_columns": 17,
+        "examples": [
+          "response_mean",
+          "response_p50",
+          "response_p95",
+          "response_p99",
+          "queue_mean",
+          "queue_p95"
+        ],
+        "rep": 0,
+        "seed": 0
+      },
+      {
+        "columns": 24,
+        "differing_columns": 18,
+        "examples": [
+          "response_mean",
+          "response_p50",
+          "response_p95",
+          "response_p99",
+          "queue_mean",
+          "queue_p95"
+        ],
+        "rep": 1,
+        "seed": 0
+      },
+      {
+        "columns": 24,
+        "differing_columns": 18,
+        "examples": [
+          "response_mean",
+          "response_p50",
+          "response_p95",
+          "response_p99",
+          "queue_mean",
+          "queue_p95"
+        ],
+        "rep": 2,
+        "seed": 0
+      },
+      {
+        "columns": 24,
+        "differing_columns": 18,
+        "examples": [
+          "response_mean",
+          "response_p50",
+          "response_p95",
+          "response_p99",
+          "queue_mean",
+          "queue_p95"
+        ],
+        "rep": 0,
+        "seed": 1
+      },
+      {
+        "columns": 24,
+        "differing_columns": 13,
+        "examples": [
+          "response_mean",
+          "response_p99",
+          "queue_mean",
+          "queue_p95",
+          "queue_max",
+          "long_p99_queue_wait_ms"
+        ],
+        "rep": 1,
+        "seed": 1
+      },
+      {
+        "columns": 24,
+        "differing_columns": 14,
+        "examples": [
+          "response_mean",
+          "response_p95",
+          "queue_mean",
+          "queue_p95",
+          "queue_max",
+          "long_p99_queue_wait_ms"
+        ],
+        "rep": 2,
+        "seed": 1
+      }
+    ],
+    "drift": [
+      {
+        "delta": 230.09400000000005,
+        "first_order": 0,
+        "first_response_mean": 1096.278,
+        "label": "shortest",
+        "last_order": 4,
+        "last_response_mean": 1326.372,
+        "seed": 0
+      },
+      {
+        "delta": 359.76599999999996,
+        "first_order": 1,
+        "first_response_mean": 1006.456,
+        "label": "ratio_inf",
+        "last_order": 5,
+        "last_response_mean": 1366.222,
+        "seed": 0
+      },
+      {
+        "delta": -295.1060000000001,
+        "first_order": 6,
+        "first_response_mean": 1259.967,
+        "label": "shortest",
+        "last_order": 10,
+        "last_response_mean": 964.861,
+        "seed": 1
+      },
+      {
+        "delta": -255.3549999999999,
+        "first_order": 7,
+        "first_response_mean": 1218.533,
+        "label": "ratio_inf",
+        "last_order": 11,
+        "last_response_mean": 963.178,
+        "seed": 1
+      }
+    ],
+    "per_group": [
+      {
+        "columns": 24,
+        "identical_columns": 6,
+        "label": "ratio_inf",
+        "repeats": 3,
+        "seed": 0,
+        "spread": {
+          "delivered": {
+            "identical": true,
+            "max": 180.0,
+            "min": 180.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "goodput_rps": {
+            "identical": false,
+            "max": 31.646,
+            "min": 26.482,
+            "range": 5.1640000000000015,
+            "rel_range": 0.17981127476583453
+          },
+          "jain_response": {
+            "identical": false,
+            "max": 0.4759,
+            "min": 0.4461,
+            "range": 0.029799999999999993,
+            "rel_range": 0.06498037505451373
+          },
+          "jain_slowdown": {
+            "identical": false,
+            "max": 0.3366,
+            "min": 0.2642,
+            "range": 0.07240000000000002,
+            "rel_range": 0.24230254350736286
+          },
+          "long_p99_queue_wait_ms": {
+            "identical": false,
+            "max": 4875.0,
+            "min": 3891.0,
+            "range": 984.0,
+            "rel_range": 0.22279245283018867
+          },
+          "max_overtaken": {
+            "identical": false,
+            "max": 140.0,
+            "min": 134.0,
+            "range": 6.0,
+            "rel_range": 0.04358353510895884
+          },
+          "notify_duplicate": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "notify_missing": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "overtake_pairs": {
+            "identical": false,
+            "max": 4174.0,
+            "min": 3588.0,
+            "range": 586.0,
+            "rel_range": 0.15467182825972198
+          },
+          "overtaken_requests": {
+            "identical": false,
+            "max": 108.0,
+            "min": 104.0,
+            "range": 4.0,
+            "rel_range": 0.03773584905660377
+          },
+          "peak_concurrency": {
+            "identical": true,
+            "max": 8.0,
+            "min": 8.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "pred_bias": {
+            "identical": false,
+            "max": -8.335,
+            "min": -15.223,
+            "range": 6.888,
+            "rel_range": -0.6379155990491773
+          },
+          "pred_mae": {
+            "identical": false,
+            "max": 135.655,
+            "min": 122.207,
+            "range": 13.448000000000008,
+            "rel_range": 0.10333672290625574
+          },
+          "pred_spearman": {
+            "identical": false,
+            "max": 0.3229,
+            "min": 0.2886,
+            "range": 0.0343,
+            "rel_range": 0.11182351662682023
+          },
+          "queue_max": {
+            "identical": false,
+            "max": 5109.0,
+            "min": 4296.0,
+            "range": 813.0,
+            "rel_range": 0.17173637515842838
+          },
+          "queue_mean": {
+            "identical": false,
+            "max": 1090.011,
+            "min": 776.489,
+            "range": 313.52199999999993,
+            "rel_range": 0.33460061166605176
+          },
+          "queue_p95": {
+            "identical": false,
+            "max": 3719.0,
+            "min": 2703.0,
+            "range": 1016.0,
+            "rel_range": 0.3146160198183319
+          },
+          "requests": {
+            "identical": true,
+            "max": 180.0,
+            "min": 180.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "response_mean": {
+            "identical": false,
+            "max": 1366.222,
+            "min": 1006.456,
+            "range": 359.76599999999996,
+            "rel_range": 0.302081773544887
+          },
+          "response_p50": {
+            "identical": false,
+            "max": 532.0,
+            "min": 390.0,
+            "range": 142.0,
+            "rel_range": 0.32444782939832445
+          },
+          "response_p95": {
+            "identical": false,
+            "max": 4125.0,
+            "min": 3110.0,
+            "range": 1015.0,
+            "rel_range": 0.27719617660446066
+          },
+          "response_p99": {
+            "identical": false,
+            "max": 5250.0,
+            "min": 4188.0,
+            "range": 1062.0,
+            "rel_range": 0.2221137757947574
+          },
+          "seed": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "total_completion_ms": {
+            "identical": false,
+            "max": 6797.0,
+            "min": 5688.0,
+            "range": 1109.0,
+            "rel_range": 0.1759665732268472
+          }
+        }
+      },
+      {
+        "columns": 24,
+        "identical_columns": 6,
+        "label": "shortest",
+        "repeats": 3,
+        "seed": 0,
+        "spread": {
+          "delivered": {
+            "identical": true,
+            "max": 180.0,
+            "min": 180.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "goodput_rps": {
+            "identical": false,
+            "max": 32.362,
+            "min": 29.615,
+            "range": 2.7470000000000034,
+            "rel_range": 0.08793964486938716
+          },
+          "jain_response": {
+            "identical": false,
+            "max": 0.4993,
+            "min": 0.4527,
+            "range": 0.04660000000000003,
+            "rel_range": 0.09895943937141649
+          },
+          "jain_slowdown": {
+            "identical": false,
+            "max": 0.328,
+            "min": 0.2979,
+            "range": 0.030100000000000016,
+            "rel_range": 0.09710721582965916
+          },
+          "long_p99_queue_wait_ms": {
+            "identical": false,
+            "max": 4578.0,
+            "min": 3844.0,
+            "range": 734.0,
+            "rel_range": 0.17772397094430992
+          },
+          "max_overtaken": {
+            "identical": false,
+            "max": 139.0,
+            "min": 138.0,
+            "range": 1.0,
+            "rel_range": 0.007211538461538462
+          },
+          "notify_duplicate": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "notify_missing": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "overtake_pairs": {
+            "identical": false,
+            "max": 4063.0,
+            "min": 3645.0,
+            "range": 418.0,
+            "rel_range": 0.10775047258979206
+          },
+          "overtaken_requests": {
+            "identical": false,
+            "max": 118.0,
+            "min": 108.0,
+            "range": 10.0,
+            "rel_range": 0.08746355685131196
+          },
+          "peak_concurrency": {
+            "identical": true,
+            "max": 8.0,
+            "min": 8.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "pred_bias": {
+            "identical": false,
+            "max": -6.112,
+            "min": -10.397,
+            "range": 4.285,
+            "rel_range": -0.5333139727846001
+          },
+          "pred_mae": {
+            "identical": false,
+            "max": 140.184,
+            "min": 123.158,
+            "range": 17.025999999999996,
+            "rel_range": 0.13209201287869968
+          },
+          "pred_spearman": {
+            "identical": false,
+            "max": 0.2906,
+            "min": 0.2418,
+            "range": 0.04880000000000004,
+            "rel_range": 0.17866731754942655
+          },
+          "queue_max": {
+            "identical": false,
+            "max": 4938.0,
+            "min": 4343.0,
+            "range": 595.0,
+            "rel_range": 0.13071177504393672
+          },
+          "queue_mean": {
+            "identical": false,
+            "max": 1072.189,
+            "min": 790.894,
+            "range": 281.2950000000001,
+            "rel_range": 0.30934960646027604
+          },
+          "queue_p95": {
+            "identical": false,
+            "max": 3610.0,
+            "min": 2796.0,
+            "range": 814.0,
+            "rel_range": 0.25538590253085125
+          },
+          "requests": {
+            "identical": true,
+            "max": 180.0,
+            "min": 180.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "response_mean": {
+            "identical": false,
+            "max": 1326.372,
+            "min": 1021.194,
+            "range": 305.1780000000001,
+            "rel_range": 0.26584653660270335
+          },
+          "response_p50": {
+            "identical": false,
+            "max": 578.0,
+            "min": 406.0,
+            "range": 172.0,
+            "rel_range": 0.35908141962421714
+          },
+          "response_p95": {
+            "identical": false,
+            "max": 4000.0,
+            "min": 3234.0,
+            "range": 766.0,
+            "rel_range": 0.21376744186046512
+          },
+          "response_p99": {
+            "identical": false,
+            "max": 4860.0,
+            "min": 4156.0,
+            "range": 704.0,
+            "rel_range": 0.15977002799001438
+          },
+          "seed": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "total_completion_ms": {
+            "identical": false,
+            "max": 6078.0,
+            "min": 5562.0,
+            "range": 516.0,
+            "rel_range": 0.0894177449168207
+          }
+        }
+      },
+      {
+        "columns": 24,
+        "identical_columns": 6,
+        "label": "ratio_inf",
+        "repeats": 3,
+        "seed": 1,
+        "spread": {
+          "delivered": {
+            "identical": true,
+            "max": 180.0,
+            "min": 180.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "goodput_rps": {
+            "identical": false,
+            "max": 32.544,
+            "min": 31.735,
+            "range": 0.8089999999999975,
+            "rel_range": 0.02509071736500938
+          },
+          "jain_response": {
+            "identical": false,
+            "max": 0.4828,
+            "min": 0.3939,
+            "range": 0.08890000000000003,
+            "rel_range": 0.20976875884851356
+          },
+          "jain_slowdown": {
+            "identical": false,
+            "max": 0.3335,
+            "min": 0.2577,
+            "range": 0.07580000000000003,
+            "rel_range": 0.26627634660421556
+          },
+          "long_p99_queue_wait_ms": {
+            "identical": false,
+            "max": 4375.0,
+            "min": 4125.0,
+            "range": 250.0,
+            "rel_range": 0.058252427184466014
+          },
+          "max_overtaken": {
+            "identical": false,
+            "max": 159.0,
+            "min": 135.0,
+            "range": 24.0,
+            "rel_range": 0.15894039735099338
+          },
+          "notify_duplicate": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "notify_missing": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "overtake_pairs": {
+            "identical": false,
+            "max": 4644.0,
+            "min": 4007.0,
+            "range": 637.0,
+            "rel_range": 0.1507097791798107
+          },
+          "overtaken_requests": {
+            "identical": false,
+            "max": 115.0,
+            "min": 101.0,
+            "range": 14.0,
+            "rel_range": 0.1320754716981132
+          },
+          "peak_concurrency": {
+            "identical": true,
+            "max": 8.0,
+            "min": 8.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "pred_bias": {
+            "identical": false,
+            "max": 7.723,
+            "min": 0.532,
+            "range": 7.191,
+            "rel_range": 2.174040108838053
+          },
+          "pred_mae": {
+            "identical": false,
+            "max": 121.112,
+            "min": 110.161,
+            "range": 10.950999999999993,
+            "rel_range": 0.09619866944646156
+          },
+          "pred_spearman": {
+            "identical": false,
+            "max": 0.2911,
+            "min": 0.2441,
+            "range": 0.047000000000000014,
+            "rel_range": 0.17338908017707824
+          },
+          "queue_max": {
+            "identical": false,
+            "max": 4375.0,
+            "min": 4125.0,
+            "range": 250.0,
+            "rel_range": 0.058252427184466014
+          },
+          "queue_mean": {
+            "identical": false,
+            "max": 981.672,
+            "min": 737.233,
+            "range": 244.43900000000008,
+            "rel_range": 0.29755747213887057
+          },
+          "queue_p95": {
+            "identical": false,
+            "max": 3469.0,
+            "min": 3360.0,
+            "range": 109.0,
+            "rel_range": 0.03204625637005096
+          },
+          "requests": {
+            "identical": true,
+            "max": 180.0,
+            "min": 180.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "response_mean": {
+            "identical": false,
+            "max": 1218.533,
+            "min": 955.817,
+            "range": 262.7159999999999,
+            "rel_range": 0.2512003080131873
+          },
+          "response_p50": {
+            "identical": false,
+            "max": 641.0,
+            "min": 328.0,
+            "range": 313.0,
+            "rel_range": 0.7239784117193524
+          },
+          "response_p95": {
+            "identical": false,
+            "max": 3906.0,
+            "min": 3766.0,
+            "range": 140.0,
+            "rel_range": 0.036671614424168344
+          },
+          "response_p99": {
+            "identical": false,
+            "max": 4890.0,
+            "min": 4562.0,
+            "range": 328.0,
+            "rel_range": 0.07013542409123306
+          },
+          "seed": {
+            "identical": true,
+            "max": 1.0,
+            "min": 1.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "total_completion_ms": {
+            "identical": false,
+            "max": 5672.0,
+            "min": 5531.0,
+            "range": 141.0,
+            "rel_range": 0.025253731343283584
+          }
+        }
+      },
+      {
+        "columns": 24,
+        "identical_columns": 6,
+        "label": "shortest",
+        "repeats": 3,
+        "seed": 1,
+        "spread": {
+          "delivered": {
+            "identical": true,
+            "max": 180.0,
+            "min": 180.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "goodput_rps": {
+            "identical": false,
+            "max": 32.45,
+            "min": 31.304,
+            "range": 1.1460000000000043,
+            "rel_range": 0.035736559810403024
+          },
+          "jain_response": {
+            "identical": false,
+            "max": 0.4839,
+            "min": 0.3955,
+            "range": 0.08839999999999998,
+            "rel_range": 0.20780441937000466
+          },
+          "jain_slowdown": {
+            "identical": false,
+            "max": 0.3319,
+            "min": 0.2578,
+            "range": 0.0741,
+            "rel_range": 0.2588194201886133
+          },
+          "long_p99_queue_wait_ms": {
+            "identical": false,
+            "max": 4531.0,
+            "min": 4391.0,
+            "range": 140.0,
+            "rel_range": 0.03154811086907534
+          },
+          "max_overtaken": {
+            "identical": false,
+            "max": 159.0,
+            "min": 148.0,
+            "range": 11.0,
+            "rel_range": 0.07081545064377683
+          },
+          "notify_duplicate": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "notify_missing": {
+            "identical": true,
+            "max": 0.0,
+            "min": 0.0,
+            "range": 0.0,
+            "rel_range": null
+          },
+          "overtake_pairs": {
+            "identical": false,
+            "max": 4533.0,
+            "min": 4028.0,
+            "range": 505.0,
+            "rel_range": 0.12033359809372517
+          },
+          "overtaken_requests": {
+            "identical": false,
+            "max": 113.0,
+            "min": 108.0,
+            "range": 5.0,
+            "rel_range": 0.04531722054380665
+          },
+          "peak_concurrency": {
+            "identical": true,
+            "max": 8.0,
+            "min": 8.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "pred_bias": {
+            "identical": false,
+            "max": 2.172,
+            "min": -4.647,
+            "range": 6.819000000000001,
+            "rel_range": -12.604436229205175
+          },
+          "pred_mae": {
+            "identical": false,
+            "max": 128.617,
+            "min": 110.451,
+            "range": 18.165999999999997,
+            "rel_range": 0.15567121033809025
+          },
+          "pred_spearman": {
+            "identical": false,
+            "max": 0.2885,
+            "min": 0.2554,
+            "range": 0.03309999999999996,
+            "rel_range": 0.12223042836041347
+          },
+          "queue_max": {
+            "identical": false,
+            "max": 4531.0,
+            "min": 4391.0,
+            "range": 140.0,
+            "rel_range": 0.03154811086907534
+          },
+          "queue_mean": {
+            "identical": false,
+            "max": 1019.3,
+            "min": 743.317,
+            "range": 275.98299999999995,
+            "rel_range": 0.3299507314956177
+          },
+          "queue_p95": {
+            "identical": false,
+            "max": 3500.0,
+            "min": 3344.0,
+            "range": 156.0,
+            "rel_range": 0.04586436691493532
+          },
+          "requests": {
+            "identical": true,
+            "max": 180.0,
+            "min": 180.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "response_mean": {
+            "identical": false,
+            "max": 1259.967,
+            "min": 961.461,
+            "range": 298.5060000000001,
+            "rel_range": 0.28105360185469686
+          },
+          "response_p50": {
+            "identical": false,
+            "max": 579.0,
+            "min": 328.0,
+            "range": 251.0,
+            "rel_range": 0.6097165991902834
+          },
+          "response_p95": {
+            "identical": false,
+            "max": 3922.0,
+            "min": 3766.0,
+            "range": 156.0,
+            "rel_range": 0.040859088528025146
+          },
+          "response_p99": {
+            "identical": false,
+            "max": 4718.0,
+            "min": 4578.0,
+            "range": 140.0,
+            "rel_range": 0.030272452068617554
+          },
+          "seed": {
+            "identical": true,
+            "max": 1.0,
+            "min": 1.0,
+            "range": 0.0,
+            "rel_range": 0.0
+          },
+          "total_completion_ms": {
+            "identical": false,
+            "max": 5750.0,
+            "min": 5547.0,
+            "range": 203.0,
+            "rel_range": 0.03615530752790311
+          }
+        }
+      }
+    ],
+    "sequence": [
+      {
+        "label": "shortest",
+        "order": 0,
+        "queue_max": 4375.0,
+        "rep": 0,
+        "response_mean": 1096.278,
+        "seed": 0
+      },
+      {
+        "label": "ratio_inf",
+        "order": 1,
+        "queue_max": 4296.0,
+        "rep": 0,
+        "response_mean": 1006.456,
+        "seed": 0
+      },
+      {
+        "label": "shortest",
+        "order": 2,
+        "queue_max": 4343.0,
+        "rep": 1,
+        "response_mean": 1021.194,
+        "seed": 0
+      },
+      {
+        "label": "ratio_inf",
+        "order": 3,
+        "queue_max": 4797.0,
+        "rep": 1,
+        "response_mean": 1200.189,
+        "seed": 0
+      },
+      {
+        "label": "shortest",
+        "order": 4,
+        "queue_max": 4938.0,
+        "rep": 2,
+        "response_mean": 1326.372,
+        "seed": 0
+      },
+      {
+        "label": "ratio_inf",
+        "order": 5,
+        "queue_max": 5109.0,
+        "rep": 2,
+        "response_mean": 1366.222,
+        "seed": 0
+      },
+      {
+        "label": "shortest",
+        "order": 6,
+        "queue_max": 4531.0,
+        "rep": 0,
+        "response_mean": 1259.967,
+        "seed": 1
+      },
+      {
+        "label": "ratio_inf",
+        "order": 7,
+        "queue_max": 4125.0,
+        "rep": 0,
+        "response_mean": 1218.533,
+        "seed": 1
+      },
+      {
+        "label": "shortest",
+        "order": 8,
+        "queue_max": 4391.0,
+        "rep": 1,
+        "response_mean": 961.461,
+        "seed": 1
+      },
+      {
+        "label": "ratio_inf",
+        "order": 9,
+        "queue_max": 4375.0,
+        "rep": 1,
+        "response_mean": 955.817,
+        "seed": 1
+      },
+      {
+        "label": "shortest",
+        "order": 10,
+        "queue_max": 4391.0,
+        "rep": 2,
+        "response_mean": 964.861,
+        "seed": 1
+      },
+      {
+        "label": "ratio_inf",
+        "order": 11,
+        "queue_max": 4375.0,
+        "rep": 2,
+        "response_mean": 963.178,
+        "seed": 1
+      }
+    ]
+  },
+  "repeats": 3,
+  "runs": 12,
+  "scenario": "v2_continuous_overload",
+  "seeds": [
+    0,
+    1
+  ],
+  "unit_check": {
+    "measured/hrrn_vs_ratio0": {
+      "first_example": null,
+      "mismatches": 0,
+      "queues": 2000
+    },
+    "measured/shortest_vs_ratio_inf": {
+      "first_example": null,
+      "mismatches": 0,
+      "queues": 2000
+    },
+    "stress/hrrn_vs_ratio0": {
+      "first_example": null,
+      "mismatches": 0,
+      "queues": 2000
+    },
+    "stress/shortest_vs_ratio_inf": {
+      "first_example": {
+        "left_index": 2,
+        "length": 3,
+        "now": 100.0,
+        "preds": [
+          788.633908,
+          0.662576,
+          0.495075
+        ],
+        "right_index": 1,
+        "waits": [
+          2.019158,
+          4.123771,
+          6.97384
+        ]
+      },
+      "mismatches": 477,
+      "queues": 2000
+    }
+  }
+}
